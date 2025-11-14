@@ -1,0 +1,113 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "otherDiscounts" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <form [formGroup]="form">
+    <p-table
+      [value]="otherDiscountsArray.controls"
+      [columns]="columns"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      (keydown)="
+        helpers.handleKeyDown($event, selects.toArray(), calendars.toArray())
+      "
+    >
+      <ng-template pTemplate="caption">
+        <button
+          type="button"
+          class="btn btn-warning mb-3"
+          (click)="addOtherDiscount()"
+        >
+          {{ "addRow" | translate }}
+        </button>
+      </ng-template>
+
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index;) {
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-300">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template
+        pTemplate="body"
+        let-columns="columns"
+        let-rowData
+        let-i="rowIndex"
+      >
+        <ng-container formArrayName="saleInvoiceDiscountDtos">
+          <tr [formGroupName]="i">
+            @for (col of columns; track ci; let ci = $index) {
+            <ng-container [ngSwitch]="col.field">
+              <td style="min-width: 150px" *ngSwitchCase="'nameAr'">
+                <app-ebtikar-input
+                  [placeholder]="'statementName'"
+                  [control]="otherDiscountsArray.controls[i].get('nameAr')!"
+                >
+                </app-ebtikar-input>
+              </td>
+              <td style="min-width: 190px" *ngSwitchCase="'accTreeId'">
+                <app-ebtikar-select
+                  [apiUrl]="accountsApi"
+                  [customData]="customAccounts[i]"
+                  [serverSearch]="true"
+                  [responsePath]="'Obj'"
+                  [hasMultipleLabels]="true"
+                  [placeholder]="'account'"
+                  [searchBy]="'AccName'"
+                  [bindValue]="'Id'"
+                  [control]="otherDiscountsArray.controls[i].get('accTreeId')!"
+                  (emitChanged)="selectAccTree($event, i)"
+                ></app-ebtikar-select>
+              </td>
+              <td style="min-width: 150px" *ngSwitchCase="'discVal'">
+                <app-ebtikar-input
+                  [type]="'number'"
+                  [placeholder]="'discountValue'"
+                  [control]="otherDiscountsArray.controls[i].get('discVal')!"
+                >
+                </app-ebtikar-input>
+              </td>
+              <td style="min-width: 150px" *ngSwitchCase="'notes'">
+                <app-ebtikar-input
+                  [placeholder]="'notes'"
+                  [control]="otherDiscountsArray.controls[i].get('notes')!"
+                >
+                </app-ebtikar-input>
+              </td>
+            </ng-container>
+            }
+            <td>
+              <button
+                type="button"
+                class="btn btn-icon btn-danger"
+                (click)="remove(i)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-template>
+    </p-table>
+  </form>
+</div>
+<div class="modal-footer">
+  <app-submit-button
+    [buttonText]="'save'"
+    (btnClick)="submit()"
+  ></app-submit-button>
+</div>

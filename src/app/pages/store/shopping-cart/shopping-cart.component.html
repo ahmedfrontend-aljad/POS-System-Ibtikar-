@@ -1,0 +1,79 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a routerLink="/store" class="btn btn-icon btn-light">
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+
+</div>
+<div class="container-fluid p-3">
+  <h2>{{ 'Shopping Cart' | translate }}</h2>
+  <div class="card">
+    <p-table [value]="cartItems()" [tableStyle]="{ 'min-width': '50rem' }" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ 'Image' | translate }}</th>
+          <th>{{ 'Product' | translate }}</th>
+          <th>{{ 'Price' | translate }}</th>
+          <th>{{ 'Quantity' | translate }}</th>
+          <th>{{ 'Total' | translate }}</th>
+          <th>{{ 'Actions' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>
+            <img
+              [src]="item.img?.startsWith('data:image') ? item.img : 'data:image/jpeg;base64,' + item.img"
+              alt="{{ item.name }}"
+              class="cart-item-image"
+            />
+          </td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.price | number: '1.2-2' }} {{ 'SAR' | translate }}</td>
+          <td>
+            <p-inputNumber
+              [(ngModel)]="item.qty"
+              (ngModelChange)="updateQuantity(item, $event)"
+              [min]="0"
+              [showButtons]="true"
+              inputStyleClass="w-100"
+            />
+          </td>
+          <td>{{ (item.price * item.qty) | number: '1.2-2' }} {{ 'SAR' | translate }}</td>
+          <td>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="p-button-danger"
+              (click)="removeItem(item)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center">{{ 'Your cart is empty' | translate }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="cart-summary mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+      <h4>{{ 'Total' | translate }}: {{ totalPrice() | number: '1.2-2' }} {{ 'SAR' | translate }}</h4>
+      <button
+        pButton
+        type="button"
+        label="{{ 'Checkout' | translate }}"
+        icon="pi pi-check"
+        class="p-button-success"
+        (click)="checkout()"
+      ></button>
+    </div>
+  </div>
+</div>

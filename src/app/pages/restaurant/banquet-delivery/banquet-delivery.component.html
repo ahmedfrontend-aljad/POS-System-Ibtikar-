@@ -1,0 +1,68 @@
+<div class="app-toolbar mb-3 d-flex align-items-center w-100">
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap me-auto">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ "banquetDelivery" | translate }}
+    </h1>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle table-row-dashed fs-6 gy-5">
+        <thead>
+          <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+            <th>{{ "invoiceNo" | translate }}</th>
+            <th>{{ "clientName" | translate }}</th>
+            <th>{{ "banquetDate" | translate }}</th>
+            <th>{{ "totalPrice" | translate }}</th>
+            <th>{{ "driverName" | translate }}</th>
+            <th>{{ "actions" | translate }}</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-600 fw-semibold">
+          <tr *ngFor="let invoice of invoices">
+            <td>{{ invoice?.DocNo || '-' }}</td>
+            <td>{{ invoice?.ClientName || '-' }}</td>
+            <td>{{ invoice?.BanquetDate | date: 'short' }}</td>
+            <td>{{ invoice?.TotalInvoiceAfterVat | number: '1.2-2' }}</td>
+            <td>{{ GetDriverName(invoice?.DriverId) || '-' }}</td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                (click)="openAssignDriverDrawer(invoice)"
+              >
+                {{ "view" | translate }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!invoices?.length">
+            <td colspan="6" class="text-center">
+              {{ "noData" | translate }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-5">
+      <button
+        type="button"
+        class="btn btn-primary me-5"
+        [disabled]="!invoices.length"
+        (click)="openPrintPreview()"
+      >
+        {{ "print" | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-success me-5"
+        [disabled]="!invoices.length"
+        (click)="exportToExcel()"
+      >
+        <i class="fas fa-file-excel me-2"></i>
+        {{ "exportExcel" | translate }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,406 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "salesAndReturnDetailsSupervisorsReport" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="supervisorsApi"
+        [responsePath]="'Obj'"
+        [label]="'superVisor'"
+        [placeholder]="'superVisor'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('superVisorId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3 d-flex align-items-center">
+      <div class="d-flex align-items-center gap-2 mt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="isPaged"
+          formControlName="isPaged"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="isPaged"
+        >
+          {{ "isPaged" | translate }}
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+@if(helpers.getItemFromLocalStorage('USER_PROFILE')?.BranchSettings?.ShowGridReport){
+<app-ag-grid-table
+  [gridColumnsState]="'sales-and-return-details-supervisor-state'"
+  [showClearFilters]="showClearFilters"
+  [getRowStyle]="getRowStyle"
+  [getRowId]="getRowId"
+  [list]="salesAndReturnDetails"
+  [numericFields]="numericFields"
+  [initColDefs]="initColDefs"
+  (printPdfEmitted)="printPdf()"
+  [canUseRowGroup]="true"
+  [totalTextPlaceField]="'CreatedBy'"
+  [tableGroupByField]="'CreatedBy'"
+  [actionsComponent]="actionsButtonsComponent"
+></app-ag-grid-table>
+}@else{
+<!-- [actionsComponent]="actionsButtonsComponent" -->
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="
+        filterForm.get('isPaged')!.value
+          ? helpers.getPaginatedList(pageNo, salesAndReturnDetails)
+          : salesAndReturnDetails
+      "
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      [expandedRowKeys]="expandedRows"
+      dataKey="compositeKey"
+      (onColReorder)="columnsReorder($event)"
+      [globalFilterFields]="fieldToFilter()"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left me-auto">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center mb-3">
+          <button
+            *ngIf="showPrint"
+            type="button"
+            class="btn btn-secondary"
+            (click)="export()"
+          >
+            <span class="svg-icon svg-icon-2"></span>
+            {{ "export" | translate }}
+          </button>
+          <!-- <button
+            type="button"
+            class="btn btn-info ms-5"
+            *ngIf="showPrint"
+            (click)="printPdf()"
+          >
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            {{ "print" | translate }}
+          </button> -->
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th class="bg-primary" style="width: 5rem"></th>
+          @for (column of columns; track $index) {
+          <th
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+            pReorderableColumn
+            [pSortableColumn]="column.field"
+          >
+            {{ column.header | translate }}
+            <p-sortIcon [field]="column.field" />
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-200px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-columns="columns"
+        let-expanded="expanded"
+      >
+        <tr
+          style="background-color: #eff9ff"
+          [ngStyle]="{
+            'background-color': rowData['DocType'] === 1 ? '#c4f0d8' : '#ffe6e6'
+          }"
+        >
+          <td class="text-center">
+            <a [pRowToggler]="rowData" class="cursor-pointer">
+              <i
+                class="fs-3 text-primary"
+                [ngClass]="
+                  expanded
+                    ? 'fa fa-chevron-circle-down'
+                    : 'fa fa-chevron-circle-right'
+                "
+              >
+              </i>
+            </a>
+          </td>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td>
+            <a
+              class="btn btn-icon btn-warning"
+              [routerLink]="[
+                rowData['DocType'] === 1 ? '/sales-invoice' : '/sales-return',
+                rowData.DocNo,
+                rowData.BranchId
+              ]"
+              target="_blank"
+            >
+              <i class="fa fa-solid fa-eye fs-4"></i>
+            </a>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="rowexpansion" let-product let-columns="columns">
+        <tr style="background-color: #fff">
+          <td [attr.colspan]="columns.length + 2">
+            <table class="table mb-0">
+              <thead class="border-bottom border-secondary">
+                <th class="pb-3">{{ "item" | translate }}</th>
+                <th class="pb-3">
+                  {{ "itemCode" | translate }}
+                </th>
+                <th class="pb-3">
+                  {{ "ParCode" | translate }}
+                </th>
+                <th class="pb-3">
+                  {{ "quantity" | translate }}
+                </th>
+                <th class="pb-3">{{ "price" | translate }}</th>
+                <th class="pb-3">
+                  {{ "TotalPrice" | translate }}
+                </th>
+                <th class="pb-3">
+                  {{ "TotalDisc" | translate }}
+                </th>
+                <th class="pb-3">
+                  {{ "TotalPriceAfterDiscount" | translate }}
+                </th>
+                <th class="pb-3">{{ "Vat" | translate }}</th>
+                <th class="pb-3">
+                  {{ "TotalPriceAfterVat" | translate }}
+                </th>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="
+                    let item of product?.SaleInvoiceDetails ||
+                      product?.SaleInvoiceReturnDetails
+                  "
+                >
+                  <td class="border-top border-secondary">
+                    {{ item.NameAr }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.ProductCode }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.ProductBarcode }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.Quantity }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.Price }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.TotalPrice }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.TotalDisc }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.TotalPriceAfterDiscount }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.Vat }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.TotalPriceAfterVat }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="footer" let-columns>
+        @if (totals && !clearTotals) {
+        <tr class="gray4" *ngIf="filters?.isPaged">
+          <td></td>
+          <td *ngFor="let col of columns; let i = index">
+            <strong *ngIf="i === 0">{{
+              "currentPageSalesTotal" | translate
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalDisc'">{{
+              clearTotals ? 0 : getSalesInvoicesPageTotals("TotalDisc")
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoice'">{{
+              clearTotals ? 0 : getSalesInvoicesPageTotals("TotalInvoice")
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceVatAmount'">{{
+              clearTotals
+                ? 0
+                : getSalesInvoicesPageTotals("TotalInvoiceVatAmount")
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceAfterVat'">{{
+              clearTotals
+                ? 0
+                : getSalesInvoicesPageTotals("TotalInvoiceAfterVat")
+            }}</strong>
+          </td>
+          <td></td>
+        </tr>
+        <tr class="gray3">
+          <td></td>
+          <td *ngFor="let col of columns; let i = index">
+            <strong *ngIf="i === 0">{{ "salesTotal" | translate }}</strong>
+            <strong *ngIf="col.field === 'TotalDisc'">{{
+              clearTotals ? 0 : totals?.TotalInvoicesDiscAmount
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoice'">{{
+              clearTotals ? 0 : totals?.TotalInvoices
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceVatAmount'">{{
+              clearTotals ? 0 : totals?.TotalInvoicesVatAmount
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceAfterVat'">{{
+              clearTotals ? 0 : totals?.TotalInvoicesAfterVat
+            }}</strong>
+          </td>
+          <td></td>
+        </tr>
+        <tr class="gray4" *ngIf="filters?.isPaged">
+          <td></td>
+          <td *ngFor="let col of columns; let i = index">
+            <strong *ngIf="i === 0">{{
+              "currentPageSalesReturnTotal" | translate
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalDisc'">{{
+              clearTotals ? 0 : getSalesReturnPageTotals("TotalDisc")
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoice'">{{
+              clearTotals ? 0 : getSalesReturnPageTotals("TotalInvoice")
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceVatAmount'">{{
+              clearTotals
+                ? 0
+                : getSalesReturnPageTotals("TotalInvoiceVatAmount")
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceAfterVat'">{{
+              clearTotals ? 0 : getSalesReturnPageTotals("TotalInvoiceAfterVat")
+            }}</strong>
+          </td>
+          <td></td>
+        </tr>
+        <tr class="gray3">
+          <td></td>
+          <td *ngFor="let col of columns; let i = index">
+            <strong *ngIf="i === 0">{{
+              "salesReturnTotal" | translate
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalDisc'">{{
+              clearTotals ? 0 : totals?.TotalReturnsDiscAmount
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoice'">{{
+              clearTotals ? 0 : totals?.TotalReturns
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceVatAmount'">{{
+              clearTotals ? 0 : totals?.TotalReturnsVatAmount
+            }}</strong>
+            <strong *ngIf="col.field === 'TotalInvoiceAfterVat'">{{
+              clearTotals ? 0 : totals?.TotalReturnsAfterVat
+            }}</strong>
+          </td>
+          <td></td>
+        </tr>
+        }
+      </ng-template>
+    </p-table>
+  </div>
+  <div
+    class="my-9"
+    *ngIf="
+      filterForm.get('isPaged')!.value &&
+      salesAndReturnDetails?.length! > pageSize
+    "
+  >
+    <ngb-pagination
+      [collectionSize]="salesAndReturnDetails.length"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>
+}

@@ -1,0 +1,133 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "contractsReports" | translate }}
+    </h1>
+  </div>
+</div>
+
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [apiUrl]="clientsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [placeholder]="'clientName'"
+        [label]="'clientName'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('clientId')!"
+      ></app-ebtikar-select>
+    </div>
+
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="!filterForm.get('clientId')!.value"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary me-5"
+      (click)="openPrintPreview()"
+      [disabled]="!reportData.length"
+    >
+      {{ "print" | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-success me-5"
+      (click)="exportToExcel()"
+      [disabled]="!reportData.length"
+    >
+      <i class="fas fa-file-excel me-2"></i>
+    </button>
+    <button
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+      *ngIf="showClearFilters"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ "TenantName" | translate }}</th>
+            <th>{{ "contractNumber.label" | translate }}</th>
+            <th>{{ "UnitName" | translate }}</th>
+            <th>{{ "startDate" | translate }}</th>
+            <th>{{ "endDate" | translate }}</th>
+            <th>{{ "RemainingDays" | translate }}</th>
+            <th>{{ "TotalValue" | translate }}</th>
+            <th>{{ "PaidAmount" | translate }}</th>
+            <th>{{ "Outstanding" | translate }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let contract of reportData; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ contract.TenantName }}</td>
+            <td>{{ contract.ContractNumber }}</td>
+            <td>{{ contract.UnitName }}</td>
+            <td>{{ contract.StartDate | date : "yyyy-MM-dd" }}</td>
+            <td>{{ contract.EndDate | date : "yyyy-MM-dd" }}</td>
+            <td>{{ contract.RemainingDays }}</td>
+            <td>{{ contract.TotalValue | number : "1.2-2" }}</td>
+            <td>{{ contract.PaidAmount | number : "1.2-2" }}</td>
+            <td>{{ contract.Outstanding | number : "1.2-2" }}</td>
+          </tr>
+
+          <tr *ngIf="!reportData?.length">
+            <td colspan="10" class="text-center text-muted py-5">
+              {{ "noDataAvailable" | translate }}
+            </td>
+          </tr>
+        </tbody>
+
+        <tfoot *ngIf="reportData?.length">
+          <tr
+            class="total-row"
+            style="background-color: #e8f0fe; font-weight: bold"
+          >
+            <td colspan="7">{{ this.translate.instant("Totals") }}</td>
+            <td>{{ this.totals.totalValue }}</td>
+            <td>{{ this.totals.paidAmount }}</td>
+            <td>{{ this.totals.outstanding }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

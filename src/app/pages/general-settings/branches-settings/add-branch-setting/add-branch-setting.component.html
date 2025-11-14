@@ -1,0 +1,834 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/branches-settings'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{ branchSetting ? ("edit" | translate) : ("addNew" | translate) }}
+      </h1>
+    </div>
+  </div>
+</div>
+<form [formGroup]="branchSettingForm">
+  <ul
+    ngbNav
+    #nav="ngbNav"
+    class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+  >
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "generalSettings" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'arabicName'"
+              [placeholder]="'arabicName'"
+              [control]="branchSettingForm.get('nameAr')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'englishName'"
+              [placeholder]="'englishName'"
+              [control]="branchSettingForm.get('nameEn')!"
+            ></app-ebtikar-input>
+          </div>
+          <!-- <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'branchLogo'"
+              [placeholder]="'branchLogo'"
+              [control]="branchSettingForm.get('branchLogo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'branchSignature'"
+              [placeholder]="'branchSignature'"
+              [control]="branchSettingForm.get('branchSignature')!"
+            ></app-ebtikar-input>
+          </div> -->
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phoneNumber'"
+              [placeholder]="'phoneNumber'"
+              [control]="branchSettingForm.get('phoneNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'commercialNo'"
+              [placeholder]="'commercialNo'"
+              [control]="branchSettingForm.get('commercialNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'taxNo'"
+              [placeholder]="'taxNo'"
+              [control]="branchSettingForm.get('taxNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'roomNo'"
+              [placeholder]="'roomNo'"
+              [control]="branchSettingForm.get('roomNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'postalZone'"
+              [placeholder]="'postalZone'"
+              [control]="branchSettingForm.get('postalZone')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'postalBox'"
+              [placeholder]="'postalBox'"
+              [control]="branchSettingForm.get('postalBox')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'nationalAddress'"
+              [placeholder]="'nationalAddress'"
+              [control]="branchSettingForm.get('nationalAddress')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'address'"
+              [placeholder]="'address'"
+              [control]="branchSettingForm.get('address')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'registrationName'"
+              [placeholder]="'registrationName'"
+              [control]="branchSettingForm.get('registrationName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'streetName'"
+              [placeholder]="'streetName'"
+              [control]="branchSettingForm.get('streetName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'additionalStreetName'"
+              [placeholder]="'additionalStreetName'"
+              [control]="branchSettingForm.get('additionalStreetName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'buildingNumber'"
+              [placeholder]="'buildingNumber'"
+              [control]="branchSettingForm.get('buildingNumber')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'plotIdentification'"
+              [placeholder]="'plotIdentification'"
+              [control]="branchSettingForm.get('plotIdentification')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'city'"
+              [placeholder]="'city'"
+              [control]="branchSettingForm.get('cityName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'countrySubEntity'"
+              [placeholder]="'countrySubEntity'"
+              [control]="branchSettingForm.get('countrySubentity')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'citySubdivisionName'"
+              [placeholder]="'citySubdivisionName'"
+              [control]="branchSettingForm.get('citySubdivisionName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="themList"
+              [hasStaticValues]="true"
+              [IsMultiple]="true"
+              [groupBy]="'selectAllGroup'"
+              [label]="'printThemes'"
+              [placeholder]="'printThemes'"
+              [bindLabel]="'name'"
+              [bindValue]="'id'"
+              [control]="branchSettingForm.get('invoiceThemList')!"
+              (emitAdded)="addThemeList($event)"
+              (emitRemoved)="removeThemeList($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="selectedThemList"
+              [label]="'printTheme'"
+              [placeholder]="'printTheme'"
+              [bindLabel]="'nameAr'"
+              [bindValue]="'invoiceThem'"
+              [control]="branchSettingForm.get('invoiceThem')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="checkbox"
+              formControlName="roundToTwoNumbers"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="checkbox"
+            >
+              {{ "roundToTwoNumbers" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="transferWithPrice"
+              formControlName="transferWithPrice"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="transferWithPrice"
+            >
+              {{ "warehouseTransferWithPrice" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="zakatAuthority"
+              formControlName="zakatAuthority"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="zakatAuthority"
+            >
+              {{ "zakatAndIncomeAuthority" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="isMustOpenShift"
+              formControlName="isMustOpenShift"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="isMustOpenShift"
+            >
+              {{ "isMustOpenShift" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="sellingWithPricePolicy"
+              formControlName="sellingWithPricePolicy"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="sellingWithPricePolicy"
+            >
+              {{ "sellingWithPricePolicy" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="saleByMinus"
+              formControlName="saleByMinus"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="saleByMinus"
+            >
+              {{ "saleByMinus" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbAverageCost"
+              formControlName="wbAverageCost"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="wbAverageCost"
+            >
+              {{ "wbAverageCost" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="printInvAuto"
+              formControlName="printInvAuto"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="printInvAuto"
+            >
+              {{ "printInvAuto" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="extractWithProject"
+              formControlName="extractWithProject"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="extractWithProject"
+            >
+              {{ "extractWithProject" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="autoSendToZatca"
+              formControlName="autoSendToZatca"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="autoSendToZatca"
+            >
+              {{ "autoSendToZatca" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbPos"
+              formControlName="wbPos"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="wbPos"
+            >
+              {{ "wbPos" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbCcenter"
+              formControlName="wbCcenter"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="wbCcenter"
+            >
+              {{ "wbCcenter" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="approveInvoice"
+              formControlName="approveInvoice"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="approveInvoice"
+            >
+              {{ "approveInvoice" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="showSubmitConfirm"
+              formControlName="showSubmitConfirm"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="showSubmitConfirm"
+            >
+              {{ "showSubmitConfirm" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="itemGroupWithBranches"
+              formControlName="itemGroupWithBranches"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="itemGroupWithBranches"
+            >
+              {{ "itemGroupWithBranches" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="workWithRestaurants"
+              formControlName="workWithRestaurants"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="workWithRestaurants"
+            >
+              {{ "workWithRestaurants" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="workWithScaleEntry"
+              formControlName="workWithScaleEntry"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="workWithScaleEntry"
+            >
+              {{ "workWithScaleEntry" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="workWithCoupons"
+              formControlName="workWithCoupons"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="workWithCoupons"
+            >
+              {{ "workWithCoupons" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="cycleApprovalStoreTransferSel"
+              formControlName="cycleApprovalStoreTransferSel"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="cycleApprovalStoreTransferSel"
+            >
+              {{ "approveTransfers" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="isGold"
+              formControlName="isGold"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="isGold"
+            >
+              {{ "isGold" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="integrateWithRsd"
+              formControlName="integrateWithRsd"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="integrateWithRsd"
+            >
+              {{ "integrateWithRsd" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="changeCompanyToFoundation"
+              formControlName="changeCompanyToFoundation"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="changeCompanyToFoundation"
+            >
+              {{ "changeCompanyToFoundation" | translate }}
+            </label>
+          </div>
+
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="prescriptionGlasses"
+              formControlName="prescriptionGlasses"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="prescriptionGlasses"
+            >
+              {{ "prescriptionGlassesClient" | translate }}
+            </label>
+          </div>
+
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="showGridReport"
+              formControlName="showGridReport"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="showGridReport"
+            >
+              {{ "showGridReport" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="separateUnit"
+              formControlName="separateUnit"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="separateUnit"
+            >
+              {{ "separateUnit" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbTransport"
+              formControlName="wbTransport"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="wbTransport"
+            >
+              {{ "wbTransport" | translate }}
+            </label>
+          </div>
+
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="accTreeForClient"
+              formControlName="accTreeForClient"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="accTreeForClient"
+            >
+              {{ "accTreeForClient" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="accTreeForSupplier"
+              formControlName="accTreeForSupplier"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="accTreeForSupplier"
+            >
+              {{ "accTreeForSupplier" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbLaundary"
+              formControlName="wbLaundary"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="wbLaundary"
+            >
+              {{ "wbLaundary" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="WbRealState"
+              formControlName="WbRealState"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="WbRealState"
+            >
+              {{ "WbRealState" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="WbScreenSettings"
+              formControlName="WbScreenSettings"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="WbScreenSettings"
+            >
+              {{ "WbScreenSettings" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="WbClassification"
+              formControlName="WbClassification"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="WbClassification"
+            >
+              {{ "WbClassification" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="WbAddSaleOfferInInvoice"
+              formControlName="WbAddSaleOfferInInvoice"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="WbAddSaleOfferInInvoice"
+            >
+              {{ "WbAddSaleOfferInInvoice" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="WbAddSaleOrderInInvoice"
+              formControlName="WbAddSaleOrderInInvoice"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="WbAddSaleOrderInInvoice"
+            >
+              {{ "WbAddSaleOrderInInvoice" | translate }}
+            </label>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "sales" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="itemWithSmallUnit"
+              formControlName="itemWithSmallUnit"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="itemWithSmallUnit"
+            >
+              {{ "itemWithSmallUnit" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="priceIncludesTax"
+              formControlName="priceIncludeVat"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="priceIncludesTax"
+            >
+              {{ "priceIncludesTax" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="ContousInventory"
+              formControlName="contousInventory"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="ContousInventory"
+            >
+              {{ "ContousInventory" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="possibleEditSaleInvoice"
+              formControlName="possibleEditSaleInvoice"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="possibleEditSaleInvoice"
+            >
+              {{ "possibleEditSaleInvoice" | translate }}
+            </label>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "purchases" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="roundInBuy"
+              formControlName="roundInBuy"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="roundInBuy"
+            >
+              {{ "roundToTwoNumbers" | translate }}
+            </label>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "spendAndReceiveStorage" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="averageCostInSpendStorage"
+              formControlName="averageCostInSpendStorage"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="averageCostInSpendStorage"
+            >
+              {{ "averageCostInSpendStorage" | translate }}
+            </label>
+          </div>
+          <div class="col-xs-6 col-md-3">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="spendStoreCreateGl"
+              formControlName="spendStoreCreateGl"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+              for="spendStoreCreateGl"
+            >
+              {{ "spendStoreCreateGl" | translate }}
+            </label>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+  </ul>
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="branchSettingForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

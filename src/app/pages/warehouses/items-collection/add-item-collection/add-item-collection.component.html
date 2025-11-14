@@ -1,0 +1,140 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex align-items-center">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/items-collections'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ itemCollection ? ("edit" | translate) : ("addNew" | translate) }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="itemCollectionForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="initData?.stores"
+            [hasMultipleLabels]="true"
+            [placeholder]="'fromStore'"
+            [label]="'fromStore'"
+            [bindValue]="'Id'"
+            [clearable]="false"
+            [control]="itemCollectionForm.get('fromStoreId')!"
+            (emitChanged)="selectFromStore($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="initData?.stores"
+            [hasMultipleLabels]="true"
+            [placeholder]="'toStore'"
+            [label]="'toStore'"
+            [bindValue]="'Id'"
+            [clearable]="false"
+            [control]="itemCollectionForm.get('toStoreId')!"
+            (emitChanged)="selectToStore($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [apiUrl]="itemsByTermApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [customData]="fromItems"
+            [searchBy]="'trim'"
+            [placeholder]="'mainItem'"
+            [label]="'mainItem'"
+            [bindValue]="'Id'"
+            [control]="itemCollectionForm.get('itemIDFrom')!"
+            (emitChanged)="selectItemFrom($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [apiUrl]="itemsByTermApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [customData]="toItems"
+            [searchBy]="'trim'"
+            [placeholder]="'transferredItem'"
+            [bindValue]="'Id'"
+            [label]="'transferredItem'"
+            [control]="itemCollectionForm.get('itemIDTo')!"
+            (emitChanged)="selectItemTo($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="fromUnits"
+            [placeholder]="'unit'"
+            [bindValue]="'UnitId'"
+            [bindLabel]="'UnitName'"
+            [label]="'unit'"
+            [control]="itemCollectionForm.get('unitIdFrom')!"
+            (emitChanged)="selectUnitFrom($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="toUnits"
+            [placeholder]="'unit'"
+            [bindValue]="'UnitId'"
+            [bindLabel]="'UnitName'"
+            [label]="'unit'"
+            [control]="itemCollectionForm.get('unitIdTo')!"
+            (emitChanged)="selectUnitTo($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-input
+            [placeholder]="'quantity'"
+            [label]="'quantity'"
+            [control]="itemCollectionForm.get('qtyFrom')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-input
+            [placeholder]="'price'"
+            [label]="'price'"
+            [control]="itemCollectionForm.get('priceFrom')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-input
+            [placeholder]="'quantity'"
+            [label]="'quantity'"
+            [control]="itemCollectionForm.get('qtyTo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-input
+            [placeholder]="'price'"
+            [label]="'price'"
+            [control]="itemCollectionForm.get('priceTo')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="itemCollectionForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,300 @@
+<div class="container-fluid py-3">
+  <div class="heading">
+    <h2 class="text-xl font-semibold mb-5">📊 {{ "dashboard" | translate }}</h2>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">
+                {{ "totalBuildings" | translate }}
+              </p>
+              <h3 class="mb-0 fw-bold">
+                {{ summaryData?.totalBuildings }}
+              </h3>
+            </div>
+            <div class="bg-primary bg-opacity-10 p-3 rounded">
+              <i class="bi bi-building fs-3 text-primary"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">
+                {{ "totalFloors" | translate }}
+              </p>
+              <h3 class="mb-0 fw-bold">{{ summaryData?.totalFloors }}</h3>
+            </div>
+            <div class="bg-info bg-opacity-10 p-3 rounded">
+              <i class="bi bi-layers fs-3 text-info"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">
+                {{ "totalRooms" | translate }}
+              </p>
+              <h3 class="mb-0 fw-bold">{{ summaryData?.totalRooms }}</h3>
+              <small class="text-success">
+                {{ "availableRooms" | translate }} :
+                {{ summaryData?.availableRooms }}
+              </small>
+              <small class="text-danger ms-2">
+                {{ "occupiedRooms" | translate }} :
+                {{ summaryData?.occupiedRooms }}
+              </small>
+            </div>
+            <div class="bg-warning bg-opacity-10 p-3 rounded">
+              <i class="bi bi-door-open fs-3 text-warning"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1 small">
+                {{ "roomOccupancyRate" | translate }}
+              </p>
+              <h3 class="mb-0 fw-bold">
+                {{ formatPercentage(summaryData?.roomOccupancyRate) }}
+              </h3>
+            </div>
+            <div class="bg-success bg-opacity-10 p-3 rounded">
+              <i class="bi bi-percent fs-3 text-success"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="card border-0 shadow-sm h-100 bg-gradient">
+        <div class="card-body text-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-2 small">
+                {{ "totalRentRevenue" | translate }}
+              </p>
+              <h4 class="mb-0 fw-bold">
+                {{ formatCurrency(summaryData?.totalRentRevenue) }}
+              </h4>
+            </div>
+            <div class="bg-white bg-opacity-25 p-3 rounded">
+              <i class="bi bi-cash-stack fs-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-2 small">
+                {{ "totalContracts" | translate }}
+              </p>
+              <h3 class="mb-0 fw-bold">{{ summaryData?.totalContracts }}</h3>
+              <small class="text-success">
+                {{ "activeContracts" | translate }}
+                : {{ summaryData?.activeContracts }}
+              </small>
+              <small class="text-danger ms-2">
+                {{ "expiredContracts" | translate }}
+                : {{ summaryData?.expiredContracts }}
+              </small>
+            </div>
+            <div class="bg-secondary bg-opacity-10 p-3 rounded">
+              <i class="bi bi-file-text fs-3 text-secondary"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-12">
+      <div class="card border-0 shadow-sm h-100 bg-gradient">
+        <div class="card-body text-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-2 small">
+                {{ "totalContractValue" | translate }}
+              </p>
+              <h4 class="mb-0 fw-bold">
+                {{ formatCurrency(summaryData?.totalContractValue) }}
+              </h4>
+            </div>
+            <div class="bg-white bg-opacity-25 p-3 rounded">
+              <i class="bi bi-currency-exchange fs-3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="bg-white shadow-sm rounded-3 p-4 h-100 border border-light">
+        <div class="mb-4">
+          <h3 class="fw-bold fs-4 text-primary border-bottom pb-2 text-center">
+            {{ "expiredOrNearExpiryContracts" | translate }}
+          </h3>
+        </div>
+
+        <p-table [value]="contractsList" [tableStyle]="{ 'min-width': '100%' }">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ "contractNumber.label" | translate }}</th>
+              <th>{{ "client" | translate }}</th>
+              <th>{{ "rentValue.label" | translate }}</th>
+              <th>{{ "endDate" | translate }}</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-contract>
+            <tr [ngStyle]="getRowStyleByDate(contract?.EndDate)">
+              <td>{{ contract?.ContractNumber }}</td>
+              <td>{{ contract?.Lessor || "غير محدد" }}</td>
+              <td>{{ contract?.RentValue | number : "1.0-2" }}</td>
+              <td>{{ contract?.EndDate | date : "yyyy-MM-dd" }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="bg-white shadow-sm rounded-3 p-4 h-100 border border-light">
+        <div class="mb-4">
+          <h3 class="fw-bold fs-4 text-warning border-bottom pb-2 text-center">
+            {{ "expiredOrUpcomingPayments" | translate }}
+          </h3>
+        </div>
+
+        <p-table [value]="paymentsList" [tableStyle]="{ 'min-width': '100%' }">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ "paymentNumber" | translate }}</th>
+              <th>{{ "ClientName" | translate }}</th>
+              <th>{{ "amount" | translate }}</th>
+              <th>{{ "dueDate" | translate }}</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-payment>
+            <tr [ngStyle]="getRowStyleByDate(payment?.DueDate)">
+              <td>{{ payment?.Id }}</td>
+              <td>{{ payment?.ClientName || "غير محدد" }}</td>
+              <td>{{ payment?.Amount | number : "1.0-2" }}</td>
+              <td>{{ payment?.DueDate | date : "yyyy-MM-dd" }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-5">
+    <div class="col-xl-6 col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-pie-chart me-2 text-primary"></i>
+            {{ "occupancyStatus" | translate }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div>
+            <p-chart
+              type="doughnut"
+              [data]="occupancyChartData"
+              [options]="occupancyChartOptions"
+            ></p-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6 col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-file-earmark-check me-2 text-success"></i>
+            {{ "contractsStatus" | translate }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div>
+            <p-chart
+              type="pie"
+              [data]="contractsChartData"
+              [options]="contractsChartOptions"
+            ></p-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6 col-lg-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-bar-chart me-2 text-info"></i>
+            {{ "buildingsRoomsStats" | translate }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div>
+            <p-chart
+              type="bar"
+              [data]="buildingsChartData"
+              [options]="buildingsChartOptions"
+            ></p-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6 col-lg-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-cash-coin me-2 text-warning"></i>
+            {{ "revenueDistribution" | translate }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <div>
+            <p-chart
+              type="bar"
+              [data]="revenueChartData"
+              [options]="revenueChartOptions"
+            ></p-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

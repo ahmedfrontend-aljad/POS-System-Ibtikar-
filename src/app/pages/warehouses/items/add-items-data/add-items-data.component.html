@@ -1,0 +1,309 @@
+<form [formGroup]="form">
+  <div class="row g-5">
+    <div class="col-md-12">
+      <label class="form-label fw-bold">{{ "itemType" | translate }}</label>
+      <div class="d-flex gap-4">
+        <div class="form-check">
+          <input
+            class="form-check-input cursor-pointer"
+            type="radio"
+            id="regularItem"
+            formControlName="itemType"
+            [value]="1"
+            (change)="onItemTypeChange()"
+          />
+          <label class="form-check-label text-gray-800 cursor-pointer fw-bold" for="regularItem">
+            {{ "regularItem" | translate }}
+          </label>
+        </div>
+        <div class="form-check">
+          <input
+            class="form-check-input cursor-pointer"
+            type="radio"
+            id="recipeItem"
+            formControlName="itemType"
+            [value]="2"
+            (change)="onItemTypeChange()"
+          />
+          <label class="form-check-label text-gray-800 cursor-pointer fw-bold" for="recipeItem">
+            {{ "recipeItem" | translate }}
+          </label>
+        </div>
+        <div class="form-check">
+          <input
+            class="form-check-input cursor-pointer"
+            type="radio"
+            id="couponItem"
+            formControlName="itemType"
+            [value]="3"
+            (change)="onItemTypeChange()"
+          />
+          <label class="form-check-label text-gray-800 cursor-pointer fw-bold" for="couponItem">
+            {{ "couponItem" | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <app-ebtikar-input
+        class="disabled-form"
+        [readonly]="true"
+        [label]="'serial'"
+        [placeholder]="'serial'"
+        [control]="form.get('no')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6 d-flex">
+      <div class="w-100">
+        <app-ebtikar-select
+          [items]="itemInit?.groups"
+          [label]="'itemGroups'"
+          [placeholder]="'itemGroups'"
+          [hasMultipleLabels]="true"
+          [bindValue]="'Id'"
+          [control]="form.get('itemGroupId')!"
+          (emitChanged)="selectedItemGroup($event)"
+        ></app-ebtikar-select>
+      </div>
+      <div class="align-self-end ms-3">
+        <button
+          type="button"
+          class="btn btn-icon btn-warning"
+          (click)="openItemGroupDrawer()"
+        >
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'itemCode'"
+        [placeholder]="'itemCode'"
+        [control]="form.get('code')!"
+        (emitChanged)="changeItemCode($event)"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'valueAddedTax'"
+        [placeholder]="'valueAddedTax'"
+        [control]="form.get('vat')!"
+        (emitChanged)="changedVat($event)"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6 d-flex align-items-center gap-7 mt-5 mb-5">
+      <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="checkbox"
+          formControlName="dealingExpiryDate"
+          (change)="changeDealingExpiryDate($event)"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="checkbox"
+        >
+          {{ "expirationDateRequired" | translate }}
+        </label>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="hasBonus"
+          formControlName="hasBonus"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="hasBonus"
+        >
+          {{ "hasBonus" | translate }}
+        </label>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="isTobago"
+          formControlName="isTobago"
+          (change)="checkItemTobago($event)"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="isTobago"
+        >
+          {{ "IsTobago" | translate }}
+        </label>
+      </div>
+    </div>
+    <div class="col-md-6" *ngIf="form.get('isTobago')!.value">
+      <app-ebtikar-input
+        [type]="'number'"
+        [label]="'TobagoVat'"
+        [placeholder]="'TobagoVat'"
+        [control]="form.get('tobagoVat')!"
+        (emitChanged)="changeTobagoVat($event)"
+      ></app-ebtikar-input>
+    </div>
+
+    <div class="col-12" *ngIf="form.get('itemType')!.value === 2">
+      <div class="d-flex align-items-center mb-3">
+        <button
+          type="button"
+          class="btn btn-warning"
+          (click)="addRecipeItem()"
+        >
+          {{ "addRecipeItem" | translate }}
+        </button>
+      </div>
+      <p-table
+        [value]="recipeItems.controls"
+        styleClass="p-datatable-gridlines p-datatable-striped"
+        [scrollable]="true"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "item" | translate }}
+            </th>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "unit" | translate }}
+            </th>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "quantity" | translate }}
+            </th>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "actions" | translate }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-i="rowIndex">
+          <tr [formGroupName]="i">
+            <td>
+              <app-ebtikar-select
+                [control]="recipeItems.controls[i].get('ingredientItemId')!"
+                (emitChanged)="onItemSelected($event, i, 'recipe')"
+                [serverSearch]="true"
+                [apiUrl]="itemsByTermApi"
+                [searchBy]="'trim'"
+                [responsePath]="'Obj'"
+                [customData]="ingredientItem[i]"
+                [hasMultipleLabels]="true"
+                [placeholder]="'item'"
+                [serverSearch]="true"
+                [bindValue]="'Id'"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-select
+                [control]="recipeItems.controls[i].get('ingredientItemUnitId')!"
+                [items]="ingredientItemUnit[i]"
+                [bindValue]="'UnitId'"
+                [bindLabel]="'UnitName'"
+                (emitChanged)="onUnitSelected($event, i, 'recipe')"
+                [placeholder]="'select'"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'quantity'"
+                [control]="recipeItems.controls[i].get('quantity')!"
+              ></app-ebtikar-input>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-icon btn-danger"
+                (click)="removeRecipeItem(i)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="col-12" *ngIf="form.get('itemType')!.value === 3">
+      <div class="d-flex align-items-center mb-3">
+        <button
+          type="button"
+          class="btn btn-warning"
+          (click)="addCouponItem()"
+        >
+          {{ "addCouponItem" | translate }}
+        </button>
+      </div>
+      <p-table
+        [value]="couponItems.controls"
+        styleClass="p-datatable-gridlines p-datatable-striped"
+        [scrollable]="true"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "item" | translate }}
+            </th>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "unit" | translate }}
+            </th>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "quantity" | translate }}
+            </th>
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "actions" | translate }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-i="rowIndex">
+          <tr [formGroupName]="i">
+            <td>
+              <app-ebtikar-select
+                [control]="couponItems.controls[i].get('couponItemId')!"
+                (emitChanged)="onItemSelected($event, i, 'coupon')"
+                [serverSearch]="true"
+                [apiUrl]="itemsByTermApi"
+                [searchBy]="'trim'"
+                [responsePath]="'Obj'"
+                [customData]="couponItem[i]"
+                [hasMultipleLabels]="true"
+                [placeholder]="'item'"
+                [serverSearch]="true"
+                [bindValue]="'Id'"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-select
+                [control]="couponItems.controls[i].get('couponUnitId')!"
+                [items]="couponItemUnit[i]"
+                [bindValue]="'UnitId'"
+                [bindLabel]="'UnitName'"
+                (emitChanged)="onUnitSelected($event, i, 'coupon')"
+                [placeholder]="'select'"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'quantity'"
+                [control]="couponItems.controls[i].get('quantity')!"
+              ></app-ebtikar-input>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-icon btn-danger"
+                (click)="removeCouponItem(i)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</form>

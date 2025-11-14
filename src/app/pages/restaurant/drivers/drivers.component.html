@@ -1,0 +1,103 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a (click)="getRouteOfDrivers()" class="btn btn-icon btn-light">
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+</div>
+<div class="card mb-5">
+  <div class="card-header">
+    <h3 class="card-title fw-bold text-gray-800 fs-1">
+      {{ "addDriver" | translate }}
+    </h3>
+  </div>
+
+  <div class="card-body">
+    <form [formGroup]="driverForm" (ngSubmit)="submit()">
+      <div class="row g-5">
+        <!-- الاسم -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'name'"
+            [placeholder]="'enterName'"
+            [control]="driverForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <!-- رقم التليفون -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'text'"
+            [label]="'phone'"
+            [placeholder]="'enterPhone'"
+            [control]="driverForm.get('phone')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <!-- رقم اللوحة -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'plateNumber'"
+            [placeholder]="'enterPlateNumber'"
+            [control]="driverForm.get('plateNumber')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <!-- رقم الرخصة -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'licenseNumber'"
+            [placeholder]="'enterLicenseNumber'"
+            [control]="driverForm.get('licenseNumber')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <!-- العنوان -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'address'"
+            [placeholder]="'enterAddress'"
+            [control]="driverForm.get('address')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <!-- نوع المركبة -->
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="vehicleTypes"
+            [hasMultipleLabels]="true"
+            [label]="'vehicleType'"
+            [placeholder]="'selectVehicleType'"
+            [bindValue]="'Id'"
+            [control]="driverForm.get('vehicleType')!"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="cars"
+            [placeholder]="'car'"
+            [label]="'car'"
+            [bindValue]="'Id'"
+            [hasMultipleLabels]="true"
+            [control]="driverForm.get('carId')!"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+
+      <!-- زر الحفظ -->
+      <div class="d-flex justify-content-end mt-5">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="driverForm.invalid"
+        >
+          {{ "save" | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

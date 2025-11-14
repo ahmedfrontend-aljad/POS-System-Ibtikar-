@@ -1,0 +1,580 @@
+<form [formGroup]="receiptVoucherForm">
+  <div class="app-toolbar pb-3 pb-md-6 d-flex">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/receipt-vouchers'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{ receiptVoucher ? ("edit" | translate) : ("addNew" | translate) }}
+      </h1>
+    </div>
+    <div class="col-3 mx-auto">
+      <app-ebtikar-select
+        [items]="screenSettings"
+        [placeholder]="'vouchersSettings'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [control]="receiptVoucherForm.get('screenSetingId')!"
+        (emitChanged)="getScreenSetting($event)"
+      ></app-ebtikar-select>
+    </div>
+    <button
+      *ngIf="
+        helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+          ?.IsMustOpenShift
+      "
+      type="button"
+      class="btn btn-success ms-auto"
+      (click)="openShiftDetails()"
+    >
+      {{ "shiftInfo" | translate }}
+    </button>
+    <button
+      *ngIf="receiptVoucher"
+      type="button"
+      class="btn btn-info ms-3"
+      (click)="openRestrictionsDetails()"
+    >
+      {{ "displayRestrictions" | translate }}
+    </button>
+  </div>
+
+  <div
+    *ngIf="
+      receiptVoucher ||
+      (screenSettings?.length &&
+        receiptVoucherForm.get('screenSetingId')!.value) ||
+      !screenSettings?.length
+    "
+    class="card mb-5 mb-xxl-8"
+  >
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [control]="receiptVoucherForm.get('docNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'date'"
+            [label]="'date'"
+            [control]="receiptVoucherForm.get('docDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'DocNoManual'"
+            [label]="'DocNoManual'"
+            [control]="receiptVoucherForm.get('docNoManual')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'docSymnolNoManual'"
+            [label]="'docSymnolNoManual'"
+            [control]="receiptVoucherForm.get('docSymbolNoManual')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="salesPersons"
+            [hasMultipleLabels]="true"
+            [placeholder]="'salesPerson'"
+            [label]="'salesPerson'"
+            [bindValue]="'Id'"
+            [control]="receiptVoucherForm.get('salesManId')!"
+            (emitChanged)="selectSalesPerson($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="
+              helpers.getItemFromLocalStorage(USER_PROFILE)
+                ?.IsSalesRepresentative
+            "
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="typeOfDealing"
+            [placeholder]="'Typeofpayment'"
+            [label]="'Typeofpayment'"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [control]="receiptVoucherForm.get('typeofpayment')!"
+            (emitChanged)="changePaymentType($event)"
+          ></app-ebtikar-select>
+        </div>
+        @if (receiptVoucherForm.get('typeofpayment')!.value === 1) {
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="banks"
+            [hasMultipleLabels]="true"
+            [placeholder]="'bank'"
+            [label]="'bank'"
+            [bindValue]="'Id'"
+            [control]="receiptVoucherForm.get('mainBank')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [placeholder]="'visaTrxNo'"
+            [label]="'visaTrxNo'"
+            [control]="receiptVoucherForm.get('trxNo')!"
+          ></app-ebtikar-input>
+        </div>
+        }
+        <div
+          class="col-md-6"
+          *ngIf="receiptVoucherForm.get('typeofpayment')!.value === 2"
+        >
+          <app-ebtikar-select
+            [class.disabled-form]="
+              helpers.getItemFromLocalStorage(userProfile)?.RoleId !== 2
+            "
+            [items]="treasuries"
+            [hasMultipleLabels]="true"
+            [placeholder]="'safe'"
+            [label]="'safe'"
+            [bindValue]="'Id'"
+            [control]="receiptVoucherForm.get('treasuryId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="treasuryTypes"
+            [placeholder]="'treasuryTypes'"
+            [label]="'treasuryTypes'"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [control]="receiptVoucherForm.get('treasuryType')!"
+            (emitChanged)="changeTreasuryType($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="costCenters"
+            [hasMultipleLabels]="true"
+            [placeholder]="'costCenter'"
+            [label]="'costCenter'"
+            [bindValue]="'Id'"
+            [control]="receiptVoucherForm.get('ccenter')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="
+              helpers.getItemFromLocalStorage(userProfile)?.RoleId !== 2
+            "
+            [items]="currencies"
+            [hasMultipleLabels]="true"
+            [placeholder]="'currency'"
+            [label]="'currency'"
+            [bindValue]="'Id'"
+            [control]="receiptVoucherForm.get('curencyId')!"
+            (emitChanged)="changeCurrency($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div
+          class="col-md-6"
+          *ngIf="
+            receiptVoucherForm.get('curencyId')!.value &&
+            !defaultCurrency?.IsDefault
+          "
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'ExchangeRate'"
+            [label]="'ExchangeRate'"
+            [control]="receiptVoucherForm.get('exchangeRate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [readonly]="true"
+            [placeholder]="'equivalentPrice'"
+            [label]="'equivalentPrice'"
+            [control]="receiptVoucherForm.get('equivalentPrice')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="receiptVoucherForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+      <div class="row mt-5">
+        <p-table
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          stateStorage="local"
+          [reorderableColumns]="true"
+          (onColReorder)="columnsReorder($event)"
+        >
+          <ng-template pTemplate="caption">
+            <div class="d-flex align-items-center mb-3">
+              <span class="p-input-icon-left">
+                <p-button (click)="tableService.openMultiselect(ms1)">{{
+                  "hideShowColumns" | translate
+                }}</p-button>
+                <p-multiSelect
+                  #ms1
+                  appendTo="body"
+                  [options]="allColumns"
+                  [(ngModel)]="changedColumns"
+                  [ngModelOptions]="{ standalone: true }"
+                  optionLabel="translatedName"
+                  filterBy="translatedName"
+                  (onPanelHide)="helpers.showOverlay.set(false)"
+                  (onChange)="changeInHideShow($event)"
+                >
+                </p-multiSelect>
+              </span>
+              <button
+                type="button"
+                class="btn btn-warning ms-3"
+                (click)="addNewLine()"
+              >
+                {{ "addRow" | translate }}
+              </button>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @for (column of columns; track $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+              }
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="treasuryTransactionDetails">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+              >
+                @for (col of columns; track $index) {
+                <ng-container [ngSwitch]="col.header">
+                  <td
+                    *ngSwitchCase="'ClientCode'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="clientCode"
+                      [apiUrl]="clientsApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [placeholder]="'ClientCode'"
+                      [bindValue]="'ClientCode'"
+                      [bindLabel]="'ClientCode'"
+                      [searchBy]="'trim'"
+                      [control]="linesArray.controls[i].get('clientCode')!"
+                      (emitChanged)="selectClientCodeInLine($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'clients'"
+                    style="min-width: 350px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="client"
+                      [apiUrl]="clientsApi"
+                      [customData]="clientsData[i]"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'clientName'"
+                      [bindValue]="'Id'"
+                      [searchBy]="'trim'"
+                      [control]="linesArray.controls[i].get('clientId')!"
+                      (emitChanged)="selectClientInLine($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  @if (receiptVoucherForm.get('treasuryType')!.value===2 &&
+                  linesArray.controls[i].get('docType')!) {
+                  <td
+                    *ngSwitchCase="'salesInvoice'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [items]="clientInvoices[i]"
+                      [placeholder]="'invoiceNumber'"
+                      [bindValue]="'Id'"
+                      [bindLabel]="'DocNo'"
+                      [control]="linesArray.controls[i].get('saleInvoiceId')!"
+                      (emitChanged)="selectedSaleInvoice($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'rentUnits'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [items]="rentUnits[i]"
+                      [placeholder]="'invoiceNumber'"
+                      [bindValue]="'Id'"
+                      [bindLabel]="'DocNo'"
+                      [control]="linesArray.controls[i].get('rentInvoiceId')!"
+                    ></app-ebtikar-select>
+                  </td>
+                  }
+                  <td
+                    *ngSwitchCase="'AccTreeCode'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="accTreeCode"
+                      [apiUrl]="accountsApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [placeholder]="'AccTreeCode'"
+                      [searchBy]="'AccName'"
+                      [bindLabel]="'AccCode'"
+                      [bindValue]="'AccCode'"
+                      [control]="linesArray.controls[i].get('accTreeCode')!"
+                      (emitChanged)="selectAccTreeCode($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'accounts'"
+                    style="min-width: 350px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="accTree"
+                      [customData]="accTreeAccountsData[i]"
+                      [apiUrl]="accountsApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'account'"
+                      [searchBy]="'AccName'"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('accTreeId')!"
+                      (emitChanged)="selectAccTree($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'banks'"
+                    style="min-width: 350px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="bank"
+                      [items]="banksInLine"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'bank'"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('bankId')!"
+                      (emitChanged)="selectBankInLine($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'safe'"
+                    style="min-width: 350px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="treasury"
+                      [items]="treasuriesInLine"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'safe'"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('treasuryId')!"
+                      (emitChanged)="selectTreasuryInLine($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'SupplierCode'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="supplierCode"
+                      [apiUrl]="suppliersApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [placeholder]="'SupplierCode'"
+                      [bindValue]="'SupplierCode'"
+                      [bindLabel]="'SupplierCode'"
+                      [searchBy]="'term'"
+                      [control]="linesArray.controls[i].get('supplierCode')!"
+                      (emitChanged)="selectSupplierCode($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'suppliers'"
+                    style="min-width: 350px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="supplier"
+                      [customData]="suppliersData[i]"
+                      [apiUrl]="suppliersApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'supplier'"
+                      [bindValue]="'Id'"
+                      [searchBy]="'term'"
+                      [control]="linesArray.controls[i].get('supplierId')!"
+                      (emitChanged)="selectSupplier($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  @if (receiptVoucherForm.get('treasuryType')!.value===5) {
+                  <td
+                    *ngSwitchCase="'salesInvoice'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [items]="salesInvoices[i]"
+                      [placeholder]="'invoiceNumber'"
+                      [bindValue]="'Id'"
+                      [bindLabel]="'DocNo'"
+                      [control]="linesArray.controls[i].get('saleInvoiceId')!"
+                    ></app-ebtikar-select>
+                  </td>
+                  }
+                  <td
+                    *ngSwitchCase="'amount'"
+                    style="min-width: 160px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'amount'"
+                      [control]="linesArray.controls[i].get('amount')!"
+                      (emitChanged)="changeAmount()"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'DocType'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [class.disabled-form]="
+                        !linesArray.controls[i].get('clientId')!.value
+                      "
+                      [isReadOnly]="
+                        !linesArray.controls[i].get('clientId')!.value
+                      "
+                      [hasStaticValues]="true"
+                      [items]="invoiceTypes"
+                      [placeholder]="'DocType'"
+                      [bindLabel]="'name'"
+                      [bindValue]="'value'"
+                      [clearable]="false"
+                      [control]="linesArray.controls[i].get('docType')!"
+                      (emitChanged)="selectInvoiceType($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'costCenter'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [items]="costCenters"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'costCenter'"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('costCenterId')!"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'notes'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [placeholder]="'notes'"
+                      [control]="linesArray.controls[i].get('notes')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchDefault style="min-width: 115px">
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : receiptVoucher?.TreasuryTransactionsDetails[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    [disabled]="linesArray.value?.length === 1"
+                    (click)="removeLine(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr> </ng-container
+          ></ng-template>
+        </p-table>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="receiptVoucherForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

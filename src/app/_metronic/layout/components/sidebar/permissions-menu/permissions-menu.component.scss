@@ -1,0 +1,5 @@
+.without-sub:not(.active) {
+  .menu-title {
+    color: rgba($color: #fff, $alpha: 0.78) !important;
+  }
+}

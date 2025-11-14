@@ -1,0 +1,644 @@
+<form [formGroup]="extractForm">
+  <div class="app-toolbar pb-3 pb-md-6 d-flex">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/shipments'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{ extract ? ("edit" | translate) : ("addNew" | translate) }}
+      </h1>
+    </div>
+  </div>
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'NameAr'"
+            [placeholder]="'nameAr'"
+            [control]="extractForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'NameEn'"
+            [placeholder]="'nameEn'"
+            [control]="extractForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'shipmentcode'"
+            [placeholder]="'shipmentcode'"
+            [control]="extractForm.get('code')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="pageInit?.Suppliers"
+            [label]="'supplier'"
+            [placeholder]="'supplier'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="extractForm.get('supplierId')!"
+            (emitChanged)="selectedSupplier($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'acidNo'"
+            [placeholder]="'acidNo'"
+            [control]="extractForm.get('acidNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'hsCode'"
+            [placeholder]="'hsCode'"
+            [control]="extractForm.get('hsCode')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'weight'"
+            [placeholder]="'weight'"
+            [control]="extractForm.get('weight')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'Count'"
+            [placeholder]="'Count'"
+            [control]="extractForm.get('count')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="currencies"
+            [bindValue]="'Id'"
+            [placeholder]="'currency'"
+            [label]="'currency'"
+            [hasMultipleLabels]="true"
+            [control]="extractForm.get('currencyId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="invCustomsType"
+            [hasStaticValues]="true"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [placeholder]="'invCustomsType'"
+            [label]="'invCustomsType'"
+            [control]="extractForm.get('invCustomsType')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'DocDate'"
+            [label]="'DocDate'"
+            [control]="extractForm.get('docDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="paymentTypes"
+            [placeholder]="'paymentType'"
+            [label]="'paymentType'"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [control]="extractForm.get('paymentType')!"
+            (emitChanged)="fillPaymentMethodWithTotal()"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="paymentTConditions"
+            [placeholder]="'paymentTConditions'"
+            [label]="'paymentTConditions'"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [control]="extractForm.get('paymentTCondition')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'dueDate'"
+            [label]="'dueDate'"
+            [control]="extractForm.get('dueDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'invoiceNo'"
+            [placeholder]="'invoiceNo'"
+            [control]="extractForm.get('invoiceNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [apiUrl]="banksApi"
+            [hasMultipleLabels]="true"
+            [responsePath]="'Obj'"
+            [placeholder]="'banks'"
+            [label]="'banks'"
+            [bindValue]="'Id'"
+            [control]="extractForm.get('bankId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'versionNo'"
+            [placeholder]="'versionNo'"
+            [control]="extractForm.get('versionNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="versionTypes"
+            [hasStaticValues]="true"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [placeholder]="'versionType'"
+            [label]="'versionType'"
+            [control]="extractForm.get('versionType')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'versionDate'"
+            [label]="'versionDate'"
+            [control]="extractForm.get('versionDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [apiUrl]="countriesApi"
+            [responsePath]="'Obj.data'"
+            [placeholder]="'homeCountry'"
+            [label]="'homeCountry'"
+            [bindValue]="'Code'"
+            [bindLabel]="'Name'"
+            [control]="extractForm.get('countryCode')!"
+            (emitChanged)="selectedCountry($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [customData]="customShipment"
+            [serverSearch]="true"
+            [searchBy]="'term'"
+            [apiUrl]="portalApi"
+            [labelWithCode]="true"
+            [responsePath]="'Obj'"
+            [placeholder]="'portShipment'"
+            [label]="'portShipment'"
+            [bindValue]="'Id'"
+            [hasMultipleLabels]="true"
+            [control]="extractForm.get('porShipmentId')!"
+            (emitChanged)="selectedPortShipment($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [customData]="customArrivalName"
+            [serverSearch]="true"
+            [searchBy]="'term'"
+            [apiUrl]="portalApi"
+            [labelWithCode]="true"
+            [responsePath]="'Obj'"
+            [placeholder]="'portArrival'"
+            [label]="'portArrival'"
+            [bindValue]="'Id'"
+            [hasMultipleLabels]="true"
+            [control]="extractForm.get('porArrivalId')!"
+            (emitChanged)="selectedPortArrival($event)"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [apiUrl]="NavigationLookupApi"
+            [labelWithCode]="true"
+            [hasMultipleLabels]="true"
+            [responsePath]="'Obj'"
+            [placeholder]="'shippingAgency'"
+            [label]="'shippingAgency'"
+            [bindValue]="'Id'"
+            [control]="extractForm.get('NavigationId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'shipmentDate'"
+            [label]="'shipmentDate'"
+            [control]="extractForm.get('shipmentDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'arrivalDate'"
+            [label]="'arrivalDate'"
+            [control]="extractForm.get('arrivalDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <!-- <div class="col-md-4">
+          <app-ebtikar-select
+            [apiUrl]="containerApi"
+            [responsePath]="'Obj.data'"
+            [placeholder]="'container'"
+            [label]="'container'"
+            [bindLabel]="'Name'"
+            [bindValue]="'Id'"
+            [control]="extractForm.get('containerId')!"
+          ></app-ebtikar-select>
+        </div> -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'no46'"
+            [placeholder]="'no46'"
+            [control]="extractForm.get('no46')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'date46'"
+            [label]="'date46'"
+            [control]="extractForm.get('date46')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'dateDetection'"
+            [label]="'dateDetection'"
+            [control]="extractForm.get('dateDetection')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'dateAdoption'"
+            [label]="'dateAdoption'"
+            [control]="extractForm.get('dateAdoption')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'claimnumber'"
+            [placeholder]="'claimnumber'"
+            [control]="extractForm.get('claimnumber')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'finalValue'"
+            [placeholder]="'finalValue'"
+            [control]="extractForm.get('finalValue')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'dueValue'"
+            [placeholder]="'dueValue'"
+            [control]="extractForm.get('dueValue')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'datePayment'"
+            [label]="'datePayment'"
+            [control]="extractForm.get('datePayment')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'dateDisbursement'"
+            [label]="'dateDisbursement'"
+            [control]="extractForm.get('dateDisbursement')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [label]="'notes'"
+            [placeholder]="'notes'"
+            [control]="extractForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+      <div class="row mt-5">
+        <p-table
+          #dt
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          stateStorage="local"
+          [reorderableColumns]="true"
+          (onColReorder)="columnsReorder($event)"
+        >
+          <ng-template pTemplate="caption">
+            <div class="d-flex align-items-center mb-3">
+              <h2 class="d-flex fs-3 mb-0">
+                <i class="fa-solid fa-ship text-primary fs-1 me-3"></i>
+                {{ "details" | translate }}
+              </h2>
+              <button
+                type="button"
+                class="btn btn-warning ms-auto"
+                (click)="addNewLine()"
+              >
+                {{ "addRow" | translate }}
+              </button>
+              <span class="p-input-icon-left ms-3">
+                <p-button (click)="tableService.openMultiselect(ms1)">{{
+                  "hideShowColumns" | translate
+                }}</p-button>
+                <p-multiSelect
+                  #ms1
+                  appendTo="body"
+                  [options]="allColumns"
+                  [(ngModel)]="changedColumns"
+                  [ngModelOptions]="{ standalone: true }"
+                  optionLabel="translatedName"
+                  filterBy="translatedName"
+                  (onPanelHide)="helpers.showOverlay.set(false)"
+                  (onChange)="changeInHideShow($event)"
+                >
+                </p-multiSelect>
+              </span>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @for (column of columns; track $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+              }
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="shipmentDetails">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+              >
+                @for (col of columns; track $index) {
+                <ng-container [ngSwitch]="col.header">
+                  <td *ngSwitchCase="'No'">
+                    {{ i + 1 }}
+                  </td>
+                  <td
+                    *ngSwitchCase="'container'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                    [ngSelectComponent]="selectComponent"
+                  >
+                    <app-ebtikar-select
+                      #selectComponent
+                      [apiUrl]="containerApi"
+                      [responsePath]="'Obj.data'"
+                      [placeholder]="'container'"
+                      [bindLabel]="'Name'"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('containerId')!"
+                      (emitChanged)="selectedContainer($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'price'"
+                    style="min-width: 150px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'price'"
+                      [control]="linesArray.controls[i].get('price')!"
+                      (emitChanged)="runCalculations(i); getSupplierDiscount()"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'quantity'"
+                    style="min-width: 150px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'quantity'"
+                      [control]="linesArray.controls[i].get('quantity')!"
+                      (emitChanged)="runCalculations(i); getSupplierDiscount()"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'Discount'"
+                    style="min-width: 150px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'discount'"
+                      [control]="linesArray.controls[i].get('discount')!"
+                      (emitChanged)="
+                        calculateDiscountInLines(i, 'discountValue')
+                      "
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'DiscountPercent'"
+                    style="min-width: 150px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'discountPercent'"
+                      [control]="linesArray.controls[i].get('discountPercent')!"
+                      (emitChanged)="calculateDiscountInLines(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'Vat'"
+                    style="min-width: 150px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'vat'"
+                      [control]="linesArray.controls[i].get('vat')!"
+                      (emitChanged)="runCalculations(i); getSupplierDiscount()"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchDefault
+                    style="min-width: 115px"
+                    appAppArrowFocus
+                  >
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : extract?.inv?.SaleInvoiceDetails[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    [disabled]="linesArray.value?.length === 1"
+                    (click)="remove(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="row g-5 mt-5">
+        <div
+          [ngClass]="{
+            'col-md-6': extractForm.get('paymentType')?.value === 1,
+            'col-md-4': extractForm.get('paymentType')?.value === 2,
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'cash'"
+            [placeholder]="'cash'"
+            [control]="extractForm.get('cash')!"
+            (emitChanged)="changeInCash($event)"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          [ngClass]="{
+          'col-md-6': extractForm.get('paymentType')?.value === 1,
+          'col-md-4': extractForm.get('paymentType')?.value === 2,
+        }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'visa'"
+            [placeholder]="'visa'"
+            [control]="extractForm.get('visa')!"
+            (emitChanged)="changeInVisa($event)"
+          ></app-ebtikar-input>
+        </div>
+        @if(extractForm.get('paymentType')?.value === 2){
+        <div
+          class="col-md-4"
+          [class.disabled-form]="extractForm.get('paymentType')?.value === 2"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'debt'"
+            [placeholder]="'debt'"
+            [control]="extractForm.get('debt')!"
+          ></app-ebtikar-input>
+        </div>
+        }
+        <div class="col-md-4 disabled-form">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'TotalInvoice'"
+            [placeholder]="'TotalInvoice'"
+            [control]="extractForm.get('totalInvoice')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4 disabled-form">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'TotalInvoiceAfterDisc'"
+            [placeholder]="'TotalInvoiceAfterDisc'"
+            [control]="extractForm.get('totalInvoiceAfterDisc')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4 disabled-form">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'TotalInvoiceVatAmount'"
+            [placeholder]="'TotalInvoiceVatAmount'"
+            [control]="extractForm.get('totalInvoiceVatAmount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4 disabled-form">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'TotalInvoiceAfterVat'"
+            [placeholder]="'TotalInvoiceAfterVat'"
+            [control]="extractForm.get('totalInvoiceAfterVat')!"
+          ></app-ebtikar-input>
+        </div>
+        <!-- <div class="col-md-4 disabled-form">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'supplierDiscount'"
+            [placeholder]="'supplierDiscount'"
+            [control]="extractForm.get('supplierDiscount')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <div class="col-md-4 disabled-form">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'TotalDisc'"
+            [placeholder]="'TotalDisc'"
+            [control]="extractForm.get('totalDisc')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="extractForm.invalid"
+          [buttonText]="extract ? 'edit' : 'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

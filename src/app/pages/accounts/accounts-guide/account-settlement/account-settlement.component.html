@@ -1,0 +1,51 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "settlementAccount" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <div class="row g-5">
+    <div class="col-md-6">
+      <app-ebtikar-select
+        [apiUrl]="accountApi"
+        [serverSearch]="true"
+        [searchBy]="'term'"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [label]="'oldAccCode'"
+        [placeholder]="'oldAccCode'"
+        [bindValue]="'AccCode'"
+        [control]="settlementAccountForm.get('OldAccCode')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-select
+        [apiUrl]="accountApi"
+        [serverSearch]="true"
+        [searchBy]="'term'"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [label]="'newAccCode'"
+        [placeholder]="'newAccCode'"
+        [bindValue]="'AccCode'"
+        [control]="settlementAccountForm.get('NewAccCode')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <app-submit-button
+    [isDisabled]="settlementAccountForm.invalid"
+    [buttonText]="'transfer'"
+    (btnClick)="transfer()"
+  ></app-submit-button>
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+</div>

@@ -1,0 +1,57 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "actions" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <div class="row g-5">
+    <div class="col-md-6 d-flex align-items-center">
+      <div class="d-flex align-items-center gap-2 mt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="collected"
+          [formControl]="collectedControl!"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="collected"
+        >
+          {{ "collected" | translate }}
+        </label>
+      </div>
+    </div>
+    <div class="col-md-6 d-flex align-items-center">
+      <div class="d-flex align-items-center gap-2 mt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="return"
+          [formControl]="returnedControl!"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="return"
+        >
+          {{ "return" | translate }}
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+  <app-submit-button
+    [isDisabled]="!collectedControl.value && !collectedControl.value"
+    [buttonText]="'save'"
+    (btnClick)="submit()"
+  ></app-submit-button>
+</div>

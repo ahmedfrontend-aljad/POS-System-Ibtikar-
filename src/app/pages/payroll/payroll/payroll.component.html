@@ -1,0 +1,157 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "payroll" | translate }}
+    </h1>
+  </div>
+</div>
+
+
+
+<div >
+  <form [formGroup]="reportForm">
+    <div class="row g-5 mt-5">
+      <div class="col-md-6">
+        <app-ebtikar-select
+          class="w-100"
+          [items]="branches"
+          [hasMultipleLabels]="true"
+          [IsMultiple]="true"
+          [placeholder]="'branches'"
+          [label]="'branches'"
+          [bindValue]="'Id'"
+          [control]="reportForm.get('branches')!"
+        ></app-ebtikar-select>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          type="date"
+          [placeholder]="'fromDate'"
+          [label]="'fromDate'"
+          [control]="reportForm.get('fromDate')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          type="date"
+          [placeholder]="'toDate'"
+          [label]="'toDate'"
+          [control]="reportForm.get('toDate')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-select
+          [items]="[{id: true, name: 'تم الصرف'}, {id: false, name: 'لم يتم الصرف'}]"
+          [bindValue]="'id'"
+          [bindLabel]="'name'"
+          [placeholder]="'status'"
+          [label]="'status'"
+          [control]="reportForm.get('PayrollDisbursement')!"
+        ></app-ebtikar-select>
+      </div>
+    </div>
+    <div class="mt-5">
+      <button pButton [disabled]="reportForm.invalid" class="btn btn-primary me-5" (click)="generateReport()">{{ 'generateReport' | translate }}</button>
+      <button pButton class="btn btn-primary" (click)="openPrintPreview()">{{ 'print' | translate }}</button>
+    </div>
+  </form>
+</div>
+
+<p-dialog header="{{ 'allowanceDetails' | translate }}" [(visible)]="showAllowanceDialog" [modal]="true" [style]="{width: '50vw'}">
+  <p-table [value]="selectedAllowances" styleClass="p-datatable-gridlines p-datatable-striped">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'allowanceName' | translate }}</th>
+        <th>{{ 'allowanceValue' | translate }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-allowance>
+      <tr>
+        <td>{{ allowance.AllowanceName }}</td>
+        <td>{{ allowance.AllowanceValue | formatValue }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="2">{{ 'noAllowances' | translate }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>
+
+<p-dialog header="{{ 'confirmDisbursement' | translate }}" [(visible)]="showConfirmDialog" [modal]="true">
+  <p>{{ 'confirmDisbursementMessage' | translate }}</p>
+  <ng-template pTemplate="footer">
+    <button pButton label="{{ 'cancel' | translate }}" (click)="showConfirmDialog = false"></button>
+    <button pButton label="{{ 'confirm' | translate }}" (click)="confirmDisbursement()"></button>
+  </ng-template>
+</p-dialog>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="payroll"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      [rows]="10"
+      [paginator]="true"
+      [rowsPerPageOptions]="[10, 20, 30, 40]"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-info"
+              (click)="tableService.openMultiselect(ms1)"
+            >{{ 'hideShowColumns' | translate }}</p-button>
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="_selectedColumns"
+              optionLabel="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            ></p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th *ngFor="let column of columns" class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          <th *ngIf="viewMode === 'create'" class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ 'actions' | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          <td *ngFor="let col of columns; trackBy: trackByIndex" [ngSwitch]="col.field">
+            <span *ngSwitchCase="'EmployeeId'">{{ getEmplyeename(rowData[col.field]) }}</span>
+            <span *ngSwitchCase="'BankAccountId'">{{ getBankname(rowData[col.field]) }}</span>
+            <span *ngSwitchCase="'PayrollDate'">{{ rowData[col.field] | date:'shortDate' }}</span>
+            <span *ngSwitchCase="'Allowances'">
+              <button pButton icon="pi pi-info-circle" (click)="showAllowanceDetails(rowData[col.field])" [disabled]="!rowData[col.field]?.length"></button>
+            </span>
+            <span *ngSwitchCase="'disbursed'">{{ rowData[col.field] ? ('disbursed' | translate) : ('notDisbursed' | translate) }}</span>
+            <span *ngSwitchDefault>{{ rowData[col.field] | formatValue }}</span>
+          </td>
+          <td *ngIf="viewMode === 'create' && !rowData.disbursed">
+            <button pButton icon="pi pi-check" (click)="DisbursForPayrollCalc(rowData.PayrollId)" [disabled]="rowData.disbursed" title="{{ 'disbursePayroll' | translate }}"></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + (viewMode === 'create' ? 1 : 0)">
+            {{ 'noDataFound' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

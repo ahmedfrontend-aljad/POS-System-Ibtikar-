@@ -1,0 +1,425 @@
+<form [formGroup]="receivedChequeForm">
+  <div class="app-toolbar pb-3 pb-md-6 d-flex">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/received-cheques'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{ receivedCheque ? ("edit" | translate) : ("addNew" | translate) }}
+      </h1>
+    </div>
+    <div class="col-3 mx-auto">
+      <app-ebtikar-select
+        [items]="screenSettings"
+        [placeholder]="'vouchersSettings'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [control]="receivedChequeForm.get('screenSetingId')!"
+        (emitChanged)="getScreenSetting($event)"
+      ></app-ebtikar-select>
+    </div>
+    <button
+      *ngIf="receivedCheque?.Treasury?.chequesStatues === 1"
+      class="btn btn-success align-self-end ms-auto"
+      type="button"
+      (click)="changeChequeStatus()"
+    >
+      {{ "actions" | translate }}
+    </button>
+    <button
+      *ngIf="receivedCheque"
+      type="button"
+      class="btn btn-info ms-2"
+      (click)="openRestrictionsDetails()"
+    >
+      {{ "displayRestrictions" | translate }}
+    </button>
+  </div>
+  <div
+    *ngIf="
+      receivedCheque ||
+      (screenSettings?.length &&
+        receivedChequeForm.get('screenSetingId')!.value) ||
+      !screenSettings?.length
+    "
+    class="card mb-5 mb-xxl-8"
+  >
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [control]="receivedChequeForm.get('docNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'date'"
+            [label]="'date'"
+            [control]="receivedChequeForm.get('docDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'DocNoManual'"
+            [label]="'DocNoManual'"
+            [control]="receivedChequeForm.get('docNoManual')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'docSymnolNoManual'"
+            [label]="'docSymnolNoManual'"
+            [control]="receivedChequeForm.get('docSymbolNoManual')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="receivedChequeInit?.Banks"
+            [hasMultipleLabels]="true"
+            [placeholder]="'bank'"
+            [label]="'bank'"
+            [bindValue]="'Id'"
+            [control]="receivedChequeForm.get('mainBank')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [placeholder]="'chequeNo'"
+            [label]="'chequeNo'"
+            [control]="receivedChequeForm.get('chequeNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'chequeDate'"
+            [label]="'chequeDate'"
+            [control]="receivedChequeForm.get('chequeDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'dueDate'"
+            [label]="'dueDate'"
+            [control]="receivedChequeForm.get('chequeDueDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-6"
+          *ngIf="receivedChequeForm.get('screenSetingId')!.value"
+        >
+          <div class="d-flex w-100">
+            <app-ebtikar-select
+              class="w-100"
+              [hasStaticValues]="true"
+              [clearable]="false"
+              [items]="chequesStatues"
+              [placeholder]="'chequeStatues'"
+              [label]="'chequeStatues'"
+              [bindValue]="'value'"
+              [bindLabel]="'name'"
+              [control]="receivedChequeForm.get('chequesStatues')!"
+              (emitChanged)="changedChequeStatues($event)"
+            ></app-ebtikar-select>
+            <button
+              *ngIf="receivedCheque?.Treasury?.chequesStatues === 1"
+              class="btn btn-icon btn-success align-self-end ms-2"
+              type="button"
+              (click)="changeChequeStatus()"
+            >
+              <i class="fa-solid fa-pen fs-5"></i>
+            </button>
+          </div>
+        </div>
+        <div
+          class="col-md-6"
+          *ngIf="receivedChequeForm.get('chequesStatues')!.value === 2"
+        >
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'collectDate'"
+            [label]="'collectDate'"
+            [control]="receivedChequeForm.get('collectDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-6"
+          *ngIf="receivedChequeForm.get('chequesStatues')!.value === 3"
+        >
+          <app-ebtikar-select
+            [customData]="customMogayer"
+            [serverSearch]="true"
+            [apiUrl]="accountsApi"
+            [searchBy]="'AccName'"
+            [responsePath]="'Obj'"
+            [label]="'mogayer'"
+            [placeholder]="'mogayer'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="receivedChequeForm.get('tagyearAccountID')!"
+            (emitChanged)="selectedTagyearAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="receivedChequeInit?.CostCenters"
+            [hasMultipleLabels]="true"
+            [placeholder]="'costCenter'"
+            [label]="'costCenter'"
+            [bindValue]="'Id'"
+            [control]="receivedChequeForm.get('ccenter')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="receivedChequeInit?.Currencyies"
+            [hasMultipleLabels]="true"
+            [placeholder]="'currency'"
+            [label]="'currency'"
+            [bindValue]="'Id'"
+            [control]="receivedChequeForm.get('curencyId')!"
+            (emitChanged)="changeCurrency($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div
+          class="col-md-6"
+          *ngIf="
+            receivedChequeForm.get('curencyId')!.value &&
+            !defaultCurrency?.IsDefault
+          "
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'ExchangeRate'"
+            [label]="'ExchangeRate'"
+            [control]="receivedChequeForm.get('exchangeRate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [readonly]="true"
+            [placeholder]="'equivalentPrice'"
+            [label]="'equivalentPrice'"
+            [control]="receivedChequeForm.get('equivalentPrice')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="receivedChequeForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+      <div class="row mt-5">
+        <p-table
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          stateStorage="local"
+          [reorderableColumns]="true"
+          (onColReorder)="columnsReorder($event)"
+        >
+          <ng-template pTemplate="caption">
+            <div class="d-flex align-items-center mb-3">
+              <span class="p-input-icon-left">
+                <p-button (click)="tableService.openMultiselect(ms1)">{{
+                  "hideShowColumns" | translate
+                }}</p-button>
+                <p-multiSelect
+                  #ms1
+                  appendTo="body"
+                  [options]="allColumns"
+                  [(ngModel)]="changedColumns"
+                  [ngModelOptions]="{ standalone: true }"
+                  optionLabel="translatedName"
+                  filterBy="translatedName"
+                  (onPanelHide)="helpers.showOverlay.set(false)"
+                  (onChange)="changeInHideShow($event)"
+                >
+                </p-multiSelect>
+              </span>
+              <button
+                type="button"
+                class="btn btn-warning ms-3"
+                (click)="addNewLine()"
+              >
+                {{ "addRow" | translate }}
+              </button>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @for (column of columns; track $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+              }
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="chequeInDetails">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+              >
+                @for (col of columns; track $index) {
+                <ng-container [ngSwitch]="col.header">
+                  <td
+                    *ngSwitchCase="'code'"
+                    style="min-width: 160px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [readonly]="true"
+                      [placeholder]="'code'"
+                      [control]="linesArray.controls[i].get('code')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'treasuryTypes'"
+                    style="min-width: 200px"
+                    appAppArrowFocus
+                    [ngSelectComponent]="treasureTypeSelect"
+                  >
+                    <app-ebtikar-select
+                      #treasureTypeSelect
+                      [apiUrl]="treasuryTypesApi"
+                      [customData]="customTreasuryTypes[i]"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'treasuryTypes'"
+                      [bindValue]="'Id'"
+                      [searchBy]="'val'"
+                      [control]="linesArray.controls[i].get('treasureType')!"
+                      (emitChanged)="selectTreasuryType($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'TreasureTypeName'"
+                    style="min-width: 160px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [readonly]="true"
+                      [placeholder]="'TreasureTypeName'"
+                      [control]="
+                        linesArray.controls[i].get('treasureTypeName')!
+                      "
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'amount'"
+                    style="min-width: 160px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      type="'number'"
+                      [placeholder]="'amount'"
+                      [control]="linesArray.controls[i].get('amount')!"
+                      (emitChanged)="changeAmount()"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'costCenter'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [items]="receivedChequeInit?.CostCenters"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'costCenter'"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('costCenterId')!"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'notes'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [placeholder]="'notes'"
+                      [control]="linesArray.controls[i].get('notes')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchDefault style="min-width: 115px">
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : receivedCheque?.Treasury
+                              ?.ChequeInTransactionDetails[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    [disabled]="linesArray.value?.length === 1"
+                    (click)="removeLine(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr> </ng-container
+          ></ng-template>
+        </p-table>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="receivedChequeForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

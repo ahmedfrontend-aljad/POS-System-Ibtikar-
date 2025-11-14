@@ -1,0 +1,29 @@
+<div class="px-7 py-5">
+  <div class="fs-5 text-dark fw-bolder text-start">
+    {{ filterTitle | translate }}
+  </div>
+</div>
+
+<div class="separator border-gray-200"></div>
+<div class="px-7 py-5">
+  <ng-content></ng-content>
+  <div class="d-flex justify-content-end" *ngIf="filterFooter">
+    <button
+      type="button"
+      class="btn btn-sm btn-light btn-active-light-primary me-2"
+      data-kt-menu-dismiss="true"
+      (click)="reset()"
+    >
+      {{ "clear" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="disabled"
+      class="btn btn-sm btn-primary"
+      data-kt-menu-dismiss="true"
+      (click)="apply()"
+    >
+      {{ "apply" | translate }}
+    </button>
+  </div>
+</div>

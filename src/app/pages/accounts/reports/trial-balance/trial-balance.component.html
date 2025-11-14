@@ -1,0 +1,210 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "trialBalance" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="accountsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [hasAccountCode]="true"
+        [placeholder]="'AccTreeName'"
+        [label]="'AccTreeName'"
+        [bindValue]="'AccCode'"
+        [searchBy]="'AccName'"
+        [control]="filterForm.get('accTreeCode')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+
+    <!-- <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="clientGroupApi"
+        [responsePath]="'Obj.clientGroupss'"
+        [hasMultipleLabels]="true"
+        [label]="'clientGroup'"
+        [placeholder]="'clientGroup'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('clientGroupID')!"
+      ></app-ebtikar-select>
+    </div> -->
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('salesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="branchesApi"
+        [responsePath]="'Obj.branches'"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branch'"
+        [label]="'branch'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="costCenterApi"
+        [responsePath]="'Obj.list'"
+        [hasMultipleLabels]="true"
+        [placeholder]="'costCenter'"
+        [label]="'costCenter'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('costCenterId')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+
+  <div class="row g-5 mt-5" *ngIf="showClearFilters">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [placeholder]="'DrAmountTotal'"
+        [label]="'DrAmountTotal'"
+        [control]="totalDebt!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [placeholder]="'CrAmountTotal'"
+        [label]="'CrAmountTotal'"
+        [control]="totalCredit!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        class="disabled-form"
+        [isReadOnly]="true"
+        [hasStaticValues]="true"
+        [items]="balanceStatusList"
+        [label]="'balanceStatus'"
+        [placeholder]="'balanceStatus'"
+        [bindValue]="'value'"
+        [bindLabel]="'name'"
+        [control]="balanceStatus!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-treeTable
+      [value]="trialBalanceTree"
+      [columns]="_selectedColumns"
+      styleClass="p-treetable-gridlines p-treetable-striped"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <button
+            type="button"
+            *ngIf="trialBalanceTree?.length"
+            class="btn btn-secondary"
+            (click)="export()"
+          >
+            <span
+              class="svg-icon svg-icon-2"
+              [inlineSVG]="'./assets/media/icons/duotune/arrows/arr078.svg'"
+            ></span>
+            {{ "export" | translate }}
+          </button>
+          <button
+            type="button"
+            *ngIf="trialBalanceTree?.length"
+            class="btn btn-icon btn-info ms-3"
+            (click)="printPdf()"
+          >
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+          </button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th
+            *ngFor="let column of columns; let i = index"
+            class="bg-primary fw-bolder text-white fs-5 min-w-150px text-start"
+          >
+            {{ column.header | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowNode
+        let-rowData="rowData"
+        let-columns="columns"
+      >
+        <tr
+          [ttRow]="rowNode"
+          [ngClass]="{
+          'gray1 fw-bold': rowNode.level===0,
+          'gray2': rowNode.level===1,
+          'gray3': rowNode.level===2,
+          'gray4': rowNode.level===3,
+        }"
+        >
+          <td *ngFor="let col of columns; let i = index" class="text-dir">
+            <p-treeTableToggler
+              [rowNode]="rowNode"
+              *ngIf="i === 0"
+              [style.margin-inline-start.px]="rowNode.level * 2 + 1"
+            >
+            </p-treeTableToggler>
+
+            {{ rowData[col.field] }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-treeTable>
+  </div>
+</div>

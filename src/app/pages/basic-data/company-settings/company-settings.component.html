@@ -1,0 +1,290 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "companySettings" | translate }}
+    </h1>
+  </div>
+</div>
+<div class="card mb-5 mb-xxl-8">
+  <div class="card-body">
+    <form [formGroup]="companySettingForm">
+      <div class="row p-0 m-0 mb-9 justify-content-center">
+        <div class="col-6 col-lg-2 p-0 m-0 position-relative h-200px">
+          <div
+            class="rounded h-100 w-100"
+            [ngClass]="{
+              'bg-light border-dashed border-grey-300 d-flex align-items-center justify-content-center':
+                (croppedImage$ | async) === '' ||
+                (croppedImage$ | async) === null
+            }"
+          >
+            <span
+              class="fs-3"
+              *ngIf="
+                (croppedImage$ | async) === '' ||
+                (croppedImage$ | async) === null
+              "
+            >
+              <i class="fa fa-solid fa-camera text-primary fs-1"></i>
+            </span>
+            <input
+              class="position-absolute top-0 left-0 w-100 h-100 opacity-0 cursor-pointer"
+              type="file"
+              (change)="upload($event)"
+              accept="image/png, image/jpeg"
+            />
+            <img
+              *ngIf="croppedImage$ | async"
+              [src]="croppedImage$ | async | imageTransform"
+              alt=""
+              class="w-100 h-100"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="companySettingForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="companySettingForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'registrationName'"
+            [placeholder]="'registrationName'"
+            [control]="companySettingForm.get('registrationName')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'postalZone'"
+            [placeholder]="'postalZone'"
+            [control]="companySettingForm.get('postalZone')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'taxNo'"
+            [placeholder]="'taxNo'"
+            [control]="companySettingForm.get('taxNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'commercialNo'"
+            [placeholder]="'commercialNo'"
+            [control]="companySettingForm.get('commercialNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'bankAccountNo'"
+            [placeholder]="'bankAccountNo'"
+            [control]="companySettingForm.get('bankAccountNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'buildingNumber'"
+            [placeholder]="'buildingNumber'"
+            [control]="companySettingForm.get('buildingNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'streetName'"
+            [placeholder]="'streetName'"
+            [control]="companySettingForm.get('streetName')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'citySubdivisionName'"
+            [placeholder]="'citySubdivisionName'"
+            [control]="companySettingForm.get('citySubdivisionName')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'city'"
+            [placeholder]="'city'"
+            [control]="companySettingForm.get('cityName')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'countryCode'"
+            [placeholder]="'countryCode'"
+            [control]="companySettingForm.get('countryCode')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'additionalStreetName'"
+            [placeholder]="'additionalStreetName'"
+            [control]="companySettingForm.get('additionalStreetName')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'countrySubEntity'"
+            [placeholder]="'countrySubEntity'"
+            [control]="companySettingForm.get('countrySubentity')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'otherId'"
+            [placeholder]="'otherId'"
+            [control]="companySettingForm.get('otherId')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'nat'"
+            [placeholder]="'nat'"
+            [control]="companySettingForm.get('nat')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'companyAddress'"
+            [placeholder]="'companyAddress'"
+            [control]="companySettingForm.get('companyAddreess')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbPermission"
+              formControlName="wbPermission"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="wbPermission"
+            >
+              {{ "workByPermissions" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="isTaxIncluded"
+              formControlName="isTaxIncluded"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="isTaxIncluded"
+            >
+              {{ "includeVat" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [placeholder]="'vatType'"
+            [label]="'vatType'"
+            [hasStaticValues]="true"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [items]="vatTypeList"
+            [control]="companySettingForm.get('vatType')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'vatRatio'"
+            [placeholder]="'vatRatio'"
+            [control]="companySettingForm.get('vatPer')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'zatcaUserName'"
+            [placeholder]="'zatcaUserName'"
+            [control]="companySettingForm.get('zatcaUserName')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'password'"
+            [label]="'zatcaUserPassword'"
+            [placeholder]="'zatcaUserPassword'"
+            [control]="companySettingForm.get('zatcaUserPassword')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'certUid'"
+            [placeholder]="'certUid'"
+            [control]="companySettingForm.get('certUid')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'passwordSecret'"
+            [placeholder]="'passwordSecret'"
+            [control]="companySettingForm.get('passwordSecret')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <!-- <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'salesInvoicesNumbering'"
+            [placeholder]="'salesInvoicesNumbering'"
+            [control]="companySettingForm.get('settingSaleNo')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <!-- <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'returnSalesInvoicesNumbering'"
+            [placeholder]="'returnSalesInvoicesNumbering'"
+            [control]="companySettingForm.get('returnSaleNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'buyInvoicesNumbering'"
+            [placeholder]="'buyInvoicesNumbering'"
+            [control]="companySettingForm.get('settingBuyNo')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [label]="'notes'"
+            [placeholder]="'notes'"
+            [control]="companySettingForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer d-flex align-items-activity py-6 px-9">
+    <div class="d-flex gap-3 ms-auto">
+      <app-submit-button
+        [isDisabled]="companySettingForm.invalid"
+        [buttonText]="'save'"
+        (btnClick)="submit()"
+      ></app-submit-button>
+    </div>
+  </div>
+</div>

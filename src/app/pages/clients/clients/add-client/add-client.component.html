@@ -1,0 +1,778 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="isClientCrmPage ? '/clients-crm' : '/clients'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{
+          client ? helpers.getTranslatedName(client) : ("addNew" | translate)
+        }}
+      </h1>
+    </div>
+  </div>
+</div>
+
+<form [formGroup]="clientForm">
+  <ul
+    ngbNav
+    #nav="ngbNav"
+    class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+  >
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "generalData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <!-- <div class="col-md-6 mb-3">
+            <div class="d-flex align-items-center gap-2 mt-5">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="isSubClient"
+                formControlName="isSubClient"
+                (change)="changeSubClient($event)"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="isSubClient"
+              >
+                {{ "isSubClient" | translate }}
+              </label>
+            </div>
+          </div> -->
+          <!-- <div class="col-md-6" *ngIf="clientForm.get('isSubClient')!.value">
+            <app-ebtikar-select
+              class="w-100"
+              [customData]="customClient"
+              [serverSearch]="true"
+              [apiUrl]="clientsApi"
+              [searchBy]="'trim'"
+              [responsePath]="'Obj'"
+              [hasMultipleLabels]="true"
+              [placeholder]="'clientName'"
+              [label]="'clientName'"
+              [bindValue]="'Id'"
+              [control]="clientForm.get('mainClientId')!"
+              (emitChanged)="changeClient($event)"
+            ></app-ebtikar-select>
+          </div> -->
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="clientInit?.clientGroupManagment"
+              [label]="'clientsGroups'"
+              [placeholder]="'clientsGroups'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="clientForm.get('customerGroups')!"
+              (emitChanged)="selectClientGroup($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              id="accTree"
+              [customData]="accTreeAccountsData"
+              [serverSearch]="true"
+              [apiUrl]="accountsApi"
+              [searchBy]="'AccName'"
+              [responsePath]="'Obj'"
+              [hasMultipleLabels]="true"
+              [placeholder]="'teacherAccount'"
+              [label]="'teacherAccount'"
+              [bindValue]="'Id'"
+              [control]="clientForm.get('clientsAccountID')!"
+              (emitChanged)="selectAccount($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'privateCoding'"
+              [placeholder]="'privateCoding'"
+              [control]="clientForm.get('privateCoding')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="clientInit?.pricePolicy"
+              [label]="'pricingPolicy'"
+              [placeholder]="'pricingPolicy'"
+              [bindLabel]="'PricePolicyName'"
+              [bindValue]="'Id'"
+              [control]="clientForm.get('pricePolicyId')!"
+              (emitChanged)="selectPricePolicy($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="priceTypesList"
+              [label]="'pricesType'"
+              [placeholder]="'pricesType'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="clientForm.get('priceType')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="dealingStatusList"
+              [label]="'dealingStatus'"
+              [placeholder]="'dealingStatus'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="clientForm.get('handlingCondition')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [label]="'DiscountPercent'"
+              [placeholder]="'DiscountPercent'"
+              [control]="clientForm.get('defaultDiscPer')!"
+            ></app-ebtikar-input>
+          </div>
+
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="paymentMethods"
+              [hasStaticValues]="true"
+              [placeholder]="'paymentType'"
+              [label]="'paymentType'"
+              [bindValue]="'value'"
+              [bindLabel]="'name'"
+              [control]="clientForm.get('paymentType')!"
+            ></app-ebtikar-select>
+          </div>
+
+          <div class="col-md-6" *ngIf="WbRealState">
+            <app-ebtikar-input
+              [type]="'number'"
+              [label]="'residentCount'"
+              [placeholder]="'residentCount'"
+              [control]="clientForm.get('residentCount')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "marketingData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="clientInit?.Sales"
+              [label]="'salesPerson'"
+              [placeholder]="'salesPerson'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="clientForm.get('salesManId')!"
+              (emitChanged)="selectSalesPerson($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="clientInit?.Sales"
+              [label]="'salesMen'"
+              [groupBy]="'selectAllGroup'"
+              [IsMultiple]="true"
+              [placeholder]="'salesMen'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="clientForm.get('clientSalesmen')!"
+              (emitAdded)="addedSalesPersons($event)"
+              (emitRemoved)="removedSalesPersons($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'notes'"
+              [placeholder]="'notes'"
+              [control]="clientForm.get('notes')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "communicationMeans" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'address'"
+              [placeholder]="'address'"
+              [control]="clientForm.get('address')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phoneNumber'"
+              [placeholder]="'phoneNumber'"
+              [control]="clientForm.get('phoneNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'email'"
+              [placeholder]="'email'"
+              [control]="clientForm.get('email')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'website'"
+              [placeholder]="'website'"
+              [control]="clientForm.get('website')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'facebook'"
+              [placeholder]="'facebook'"
+              [control]="clientForm.get('facebook')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'whatsapp'"
+              [placeholder]="'whatsapp'"
+              [control]="clientForm.get('whatsapp')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'latitude'"
+              [placeholder]="'latitude'"
+              [control]="clientForm.get('latitude')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'longitude'"
+              [placeholder]="'longitude'"
+              [control]="clientForm.get('longitude')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "governmentData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'taxNo'"
+              [placeholder]="'taxNo'"
+              [control]="clientForm.get('taxNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'commercialNo'"
+              [placeholder]="'commercialNo'"
+              [control]="clientForm.get('commercialNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'nationalID'"
+              [placeholder]="'nationalID'"
+              [control]="clientForm.get('nationalID')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'firstTransactionDate'"
+              [placeholder]="'firstTransactionDate'"
+              [control]="clientForm.get('firstDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'nationalAddress'"
+              [placeholder]="'nationalAddress'"
+              [control]="clientForm.get('nationalAddress')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'specialNumber'"
+              [placeholder]="'specialNumber'"
+              [control]="clientForm.get('specialNumber')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'street'"
+              [placeholder]="'street'"
+              [control]="clientForm.get('street')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'district'"
+              [placeholder]="'district'"
+              [control]="clientForm.get('district')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'governorate'"
+              [placeholder]="'governorate'"
+              [control]="clientForm.get('governorate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'city'"
+              [placeholder]="'city'"
+              [control]="clientForm.get('cityName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'citySubdivisionName'"
+              [placeholder]="'citySubdivisionName'"
+              [control]="clientForm.get('citySubdivisionName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'postalZone'"
+              [placeholder]="'postalZone'"
+              [control]="clientForm.get('postalZone')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'countrySubEntity'"
+              [placeholder]="'countrySubEntity'"
+              [control]="clientForm.get('countrySubentity')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'countryCode'"
+              [placeholder]="'countryCode'"
+              [control]="clientForm.get('countryCode')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'buildingNumber'"
+              [placeholder]="'buildingNumber'"
+              [control]="clientForm.get('buildingNumber')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'additionalStreetName'"
+              [placeholder]="'additionalStreetName'"
+              [control]="clientForm.get('additionalStreetName')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem *ngIf="WbPrescriptionGlasses">
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "medicalData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2 mt-5">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="prescriptionGlasses"
+                formControlName="prescriptionGlasses"
+                (change)="changPrescriptionGlasses($event)"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="prescriptionGlasses"
+              >
+                {{ "prescriptionGlassesClient" | translate }}
+              </label>
+            </div>
+          </div>
+        </div>
+        @if(clientForm.get('prescriptionGlasses')?.value!){
+        <div class="row g-5 mt-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'rSph'"
+              [placeholder]="'rSph'"
+              [control]="clientForm.get('rSph')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'lSph'"
+              [placeholder]="'lSph'"
+              [control]="clientForm.get('lSph')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'rCyl'"
+              [placeholder]="'rCyl'"
+              [control]="clientForm.get('rCyl')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'lCyl'"
+              [placeholder]="'lCyl'"
+              [control]="clientForm.get('lCyl')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+        }
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "creditConditions" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [placeholder]="'creditDaysNumber'"
+              [label]="'creditDaysNumber'"
+              [control]="clientForm.get('creditDays')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [placeholder]="'batchesNumber'"
+              [label]="'batchesNumber'"
+              [control]="clientForm.get('batchesNumber')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'creditConditionsNotes'"
+              [placeholder]="'creditConditionsNotes'"
+              [control]="clientForm.get('creditNotes')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "clientBranches" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <button class="btn btn-success mb-5" (click)="addBranch()">
+          {{ "addBranch" | translate }}
+        </button>
+        <div class="w-100" formArrayName="clientBranches">
+          <div
+            class="row mb-5"
+            *ngFor="let branch of clientBranchesArray.controls; let i = index"
+            [formGroupName]="i"
+          >
+            <div class="col-6">
+              <app-ebtikar-input
+                class="w-100"
+                [placeholder]="'BranchName'"
+                [control]="branch.get('branchName')!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="col-3 align-self-end">
+              <button
+                type="button"
+                [disabled]="clientBranchesArray.length === 1"
+                class="btn btn-icon btn-danger"
+                (click)="removeBranch(i)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem *ngIf="isClientCrmPage">
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "clientUpdates" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5 mb-5">
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="clientsStatues"
+              [label]="'clientStatues'"
+              [placeholder]="'clientStatues'"
+              [bindValue]="'Id'"
+              [hasMultipleLabels]="true"
+              [control]="clientForm.get('statuesId')!"
+            ></app-ebtikar-select>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-success mb-5"
+          (click)="addClientNote()"
+        >
+          {{ "addUpdate" | translate }}
+        </button>
+        <p-table
+          *ngIf="clientNotesArray.controls?.length"
+          [value]="clientNotesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped "
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "descriptionAr" | translate }}
+              </th>
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "descriptionEn" | translate }}
+              </th>
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "notes" | translate }}
+              </th>
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-i="rowIndex">
+            <ng-container formArrayName="clientNotes">
+              <tr [formGroupName]="i">
+                <td>
+                  <app-ebtikar-input
+                    [type]="'textArea'"
+                    [placeholder]="'descriptionAr'"
+                    [control]="clientNotesArray.controls[i].get('nameAr')!"
+                  ></app-ebtikar-input>
+                </td>
+                <td>
+                  <app-ebtikar-input
+                    [type]="'textArea'"
+                    [placeholder]="'descriptionEn'"
+                    [control]="clientNotesArray.controls[i].get('nameEn')!"
+                  ></app-ebtikar-input>
+                </td>
+                <td>
+                  <app-ebtikar-input
+                    [type]="'textArea'"
+                    [placeholder]="'notes'"
+                    [control]="clientNotesArray.controls[i].get('notes')!"
+                  ></app-ebtikar-input>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    [disabled]="clientNotesArray.length === 1"
+                    class="btn btn-icon btn-danger"
+                    (click)="removeClientNote(i)"
+                  >
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+      </ng-template>
+    </li>
+  </ul>
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5 mb-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [readonly]="true"
+            [control]="clientForm.get('docNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'clientCode'"
+            [placeholder]="'clientCode'"
+            [control]="clientForm.get('clientCode')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="clientForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="clientForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <!-- ==================================================== -->
+        <!-- Add Country Input -->
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="nationalities"
+            [placeholder]="'nationality'"
+            [label]="'nationality'"
+            [bindLabel]="'label'"
+            [bindValue]="'nationalityId'"
+            [control]="clientForm.get('nationalityId')!"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [placeholder]="'jobTitle' | translate"
+            [label]="'jobTitle' | translate"
+            [control]="clientForm.get('title')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="vatClient"
+              formControlName="vatClient"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="vatClient"
+            >
+              {{ "taxableCustomer" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="isDefault"
+              formControlName="isDefault"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="isDefault"
+            >
+              {{ "defaultClient" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="isCollectTypeByInvoice"
+              formControlName="isCollectTypeByInvoice"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="isCollectTypeByInvoice"
+            >
+              {{ "customerCollectionOnInvoices" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="clientAsSupplier"
+              formControlName="clientAsSupplier"
+              (change)="addClientAsSupplier($event)"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="clientAsSupplier"
+            >
+              {{ "clientAsSupplier" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6" *ngIf="clientForm.get('clientAsSupplier')!.value">
+          <app-ebtikar-select
+            [items]="clientInit?.supplierGroupManagment"
+            [label]="'suppliersGroups'"
+            [placeholder]="'suppliersGroups'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="clientForm.get('supplierGroups')!"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="clientForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

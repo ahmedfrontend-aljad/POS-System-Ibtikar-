@@ -1,0 +1,180 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "suppliers" | translate }}
+    </h1>
+  </div>
+  <div class="ms-auto">
+    <a class="btn btn-primary" [routerLink]="'/suppliers/add'">{{
+      "addNew" | translate
+    }}</a>
+  </div>
+</div>
+
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-3">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="supplierGroups"
+        [label]="'suppliersGroups'"
+        [placeholder]="'suppliersGroups'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('groupId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="vatSupplier"
+        [hasStaticValues]="true"
+        [placeholder]="'taxableCustomer'"
+        [label]="'taxableCustomer'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [control]="filterForm.get('isvat')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="suppliers"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+            <button class="btn btn-danger me-3" (click)="DeleteAll()">
+            <span class="ms-3">{{ "deletAll" | translate }}</span>
+          </button>
+              <button
+            type="button"
+            *ngIf="true"
+            class="btn btn-info ms-3"
+            (click)="fileInput.click()"
+          >
+            <span>
+              <i class="fa-solid fa-cloud-arrow-up text-white fs-1"></i
+            ></span>
+          </button>
+          <input
+            type="file"
+            #fileInput
+            accept=".xlsx,.xls,.csv,.pdf,.doc,.docx"
+            hidden
+            (change)="importFile($event)"
+          />
+          <div class="d-flex ms-auto">
+            <div class="position-relative">
+              <span
+                [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+              >
+              </span>
+              <input
+                type="text"
+                class="form-control ps-14"
+                [formControl]="searchControl"
+                [placeholder]="'search' | translate"
+              />
+            </div>
+          </div>
+      
+        </div>
+      </ng-template>
+         
+
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5 m min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td>
+            <button
+              class="btn btn-icon btn-secondary"
+              [routerLink]="['/suppliers', rowData.Id]"
+            >
+              <i class="fas fa-pen"></i>
+            </button>
+            <button
+              class="btn btn-icon btn-danger ms-3"
+              (click)="delete(rowData)"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pageSize">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount!"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

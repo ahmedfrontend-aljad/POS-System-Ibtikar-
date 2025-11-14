@@ -1,0 +1,144 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "taxReturnReport" | translate }}
+    </h1>
+  </div>
+</div>
+
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="taxList"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      [expandedRowKeys]="expandedRows"
+      dataKey="id"
+    >
+      <!-- Parent Rows -->
+      <ng-template pTemplate="body" let-product let-expanded="expanded">
+        <tr>
+          <td class="text-start d-flex align-items-center">
+            <p-button
+              type="button"
+              pRipple
+              [pRowToggler]="product"
+              [text]="true"
+              [rounded]="true"
+              [plain]="true"
+              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+            ></p-button>
+            <span class="fs-4 fw-bold ms-2">
+              {{ product.name | translate }}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+
+      <!-- Expanded Rows -->
+      <ng-template pTemplate="rowexpansion" let-product>
+        <tr>
+          <td>
+            <div class="p-3">
+              <p-table
+                [value]="product.value"
+                dataKey="id"
+                styleClass="p-datatable-gridlines w-100"
+              >
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th class="fs-4 text-center px-3 py-3 w-33">
+                      {{ "name" | translate }}
+                    </th>
+                    <th class="fs-4 text-center px-3 py-3 w-33">
+                      {{ "value" | translate }} {{ product.name | translate }}
+                    </th>
+                    <th class="fs-4 text-center px-3 py-3 w-34">
+                      {{ "tax" | translate }} {{ product.name | translate }}
+                    </th>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-order>
+                  <tr>
+                    <td class="fs-4 text-center px-3 py-3">
+                      {{ order.title }}
+                    </td>
+                    <td class="fs-4 text-center px-3 py-3">
+                      {{ order.value }}
+                    </td>
+                    <td class="fs-4 text-center px-3 py-3">
+                      {{ order.tax }}
+                    </td>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td colspan="3" class="text-center px-3 py-3">
+                      {{ "noData" | translate }}
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <!-- Empty message for main table -->
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    @if(totalNet){
+    <div class="d-flex align-items-center p-5" style="background-color: #ccc">
+      <span class="fs-4 fw-bold text-dark ms-3">
+        {{ "net" | translate }}: {{ totalNet }}
+      </span>
+    </div>
+    }
+  </div>
+</div>

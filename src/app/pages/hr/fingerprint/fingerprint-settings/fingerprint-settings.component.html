@@ -1,0 +1,169 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "fingerprint" | translate }}
+    </h1>
+  </div>
+</div>
+
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs nav-line-tabs mb-5 fs-6">
+  <li class="nav-item">
+    <a class="nav-link" [ngClass]="{ 'active': activeTab === 'connect' }" (click)="setActiveTab('connect')">
+      {{ "ConnectToDevice" | translate }}
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" [ngClass]="{ 'active': activeTab === 'database' }" (click)="setActiveTab('database')">
+      {{ "DatabaseData" | translate }}
+    </a>
+  </li>
+</ul>
+
+<form [formGroup]="fingerprintForm">
+  <!-- Connect Tab -->
+  <div *ngIf="activeTab === 'connect'" class="row m-0 g-5 mt-5">
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [label]="'ipAddress'"
+        [placeholder]="'ipAddress'"
+        [control]="fingerprintForm.get('ipAddress')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [label]="'port'"
+        [placeholder]="'port'"
+        [control]="fingerprintForm.get('port')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [label]="'machineNo'"
+        [placeholder]="'machineNo'"
+        [control]="fingerprintForm.get('machineNo')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-12 d-flex justify-content-end mt-5">
+      <button
+        class="btn btn-primary"
+        (click)="connectToDevice()"
+        [disabled]="fingerprintForm.get('ipAddress')?.invalid || fingerprintForm.get('port')?.invalid || fingerprintForm.get('machineNo')?.invalid"
+      >
+        {{ "Connect" | translate }}
+      </button>
+    </div>
+    <!-- Save Button (shown after fetching data) -->
+    <div class="col-md-12 d-flex justify-content-end mt-5" *ngIf="saveBtn && connected">
+      <button class="btn btn-primary" (click)="saveData()">
+        {{ "save" | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Database Tab -->
+  <div *ngIf="activeTab === 'database'" class="row m-0 g-5 mt-5">
+    <div class="col-md-4">
+      <app-ebtikar-input
+      [type]="'datepicker'"
+      [label]="'sendingDate'"
+      [placeholder]="'sendingDate'"
+      [control]="fingerprintForm.get('sendingDate')!"
+    ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [label]="'machineNo'"
+        [placeholder]="'machineNo'"
+        [control]="fingerprintForm.get('machineNo')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <button
+        class="btn btn-primary w-100"
+        (click)="getfingerprints(false)"
+        [disabled]="fingerprintForm.get('machineNo')?.invalid"
+      >
+        {{ "GetData" | translate }}
+      </button>
+    </div>
+    <!-- Print Button (shown after fetching data) -->
+    <div class="col-md-12 d-flex justify-content-end mt-5" *ngIf="fingerPrintData?.length">
+      <button class="btn btn-primary" (click)="openPrintPreview()">
+        {{ "print" | translate }}
+      </button>
+    </div>
+  </div>
+</form>
+
+<!-- Data Table -->
+<div class="card mb-5 mb-xxl-8 mt-7" *ngIf="fingerPrintData?.length">
+  <div class="card-body p-0">
+    <p-table
+    [value]="fingerPrintData"
+    styleClass="p-datatable-gridlines p-datatable-striped"
+    [columns]="_selectedColumns"
+    [stateKey]="tableStorage"
+    columnResizeMode="expand"
+    [rowsPerPageOptions]="[5, 10, 20, 50]"
+    [paginator]="true"
+    [rows]="10"
+  >
+      <ng-template pTemplate="caption">
+        <div class="d-flex">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-info"
+              (click)="tableService.openMultiselect(ms1)"
+            >{{ "hideShowColumns" | translate }}</p-button>
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr [ngClass]="{ 'red-background': rowData.sleep }">
+          @for (col of columns; track $index) {
+          <td
+            [ngClass]="{ 'red-background': rowData.sleep }"
+            *ngIf="col.field === 'AttendanceTime' || col.field === 'LeaveTime'"
+          >
+            {{ rowData[col.field] | timeOnly }}
+          </td>
+          <td
+            [ngClass]="{ 'red-background': rowData.sleep }"
+            *ngIf="col.field !== 'AttendanceTime' && col.field !== 'LeaveTime'"
+          >
+            {{ rowData[col.field] }}
+          </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

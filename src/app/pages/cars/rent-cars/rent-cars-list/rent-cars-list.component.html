@@ -1,0 +1,142 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "RentCars" | translate }}
+    </h1>
+  </div>
+  <div class="ms-auto" routerLink="/rentcars/add">
+    <a class="btn btn-primary">{{ "addNew" | translate }}</a>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="rentCarsList"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left me-auto">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+            pReorderableColumn
+          >
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-200px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>
+            {{
+              col.field === "TreasuryType"
+                ? (helpers.getTreasuryTypeValue(rowData[col.field]) | translate)
+                : (rowData[col.field] | formatValue)
+            }}
+          </td>
+          }
+          <td>
+            <a
+              class="btn btn-icon btn-secondary"
+              [routerLink]="['/rentcars', rowData.Id]"
+            >
+              <i class="fas fa-pen"></i>
+            </a>
+            <button class="btn btn-icon btn-danger" (click)="delete(rowData)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pagination?.PageSize!">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount!"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pagination.PageSize!"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

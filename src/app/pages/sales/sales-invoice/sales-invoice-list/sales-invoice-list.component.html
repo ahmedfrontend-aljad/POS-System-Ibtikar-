@@ -1,0 +1,65 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ isPosPage ? ("pos" | translate) : ("salesInvoice" | translate) }}
+    </h1>
+  </div>
+  <!-- @if (isUserShiftOpened) { -->
+  <!-- *ngxPermissionsOnly="'SaleInvoice-Create'" -->
+  <!-- helpers.getItemFromLocalStorage('USER_PROFILE')?.BranchSettings?.WbPos -->
+   <div style="display: flex;">
+    <div
+    class="ms-auto"
+    [routerLink]="isPosPage ? '/pos/add-pos' : '/sales-invoice/add'"
+  >
+    <a style="margin-right: 2px;"  class="btn btn-primary">{{ "addNew" | translate }}</a>
+
+  </div>
+  <div *ngIf=" helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+          ?.WorkWithRestaurants"
+    class="ms-auto"
+    [routerLink]=" '/restaurant/dashboard'"
+  >
+    <a style="margin-right: 2px;"  class="btn btn-primary">{{ "dashboard" | translate }}</a>
+
+  </div>
+   </div>
+
+  <!-- } -->
+</div>
+
+<ul
+  ngbNav
+  #nav="ngbNav"
+  [(activeId)]="active"
+  class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+>
+  <li [ngbNavItem]="1">
+    <a
+      ngbNavLink
+      class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >{{ "postedInvoices" | translate }}</a
+    >
+    <ng-template ngbNavContent>
+      <app-posted-sales-invoices [isPosPage]="isPosPage">
+      </app-posted-sales-invoices>
+    </ng-template>
+  </li>
+  <li [ngbNavItem]="2">
+    <a
+      ngbNavLink
+      class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >{{
+        helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+          ?.WorkWithRestaurants && isPosPage
+          ? ("orders" | translate)
+          : ("unPostedInvoices" | translate)
+      }}</a
+    >
+    <ng-template ngbNavContent>
+      <app-unposted-sales-invoice [isPosPage]="isPosPage">
+      </app-unposted-sales-invoice>
+    </ng-template>
+  </li>
+</ul>
+<div [ngbNavOutlet]="nav"></div>

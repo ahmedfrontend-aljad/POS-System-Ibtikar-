@@ -1,0 +1,407 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/manufactoring/product/list'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+
+</div>
+
+<form [formGroup]="manufacturingForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-3">
+          <app-ebtikar-select
+            [items]="modelsData"
+            [placeholder]="'models'"
+            [label]="'models'"
+            [bindValue]="'Id'"
+            [bindLabel]="'ModelName'"
+            [isReadOnly]="readOnlyTable"
+
+            [control]="manufacturingForm.get('modelId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-select
+            [items]="stores"
+            [hasMultipleLabels]="true"
+            [placeholder]="'fromStore'"
+            [label]="'fromStore'"
+            [bindValue]="'Id'"
+            [clearable]="false"
+            [control]="manufacturingForm.get('fromStoreId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-select
+            [items]="stores"
+            [hasMultipleLabels]="true"
+            [placeholder]="'fromStore'"
+            [label]="'fromStore'"
+            [bindValue]="'Id'"
+            [clearable]="false"
+            [control]="manufacturingForm.get('toStoreId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-3">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'date'"
+            [placeholder]="'date'"
+            [control]="manufacturingForm.get('date')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="mt-5">
+          <button
+            type="button"
+            class="btn btn-primary me-5"
+      [disabled]="manufacturingForm.get('modelId')?.value ===0||readOnlyTable"
+
+
+            (click)="applyFitler()"
+          >
+            {{ "apply" | translate }}
+          </button>
+
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-6">
+          <div class="row mt-5">
+            <p-table
+              [columns]="_selectedColumns"
+              [value]="productManufacturingOutgoings.controls"
+              styleClass="p-datatable-gridlines p-datatable-striped"
+              [stateKey]="tableStorage"
+              columnResizeMode="expand"
+              stateStorage="local"
+              [reorderableColumns]="true"
+              (onColReorder)="columnsReorder($event)"
+            >
+              <ng-template pTemplate="caption">
+                <div class="d-flex align-items-center mb-3">
+
+                  <button
+                    type="button"
+                    class="btn btn-warning ms-3"
+                    (click)="addNewOutGoingLine()"
+                  >
+                    {{ "addRow" | translate }}
+                  </button>
+                </div>
+              </ng-template>
+              <ng-template pTemplate="header" let-columns>
+                <tr>
+                  @for (column of columns; track $index) {
+                  <th
+                    class="bg-primary fw-bolder text-white fs-5"
+                    pReorderableColumn
+                  >
+                    {{ column.header | translate }}
+                  </th>
+                  }
+                  <th class="bg-primary fw-bolder text-white fs-5">
+                    {{ "actions" | translate }}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template
+                pTemplate="body"
+                let-rowData
+                let-columns="columns"
+                let-i="rowIndex"
+              >
+                <ng-container formArrayName="productManufacturingOutgoings">
+                  <tr
+                    [formGroupName]="i"
+                    [style.background-color]="
+                      i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                    "
+                  >
+                    @for (col of columns; track $index) {
+                    <ng-container [ngSwitch]="col.header">
+
+                      <td
+                      *ngSwitchCase="'itemsOutgoingId'"
+                      style="min-width: 190px"
+                      appAppArrowFocus
+                      [ngSelectComponent]="itemSelect"
+                    >
+                      <app-ebtikar-select
+                        #itemSelect
+                        [customData]="itemsOutgoing[i]"
+                        [serverSearch]="true"
+                        [responsePath]="'Obj'"
+                        [apiUrl]="itemsByTermApi"
+                        [searchBy]="'trim'"
+                        [placeholder]="'item'"
+                        [hasMultipleLabels]="true"
+                        [bindValue]="'Id'"
+                        [isReadOnly]="readOnlyTable"
+                        [control]="productManufacturingOutgoings.controls[i].get('itemsOutgoingId')!"
+                        (emitChanged)="selectedItemByName($event, i)"
+                      ></app-ebtikar-select>
+                    </td>
+                    <td
+                    *ngSwitchCase="'unitOutgoingId'"
+                    style="min-width: 160px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [placeholder]="'select'"
+                      [items]="unitsOutgoing[i]"
+                      [bindValue]="'UnitId'"
+                      [bindLabel]="'UnitName'"
+                      [isReadOnly]="readOnlyTable"
+                      [control]="productManufacturingOutgoings.controls[i].get('unitOutgoingId')!"
+                       (emitChanged)="selectedUnit($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                  *ngSwitchCase="'qtyOutgoing'"
+                  style="min-width: 150px"
+                  appAppArrowFocus
+                >
+                  <app-ebtikar-input
+                    [type]="'number'"
+                    [placeholder]="'qtyOutgoing'"
+                    [readonly]="readOnlyTable"
+                  (emitChanged)="changeOutgoingQty($event,i)"
+
+                    [control]="productManufacturingOutgoings.controls[i].get('qtyOutgoing')!"
+                  ></app-ebtikar-input>
+                </td>
+                <td
+                *ngSwitchCase="'sellingGrowlerOutgoing'"
+                style="min-width: 150px"
+                appAppArrowFocus
+              >
+                <app-ebtikar-input
+                  [type]="'number'"
+                  [placeholder]="'sellingGrowlerOutgoing'"
+                  [readonly]="readOnlyTable"
+
+                  [control]="productManufacturingOutgoings.controls[i].get('sellingGrowlerOutgoing')!"
+                ></app-ebtikar-input>
+              </td>
+              <td
+              *ngSwitchCase="'costOutgoing'"
+              style="min-width: 150px"
+              appAppArrowFocus
+            >
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'costOutgoing'"
+                [readonly]="readOnlyTable"
+                [control]="productManufacturingOutgoings.controls[i].get('costOutgoing')!"
+              ></app-ebtikar-input>
+            </td>
+              <td
+              *ngSwitchCase="'totalCostOutgoing'"
+              style="min-width: 150px"
+              appAppArrowFocus
+            >
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'totalCostOutgoing'"
+                [readonly]="readOnlyTable"
+
+                [control]="productManufacturingOutgoings.controls[i].get('totalCostOutgoing')!"
+              ></app-ebtikar-input>
+            </td>
+                    </ng-container>
+                    }
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-icon btn-danger ms-3"
+                        [disabled]="productManufacturingOutgoings.value?.length === 1"
+                        (click)="removeLine(i)"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr> </ng-container
+              ></ng-template>
+            </p-table>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="row mt-5">
+            <p-table
+              [columns]="_selectedColumns2"
+              [value]="productManufacturingInComings.controls"
+              styleClass="p-datatable-gridlines p-datatable-striped"
+              [stateKey]="tableStorage2"
+              columnResizeMode="expand"
+              stateStorage="local"
+              [reorderableColumns]="true"
+
+              (onColReorder)="columnsReorder2($event)"
+            >
+              <ng-template pTemplate="caption">
+                <div class="d-flex align-items-center mb-3">
+
+                  <button
+                    type="button"
+                    class="btn btn-warning ms-3"
+                    (click)="addNewInGoingLine()"
+                  >
+                    {{ "addRow" | translate }}
+                  </button>
+                </div>
+              </ng-template>
+              <ng-template pTemplate="header" let-columns>
+                <tr>
+                  @for (column of columns; track $index) {
+                  <th
+                    class="bg-primary fw-bolder text-white fs-5"
+                    pReorderableColumn
+                  >
+                    {{ column.header | translate }}
+                  </th>
+                  }
+                  <th class="bg-primary fw-bolder text-white fs-5">
+                    {{ "actions" | translate }}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template
+                pTemplate="body"
+                let-rowData
+                let-columns="columns"
+                let-i="rowIndex"
+              >
+                <ng-container formArrayName="productManufacturingInComings">
+                  <tr
+                    [formGroupName]="i"
+                    [style.background-color]="
+                      i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                    "
+                  >
+                    @for (col of columns; track $index) {
+                    <ng-container [ngSwitch]="col.header">
+
+                      <td
+                      *ngSwitchCase="'itemsIncomingId'"
+                      style="min-width: 190px"
+                      appAppArrowFocus
+                      [ngSelectComponent]="itemSelect2"
+                    >
+                      <app-ebtikar-select
+                        #itemSelect2
+                        [customData]="itemsIncoming[i]"
+                        [serverSearch]="true"
+                        [responsePath]="'Obj'"
+                      [isReadOnly]="readOnlyTable"
+
+                        [apiUrl]="itemsByTermApi"
+                        [searchBy]="'trim'"
+                        [placeholder]="'item'"
+                        [hasMultipleLabels]="true"
+                        [bindValue]="'Id'"
+
+                        [control]="productManufacturingInComings.controls[i].get('itemsIncomingId')!"
+                        (emitChanged)="selectedItem2ByName($event, i)"
+                      ></app-ebtikar-select>
+                    </td>
+                    <td
+                    *ngSwitchCase="'unitIncomingId'"
+                    style="min-width: 160px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [placeholder]="'select'"
+                      [items]="unitsIncoming[i]"
+                        [bindValue]="'UnitId'"
+                      [isReadOnly]="readOnlyTable"
+
+                      [bindLabel]="'UnitName'"
+                      [control]="productManufacturingInComings.controls[i].get('unitIncomingId')!"
+                       (emitChanged)="selected2Unit($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                  *ngSwitchCase="'qtyIncoming'"
+                  style="min-width: 150px"
+                  appAppArrowFocus
+                >
+                  <app-ebtikar-input
+                    [type]="'number'"
+                    [placeholder]="'qtyIncoming'"
+                [readonly]="readOnlyTable"
+                  (emitChanged)="changeIncomingQty($event,i)"
+                    [control]="productManufacturingInComings.controls[i].get('qtyIncoming')!"
+                  ></app-ebtikar-input>
+                </td>
+
+              <td
+              *ngSwitchCase="'costIncoming'"
+              style="min-width: 150px"
+              appAppArrowFocus
+            >
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'costIncoming'"
+                [readonly]="readOnlyTable"
+
+                [control]="productManufacturingInComings.controls[i].get('costIncoming')!"
+              ></app-ebtikar-input>
+            </td>
+              <td
+              *ngSwitchCase="'totalCostIncoming'"
+              style="min-width: 150px"
+              appAppArrowFocus
+            >
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'totalCostIncoming'"
+                [readonly]="readOnlyTable"
+
+                [control]="productManufacturingInComings.controls[i].get('totalCostIncoming')!"
+              ></app-ebtikar-input>
+            </td>
+                    </ng-container>
+                    }
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-icon btn-danger ms-3"
+                        [disabled]="productManufacturingInComings.value?.length === 1"
+                        (click)="removeLine2(i)"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr> </ng-container
+              ></ng-template>
+            </p-table>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+        [isDisabled]="manufacturingForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>
+<p hidden>  {{ totalCostOutgoing }}</p>
+<p hidden>  {{ distributedCost }}</p>
+<p hidden> {{ updateSecondTable }}</p>

@@ -1,0 +1,212 @@
+@if (label) {
+<label
+  class="form-label fs-6 fw-bolder text-dark"
+  [class.required]="control.hasValidator(validators.required)"
+>
+  {{ label | translate }}
+</label>
+}
+
+<!--normal list of items -->
+@if (!hasStaticValues && !serverSearch) {
+<ng-select
+  appendTo="body"
+  [items]="items"
+  [multiple]="IsMultiple"
+  [searchable]="searchable"
+  [hideSelected]="!IsMultiple"
+  [clearable]="clearable"
+  [formControl]="formControl"
+  [bindLabel]="bindLabel"
+  [bindValue]="bindValue"
+  [editableSearchTerm]="true"
+  [placeholder]="placeholder | translate"
+  [closeOnSelect]="!IsMultiple"
+  [addTag]="isAddTag"
+  [virtualScroll]="isPaginated"
+  (change)="getChangedItem($event)"
+  (add)="getAddedItem($event)"
+  (remove)="getRemovedItem($event)"
+  [searchFn]="hasMultipleLabels ? searchByLabelInDynamic : null"
+  [selectableGroupAsModel]="!IsMultiple"
+  [readonly]="isReadOnly"
+  [class.disabled-form]="isReadOnly"
+  #ngSelect
+>
+  <!-- [groupBy]="'selectAllGroup'" -->
+  <!-- [selectableGroup]="IsMultiple" [selectableGroup]="IsMultiple" -->
+  <!-- select many option -->
+  @if(IsMultiple){
+  <!-- <ng-template ng-optgroup-tmp let-item="item" let-i="index" let-item$="item$">
+    <input
+      id="item-{{ i }}"
+      type="checkbox"
+      class="form-check-input cursor-pointer"
+      [(ngModel)]="item$.selected"
+      [checked]="item$.selected"
+    />
+    <label for="item-{{ i }}"> {{ "selectAll" | translate }}</label>
+  </ng-template> -->
+
+  <ng-template ng-option-tmp let-item="item" let-item$="item$" let-i="index">
+    <!-- <input
+      id="item-{{ i }}"
+      type="checkbox"
+      class="form-check-input cursor-pointer"
+      [(ngModel)]="item$.selected"
+      [checked]="item$.selected"
+    /> -->
+    {{
+      hasMultipleLabels
+        ? item?.NameEn
+          ? item?.NameAr + "-" + item?.NameEn
+          : item?.NameAr
+        : item[bindLabel]
+    }}
+  </ng-template>
+  }
+
+  <!-- has arabic and english Name -->
+  @if (hasMultipleLabels) {
+  <ng-template ng-label-tmp ng-option-tmp let-item="item" let-clear="clear">
+    {{ item?.NameEn ? item?.NameAr + " - " + item?.NameEn : item?.NameAr }}
+    @if(labelWithCode){
+    {{ +item?.Code ? " - " + item?.Code : "" }}
+    }
+    <!-- appear when select many option to clear option from them -->
+    <span
+      *ngIf="IsMultiple"
+      class="ng-value-icon"
+      (click)="clear(item)"
+      aria-hidden="true"
+    >
+      ×
+    </span>
+  </ng-template>
+  }
+</ng-select>
+}
+
+<ng-select
+  *ngIf="serverSearch"
+  appendTo="body"
+  [items]="asyncedItems$ | async"
+  [multiple]="IsMultiple"
+  [searchable]="searchable"
+  [hideSelected]="true"
+  [trackByFn]="trackBy"
+  [loading]="loading"
+  [minTermLength]="1"
+  [clearable]="clearable"
+  [formControl]="formControl"
+  [editableSearchTerm]="true"
+  [typeahead]="searchInput$"
+  [bindLabel]="bindLabel"
+  [bindValue]="bindValue"
+  [placeholder]="placeholder | translate"
+  [closeOnSelect]="!IsMultiple"
+  [typeToSearchText]="'writeToSearch' | translate"
+  [addTag]="isAddTag"
+  (change)="getChangedItem($event)"
+  (add)="getAddedItem($event)"
+  (remove)="getRemovedItem($event)"
+  (search)="onSearch($event)"
+  [readonly]="isReadOnly"
+  #ngSelect
+>
+  <ng-template
+    *ngIf="hasMultipleLabels"
+    ng-label-tmp
+    ng-option-tmp
+    let-item="item"
+    let-clear="clear"
+  >
+    @if(labelWithCode){
+    {{
+      item?.Code
+        ? helpers.getTranslatedName(item) + " - " + item?.Code
+        : helpers.getTranslatedName(item)
+    }}
+    }@else{
+    {{
+      hasAccountCode
+        ? helpers.getTranslatedName(item) + " " + item?.AccCode
+        : item?.NameEn
+        ? item?.NameAr + "-" + item?.NameEn
+        : item?.NameAr
+    }}
+    } @if (hasMultipleLabels) {
+    <span
+      *ngIf="IsMultiple"
+      class="ng-value-icon"
+      (click)="clear(item)"
+      aria-hidden="true"
+    >
+      ×
+    </span>
+    }
+  </ng-template>
+</ng-select>
+
+@if (hasStaticValues) {
+<ng-select
+  [items]="items"
+  appendTo="body"
+  [multiple]="IsMultiple"
+  [formControl]="formControl"
+  [hideSelected]="true"
+  [bindValue]="bindValue"
+  [bindLabel]="'translatedName'"
+  [clearable]="clearable"
+  [placeholder]="placeholder | translate"
+  [closeOnSelect]="!IsMultiple"
+  [addTag]="isAddTag"
+  (change)="getChangedItem($event)"
+  (add)="getAddedItem($event)"
+  (remove)="getRemovedItem($event)"
+  [searchFn]="searchByLabelInStatic"
+  [selectableGroupAsModel]="!IsMultiple"
+  [readonly]="isReadOnly"
+  [class.disabled-form]="isReadOnly"
+  #ngSelect
+>
+  <!-- [groupBy]="'selectAllGroup'" [selectableGroup]="IsMultiple" -->
+  <!-- <ng-template
+    *ngIf="IsMultiple"
+    ng-optgroup-tmp
+    let-item="item"
+    let-i="index"
+    let-item$="item$"
+  >
+    <input
+      id="item-{{ i }}"
+      type="checkbox"
+      class="form-check-input cursor-pointer"
+      [(ngModel)]="item$.selected"
+      [checked]="item$.selected"
+    />
+    <label for="item-{{ i }}"> {{ "selectAll" | translate }}</label>
+  </ng-template> -->
+
+  <ng-template ng-option-tmp let-item="item" let-item$="item$" let-i="index">
+    <!-- <input
+      *ngIf="IsMultiple"
+      id="item-{{ i }}"
+      type="checkbox"
+      class="form-check-input cursor-pointer"
+      [(ngModel)]="item$.selected"
+      [checked]="item$.selected"
+    /> -->
+    {{ item.name | translate }}
+  </ng-template>
+</ng-select>
+}
+
+<!-- control validation -->
+@if (control.touched! && control.invalid!) {
+<div class="invalid-feedback d-block">
+  <p *ngIf="formControl?.hasError('required')">
+    {{ "fieldIsRequired" | translate }}
+  </p>
+</div>
+}

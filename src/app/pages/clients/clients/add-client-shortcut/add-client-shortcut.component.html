@@ -1,0 +1,154 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "addClient" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-1">
+  <form [formGroup]="clientForm">
+    <div class="row g-5">
+      <div class="col-md-6">
+        <app-ebtikar-input
+          class="disabled-form"
+          [type]="'number'"
+          [placeholder]="'serial'"
+          [label]="'serial'"
+          [readonly]="true"
+          [control]="clientForm.get('docNo')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'clientCode'"
+          [placeholder]="'clientCode'"
+          [control]="clientForm.get('clientCode')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'arabicName'"
+          [placeholder]="'arabicName'"
+          [control]="clientForm.get('nameAr')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-select
+          [items]="clientInit?.clientGroupManagment"
+          [label]="'clientsGroups'"
+          [placeholder]="'clientsGroups'"
+          [hasMultipleLabels]="true"
+          [bindValue]="'Id'"
+          [control]="clientForm.get('customerGroups')!"
+          (emitChanged)="selectClientGroup($event)"
+        ></app-ebtikar-select>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'phoneNumber'"
+          [label]="'phoneNumber'"
+          [placeholder]="'phoneNumber'"
+          [control]="clientForm.get('phoneNo')!"
+        ></app-ebtikar-input>
+      </div>
+      @if (router.url.includes('rent-units')) {
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'nationalID'"
+          [placeholder]="'nationalID'"
+          [control]="clientForm.get('nationalID')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'number'"
+          [label]="'residentCount'"
+          [placeholder]="'residentCount'"
+          [control]="clientForm.get('residentCount')!"
+        ></app-ebtikar-input>
+      </div>
+      }
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="vatClient"
+            formControlName="vatClient"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="vatClient"
+          >
+            {{ "taxableCustomer" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="prescriptionGlasses"
+            formControlName="prescriptionGlasses"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="prescriptionGlasses"
+          >
+            {{ "prescriptionGlassesClient" | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+    @if(clientForm.get('prescriptionGlasses')?.value!){
+    <div class="row g-5 mt-5">
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'rSph'"
+          [placeholder]="'rSph'"
+          [control]="clientForm.get('rSph')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'lSph'"
+          [placeholder]="'lSph'"
+          [control]="clientForm.get('lSph')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'rCyl'"
+          [placeholder]="'rCyl'"
+          [control]="clientForm.get('rCyl')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [label]="'lCyl'"
+          [placeholder]="'lCyl'"
+          [control]="clientForm.get('lCyl')!"
+        ></app-ebtikar-input>
+      </div>
+    </div>
+    }
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+  <button
+    type="button"
+    [disabled]="clientForm.invalid"
+    class="btn btn-primary"
+    (click)="submit()"
+  >
+    {{ "save" | translate }}
+  </button>
+</div>

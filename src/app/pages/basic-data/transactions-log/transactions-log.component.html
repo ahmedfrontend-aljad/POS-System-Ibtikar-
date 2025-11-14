@@ -1,0 +1,172 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "transactionsLog" | translate }}
+    </h1>
+  </div>
+  <div class="ms-auto" [routerLink]="'/branches-settings/add'">
+    <a class="btn btn-primary">{{ "addNew" | translate }}</a>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [hasMultipleLabels]="true"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [placeholder]="'branch'"
+        [label]="'branch'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchIds')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'number'"
+        [label]="'DocNo'"
+        [placeholder]="'DocNo'"
+        [control]="filterForm.get('docNo')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="docTypes"
+        [hasStaticValues]="true"
+        [placeholder]="'DocType'"
+        [label]="'DocType'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [control]="filterForm.get('docType')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="processTypes"
+        [hasStaticValues]="true"
+        [placeholder]="'processType'"
+        [label]="'processType'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [control]="filterForm.get('processType')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="branchesSettings"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5 m min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) { @if (col.header==='processType')
+          {
+          <td>
+            <span
+              class="badge"
+              [ngClass]="{
+              'badge-success': rowData[col.field] === 1,
+              'badge-warning': rowData[col.field] === 2,
+              'badge-danger': rowData[col.field] === 3,
+              'badge-info': rowData[col.field] === 4,
+            }"
+              >{{ getProcessTypeName(rowData[col.field]) | translate }}
+            </span>
+          </td>
+          }@else {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          } }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pageSize">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount!"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

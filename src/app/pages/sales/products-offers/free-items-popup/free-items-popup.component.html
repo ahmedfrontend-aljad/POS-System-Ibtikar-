@@ -1,0 +1,129 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "freeItems" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <form [formGroup]="freeItemsForm">
+    <p-table
+      [value]="freeItemsArray.controls"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+    >
+      <ng-template pTemplate="caption">
+        <button
+          type="button"
+          class="btn btn-warning mb-3"
+          (click)="addFreeItem()"
+        >
+          {{ "addRow" | translate }}
+        </button>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ "Barcode" | translate }}
+          </th>
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ "item" | translate }}
+          </th>
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ "unit" | translate }}
+          </th>
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ "quantity" | translate }}
+          </th>
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-300">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData let-i="rowIndex">
+        <ng-container formArrayName="freeItems">
+          <tr [formGroupName]="i">
+            <td
+              style="min-width: 190px"
+              appAppArrowFocus
+              [ngSelectComponent]="barcodeSelect"
+            >
+              <app-ebtikar-select
+                #barcodeSelect
+                [apiUrl]="itemsByBarcodeApi"
+                [serverSearch]="true"
+                [responsePath]="'Obj'"
+                [placeholder]="'Barcode'"
+                [bindValue]="'Barcode'"
+                [bindLabel]="'Barcode'"
+                [searchBy]="'barcode'"
+                [control]="freeItemsArray.controls[i].get('barcode')!"
+                (emitChanged)="selectItemByBarcode($event, i)"
+              ></app-ebtikar-select>
+            </td>
+            <td
+              style="min-width: 350px"
+              appAppArrowFocus
+              [ngSelectComponent]="itemSelect"
+            >
+              <app-ebtikar-select
+                #itemSelect
+                [customData]="items[i]"
+                [apiUrl]="itemsByTermApi"
+                [serverSearch]="true"
+                [responsePath]="'Obj'"
+                [searchBy]="'trim'"
+                [hasMultipleLabels]="true"
+                [placeholder]="'item'"
+                [bindValue]="'Id'"
+                [control]="freeItemsArray.controls[i].get('itemId')!"
+                (emitChanged)="selectItemByName($event, i)"
+              ></app-ebtikar-select>
+            </td>
+            <td style="min-width: 160px" appAppArrowFocus>
+              <app-ebtikar-select
+                [placeholder]="'select'"
+                [items]="units[i]"
+                [bindValue]="'UnitId'"
+                [bindLabel]="'UnitName'"
+                [control]="freeItemsArray.controls[i].get('uniteId')!"
+                (emitChanged)="selectedUnit($event, i)"
+              ></app-ebtikar-select>
+            </td>
+            <td style="min-width: 150px" appAppArrowFocus>
+              <app-ebtikar-input
+                [type]="'number'"
+                [placeholder]="'quantity'"
+                [control]="freeItemsArray.controls[i].get('freeItemQuantity')!"
+              >
+              </app-ebtikar-input>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-icon btn-danger"
+                (click)="remove(i)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-template>
+    </p-table>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+  <app-submit-button
+    [buttonText]="'save'"
+    (btnClick)="submit()"
+  ></app-submit-button>
+</div>

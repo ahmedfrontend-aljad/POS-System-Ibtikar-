@@ -1,0 +1,96 @@
+<!--begin::Search-->
+<!-- <div class="app-navbar-item align-items-stretch" [ngClass]="itemClass">
+  <div
+    id="kt_header_search"
+    class="header-search d-flex align-items-stretch"
+    data-kt-search-keypress="true"
+    data-kt-search-min-length="2"
+    data-kt-search-enter="enter"
+    data-kt-search-layout="menu"
+    data-kt-menu-trigger="{default: 'click'}"
+    data-kt-menu-overflow="false"
+    data-kt-menu-permanent="true"
+    data-kt-menu-placement="bottom-end"
+    data-kt-search="true"
+  >
+    <div
+      class="d-flex align-items-center"
+      data-kt-search-element="toggle"
+      id="kt_header_search_toggle"
+    >
+      <div [ngClass]="btnClass">
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+          class="svg-icon"
+          [ngClass]="btnIconClass"
+        ></span>
+      </div>
+    </div>
+    <app-search-result-inner
+      data-kt-search-element="content"
+      data-kt-menu="true"
+      class="menu menu-sub menu-sub-dropdown p-7 w-325px w-md-375px"
+    ></app-search-result-inner>
+  </div>
+</div> -->
+<!--end::Search-->
+<div class="app-navbar-item d-none desktop-show" [ngClass]="itemClass">
+  <label
+    class="btn btn-icon btn-sm text-active-primary"
+    [class.active]="model.app.sidebar.default.minimize.desktop.default"
+  >
+    <input
+      class="btn-check"
+      type="checkbox"
+      name="model.app.sidebar.default.minimize.desktop.default"
+      [(ngModel)]="model.app.sidebar.default.minimize.desktop.default"
+      (change)="layout.saveBaseConfig(model)"
+    />
+    <i class="fa-solid fa-arrow-right-arrow-left fs-3"></i>
+  </label>
+</div>
+
+<div class="app-navbar-item" [ngClass]="itemClass">
+  <button
+    *ngIf="!doc.fullscreenElement"
+    class="btn btn-icon btn-sm"
+    (click)="fullScreenToggle()"
+  >
+    <i class="fa fa-expand fs-3"></i>
+  </button>
+  <button
+    *ngIf="doc.fullscreenElement"
+    class="btn btn-icon btn-sm"
+    (click)="fullScreenToggle()"
+  >
+    <i class="fa fa-compress fs-3"></i>
+  </button>
+</div>
+
+<!--begin::Theme mode-->
+<div class="app-navbar-item" [ngClass]="itemClass">
+  <app-theme-mode-switcher
+    [toggleBtnClass]="btnClass"
+    toggleBtnClass="{`btn-active-light-primary btn-custom ${toolbarButtonHeightClass}`}"
+  >
+  </app-theme-mode-switcher>
+</div>
+<!--end::Theme mode-->
+<!--begin::User menu-->
+<div class="app-navbar-item" [ngClass]="itemClass">
+  <!--begin::Menu wrapper-->
+  <div
+    class="btn btn-icon"
+    [ngClass]="userAvatarClass"
+    data-kt-menu-trigger="{default: 'hover'}"
+    data-kt-menu-attach="parent"
+    data-kt-menu-placement="bottom-end"
+    data-kt-menu-flip="bottom"
+  >
+    <!-- <img src="./assets/media/avatars/blank.png" /> -->
+    <i class="fa fa-user fs-3"></i>
+  </div>
+  <app-user-inner></app-user-inner>
+  <!--end::Menu wrapper-->
+</div>
+<!--end::User menu-->

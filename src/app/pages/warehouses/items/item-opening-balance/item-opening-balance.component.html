@@ -1,0 +1,62 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "itemOpeningBalanceNo" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <div class="row g-5">
+    <div class="col-md-6">
+      <app-ebtikar-select
+        [items]="itemInit?.Stores"
+        [hasMultipleLabels]="true"
+        [placeholder]="'stores'"
+        [label]="'stores'"
+        [bindValue]="'Id'"
+        [control]="modelForm.get('storeId')!"
+        (emitChanged)="changeStore($event)"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [placeholder]="'serial'"
+        [label]="'serial'"
+        [readonly]="true"
+        [control]="modelForm.get('docNo')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [placeholder]="'date'"
+        [label]="'date'"
+        [control]="modelForm.get('docDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [type]="'number'"
+        [label]="'quantity'"
+        [placeholder]="'quantity'"
+        [control]="modelForm.get('qty')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+  <app-submit-button
+    [isDisabled]="modelForm.invalid"
+    [buttonText]="'save'"
+    (btnClick)="submit()"
+  ></app-submit-button>
+</div>

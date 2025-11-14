@@ -1,0 +1,105 @@
+<div class="offcanvas-header d-flex justify-content-between align-items-center flex-wrap">
+  <h3 class="offcanvas-title fw-bolder text-dark">
+    {{ scaleEntry ? (scaleEntry.ScaleBarcode | translate) : ('addNew' | translate) }}
+  </h3>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeOffcanvas.close()"
+  ></button>
+</div>
+
+<div class="offcanvas-body">
+  <div class="h-100 overflow-auto">
+    <form [formGroup]="scaleSettingsForm">
+      <div class="row m-0 g-5 mt-5">
+        <!-- <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'text'"
+            [label]="'scaleBarcode'"
+            [placeholder]="'scaleBarcode'"
+            [control]="scaleSettingsForm.get('scaleBarcode')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'productCodeStart'"
+            [placeholder]="'productCodeStart'"
+            [control]="scaleSettingsForm.get('productCodeStart')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'productCodeLength'"
+            [placeholder]="'productCodeLength'"
+            [control]="scaleSettingsForm.get('productCodeLength')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'weightStart'"
+            [placeholder]="'weightStart'"
+            [control]="scaleSettingsForm.get('weightStart')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'weightLength'"
+            [placeholder]="'weightLength'"
+            [control]="scaleSettingsForm.get('weightLength')!"
+          ></app-ebtikar-input>
+        </div>
+        <!-- <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'priceStart'"
+            [placeholder]="'priceStart'"
+            [control]="scaleSettingsForm.get('priceStart')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'priceLength'"
+            [placeholder]="'priceLength'"
+            [control]="scaleSettingsForm.get('priceLength')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <!-- <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'decimalPosition'"
+            [placeholder]="'decimalPosition'"
+            [control]="scaleSettingsForm.get('decimalPosition')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <!-- <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'text'"
+            [label]="'separator'"
+            [placeholder]="'separator'"
+            [control]="scaleSettingsForm.get('separator')!"
+          ></app-ebtikar-input>
+        </div> -->
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="offcanvas-footer p-5 pt-0 text-center">
+  <div class="d-flex justify-content-end gap-2 gap-lg-3">
+    <button class="btn btn-light" (click)="activeOffcanvas.close()">
+      {{ "close" | translate }}
+    </button>
+    <app-submit-button
+      [buttonText]="'save'"
+      [isDisabled]="scaleSettingsForm.invalid"
+      (btnClick)="submit()"
+    ></app-submit-button>
+  </div>
+</div>

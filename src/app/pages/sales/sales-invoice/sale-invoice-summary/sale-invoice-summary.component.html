@@ -1,0 +1,36 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "invoiceSummary" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-1">
+  <div class="d-flex w-100 align-items-center mb-3">
+    <h5 class="mb-0">{{ "TotalInvoice" | translate }} :</h5>
+    <p class="fs-4 mb-0 ms-5">{{ invoiceSummary.TotalInvoice }}</p>
+  </div>
+  <div class="d-flex w-100 align-items-center mb-3">
+    <h5 class="mb-0">{{ "TotalDisc" | translate }} :</h5>
+    <p class="fs-4 mb-0 ms-5" class="mb-0 ms-5">
+      {{ invoiceSummary.TotalDiscount }}
+    </p>
+  </div>
+  <div class="d-flex w-100 align-items-center mb-3">
+    <h5 class="mb-0">{{ "net" | translate }} :</h5>
+    <p class="fs-4 mb-0 ms-5">{{ invoiceSummary.TotalNet }}</p>
+  </div>
+  <div class="d-flex w-100 align-items-center mb-3">
+    <h5 class="mb-0">{{ "totalCost" | translate }} :</h5>
+    <p class="fs-4 mb-0 ms-5">{{ invoiceSummary.totalCost }}</p>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+</div>

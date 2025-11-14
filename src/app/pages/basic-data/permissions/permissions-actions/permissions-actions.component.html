@@ -1,0 +1,126 @@
+<div class="modal-header">
+  <h3 class="modal-title fw-bolder text-dark">
+    {{ "Manage Page Permissions" | translate }}
+  </h3>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<form [formGroup]="actionForm">
+  <div class="modal-body pb-0">
+    <div class="row g-5 mb-2">
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="'viewAll'"
+            formControlName="add"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            [for]="'viewAll'"
+          >
+            {{ "viewAll" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="'edit'"
+            formControlName="edit"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            [for]="'edit'"
+          >
+            {{ "edit" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="'remove'"
+            formControlName="remove"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            [for]="'remove'"
+          >
+            {{ "delete" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="'view'"
+            formControlName="view"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            [for]="'view'"
+          >
+            {{ "view" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="'viewAll'"
+            formControlName="viewAll"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            [for]="'viewAll'"
+          >
+            {{ "viewAll" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="'print'"
+            formControlName="print"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            [for]="'print'"
+          >
+            {{ "print" | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">
+    Cancel
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary"
+    (click)="savePermissions(modal)"
+  >
+    Save
+  </button>
+</div>

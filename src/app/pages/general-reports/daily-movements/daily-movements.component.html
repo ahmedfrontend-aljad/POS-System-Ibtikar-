@@ -1,0 +1,234 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "dailyMovements" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branches')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('SalesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="movementSources"
+        [hasStaticValues]="true"
+        [IsMultiple]="true"
+        [groupBy]="'selectAllGroup'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [placeholder]="'movementSources'"
+        [label]="'movementSources'"
+        [control]="filterForm.get('source')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+  <div class="row g-5 mt-3" *ngIf="showClearFilters">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [placeholder]="'CrAmountTotal'"
+        [label]="'CrAmountTotal'"
+        [control]="totalCredit!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [placeholder]="'DrAmountTotal'"
+        [label]="'DrAmountTotal'"
+        [control]="totalDebt!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [placeholder]="'totalTransactions'"
+        [label]="'totalTransactions'"
+        [control]="totalTransactions!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      #dt
+      [value]="dailyMovements"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      stateStorage="local"
+      columnResizeMode="expand"
+      [reorderableColumns]="true"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left me-auto">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <div class="d-flex" *ngIf="showClearFilters">
+            <div class="position-relative">
+              <span
+                [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+              >
+              </span>
+              <input
+                type="text"
+                class="form-control ps-14"
+                [formControl]="searchControl"
+                [placeholder]="'search' | translate"
+              />
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5" pReorderableColumn>
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-120px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td>
+            <a
+              class="btn btn-icon btn-info me-3"
+              (click)="openDailyMovementDetails(rowData.Id)"
+            >
+              <i class="fa fa-solid fa-circle-info fs-2"></i
+            ></a>
+            <a
+              class="btn btn-icon btn-warning"
+              [ngClass]="{
+                'disabled-link': !getRoute(rowData?.DocType),
+                'btn-light-warning': !getRoute(rowData?.DocType),
+              }"
+              [routerLink]="
+                rowData?.DocType === 7 || rowData?.DocType === 9
+                  ? [
+                      getRoute(rowData?.DocType),
+                      rowData.DocNo,
+                      rowData.BranchId,
+                      rowData.DocType
+                    ]
+                  : [
+                      getRoute(rowData?.DocType),
+                      rowData.DocNo,
+                      rowData.BranchId
+                    ]
+              "
+              target="_blank"
+            >
+              <i class="fa fa-solid fa-eye fs-4"></i>
+            </a>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pageSize">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount!"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

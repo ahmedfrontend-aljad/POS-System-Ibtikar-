@@ -1,0 +1,41 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ "assignDriver" | translate }}</h4>
+  <button type="button" class="btn-close" (click)="close()" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="driverForm">
+    <div class="row g-5">
+      <div class="col-md-12">
+        <app-ebtikar-select
+          [items]="drivers"
+          [hasMultipleLabels]="true"
+          [label]="'driverName'"
+          [placeholder]="'selectDriver'"
+          [bindValue]="'Id'"
+          [control]="driverForm.get('driverId')!"
+        ></app-ebtikar-select>
+        <div
+          *ngIf="
+            driverForm.get('driverId')?.touched &&
+            driverForm.get('driverId')?.hasError('required')
+          "
+          class="text-danger fs-7"
+        >
+          {{ "fieldRequired" | translate }}
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <app-submit-button
+    [buttonText]="'save'"
+    [isDisabled]="driverForm.invalid"
+    (btnClick)="submit()"
+  ></app-submit-button>
+  <button type="button" class="btn btn-secondary" (click)="close()">
+    {{ "cancel" | translate }}
+  </button>
+</div>

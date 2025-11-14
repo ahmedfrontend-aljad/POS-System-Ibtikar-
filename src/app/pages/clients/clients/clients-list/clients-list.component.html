@@ -1,0 +1,253 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "clients" | translate }}
+    </h1>
+  </div>
+  <div class="ms-auto">
+    <a
+      class="btn btn-primary"
+      [routerLink]="isClientCrmPage ? '/clients-crm/add' : '/clients/add'"
+    >
+      {{ "addNew" | translate }}</a
+    >
+  </div>
+</div>
+
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-3">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="clientGroups"
+        [label]="'clientsGroups'"
+        [placeholder]="'clientsGroups'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('groupId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('salesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="vatClient"
+        [hasStaticValues]="true"
+        [placeholder]="'taxableCustomer'"
+        [label]="'taxableCustomer'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [control]="filterForm.get('isvat')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="clients"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <button
+            type="button"
+            class="btn btn-warning me-3 ms-3"
+            (click)="export()"
+          >
+            <span>
+              <i class="fa-solid fa-arrow-down me-3 text-white fs-1"></i
+              >{{ "Export" | translate }}</span
+            >
+          </button>
+          <button class="btn btn-success me-3" (click)="printPdf()">
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            <span class="ms-3">{{ "print" | translate }}</span>
+          </button>
+
+              <button class="btn btn-danger me-3" (click)="DeleteAll()">
+            <span class="ms-3">{{ "deletAll" | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            *ngIf="true"
+            class="btn btn-info ms-3"
+            (click)="fileInput.click()"
+          >
+            <span>
+              <i class="fa-solid fa-cloud-arrow-up text-white fs-1"></i
+            ></span>
+          </button>
+          <input
+            type="file"
+            #fileInput
+            accept=".xlsx,.xls,.csv,.pdf,.doc,.docx"
+            hidden
+            (change)="importFile($event)"
+          />
+          <div class="d-flex ms-auto">
+            <div class="position-relative">
+              <span
+                [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                class="svg-icon svg-icon-2 position-absolute translate-middle-y"
+              >
+              </span>
+              <div
+                class="filteration d-flex gap-3 justify-content-between align-items-center"
+              >
+                <!-- Button Filter (CheckBoxes) -->
+                <div class="filter-container" style="width: 250px">
+                  <button
+                    class="btn btn-primary filter-button"
+                    (click)="toggleFilterDropdown()"
+                  >
+                    {{ "filterby" | translate }}
+                    <i class="fa-solid fa-filter"></i>
+                  </button>
+
+                  @if (dropdownOpen) {
+                  <div
+                    class="position-absolute ropdown-card p-2 border rounded mt-1 bg-white"
+                  >
+                    @for (field of filterOptions; track $index) {
+                    <div class="mb-2">
+                      <label class="d-flex align-items-center">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="field.selected"
+                          class="me-2"
+                        />
+                        {{ field.label }}
+                      </label>
+                      @if (field.selected) {
+                      <input
+                        type="text"
+                        class="form-control mt-1"
+                        placeholder="Search {{ field.label }}"
+                        [(ngModel)]="filterInputs[field.value]"
+                        (ngModelChange)="applyFilter()"
+                      />
+                      }
+                    </div>
+                    }
+                  </div>
+                  }
+                </div>
+
+                <!-- Search Filter -->
+                <input
+                  type="text"
+                  class="form-control ps-14 searchInput"
+                  [formControl]="searchControl"
+                  [placeholder]="'search' | translate"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5 m min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td class="d-flex gap-2 actions">
+            <button class="btn btn-icon btn-info" title="View">
+              <i class="fas fa-eye"></i>
+            </button>
+            <button
+              class="btn btn-icon btn-secondary"
+              [routerLink]="[
+                isClientCrmPage ? '/clients-crm' : '/clients',
+                rowData.Id
+              ]"
+            >
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="btn btn-icon btn-danger" (click)="delete(rowData)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pageSize">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount!"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

@@ -1,0 +1,215 @@
+<label
+  class="form-label fs-6 fw-bolder text-dark"
+  [class.required]="control.hasValidator(validators.required)"
+  *ngIf="label"
+>
+  {{ label | translate }}
+</label>
+
+<ng-container [ngSwitch]="type">
+  <div [class.has-addon]="addon">
+    <input
+      *ngSwitchDefault
+      [type]="type || 'text'"
+      class="form-control"
+      autocomplete="off"
+      [ngClass]="{
+        'is-invalid': control && control.invalid && control.touched
+      }"
+      [readonly]="readonly"
+      [formControl]="formControl"
+      [placeholder]="placeholder | translate"
+      (input)="getChangedItem($event)"
+    />
+    <span *ngIf="addon" class="addon">{{ addon }}</span>
+  </div>
+
+  <ng-container *ngSwitchCase="'password'">
+    <div class="has-icon">
+      <input
+        [type]="passwordVisible ? 'text' : 'password'"
+        class="form-control"
+        autocomplete="off"
+        [ngClass]="{
+          'is-invalid': control && control.invalid && control.touched
+        }"
+        [readonly]="readonly"
+        [formControl]="formControl"
+        [placeholder]="placeholder | translate"
+        (input)="getChangedItem($event)"
+      />
+      <i
+        *ngIf="formControl?.value"
+        (click)="togglePasswordVisibility()"
+        class="fa position-absolute eye-icon cursor-pointer fs-4"
+        [class]="passwordVisible ? 'fa-eye-slash' : 'fa-eye'"
+      ></i>
+    </div>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'number'">
+    <p-inputNumber
+      [placeholder]="placeholder | translate"
+      [formControl]="formControl"
+      [readonly]="readonly"
+      [autocomplete]="'off'"
+      [locale]="'en-US'"
+      [minFractionDigits]="0"
+      [maxFractionDigits]="6"
+      mode="decimal"
+      step="0"
+      (onInput)="getChangedItem($event)"
+      (keydown.enter)="getFinalVal($event)"
+    >
+    </p-inputNumber>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'datepicker'">
+    <p-calendar
+      #calendar
+      [formControl]="formControl"
+      (onMonthChange)="onMonthChange($event)"
+      [placeholder]="placeholder | translate"
+      [dateFormat]="'dd/mm/yy'"
+      [readonlyInput]="readonly"
+      [style]="{ 'pointer-events': readonly ? 'none' : '' }"
+      [inputStyle]="{ 'background-color': readonly ? '#f0f0f0' : '' }"
+      appendTo="body"
+      [ngClass]="{
+        'ng-invalid ng-dirty': control && control.invalid && control.touched
+      }"
+      (onSelect)="getChangedItem($event)"
+      (onInput)="onInputDateChange($event)"
+    ></p-calendar>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'timepicker'">
+    <input
+      class="form-control"
+      type="text"
+      mwlFlatpickr
+      [formControl]="formControl"
+      [altInput]="true"
+      [nextArrow]="nextArrow"
+      [prevArrow]="prevArrow"
+      [convertModelValue]="true"
+      [noCalendar]="true"
+      [enableTime]="true"
+      [monthSelectorType]="'dropdown'"
+      [dateFormat]="'H:i'"
+      [altFormat]="'H:i'"
+      [placeholder]="placeholder | translate"
+      [ngClass]="{
+        'is-invalid': control && control.invalid && control.touched
+      }"
+    />
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'dateTimepicker'">
+    <input
+      class="form-control"
+      type="text"
+      mwlFlatpickr
+      [formControl]="formControl"
+      [altInput]="true"
+      [nextArrow]="nextArrow"
+      [prevArrow]="prevArrow"
+      [convertModelValue]="true"
+      [enableTime]="true"
+      [monthSelectorType]="'dropdown'"
+      dateFormat="d/m/Y H:i"
+      altFormat="d/m/Y H:i"
+      [placeholder]="placeholder | translate"
+      [ngClass]="{
+        'is-invalid': control && control.invalid && control.touched
+      }"
+    />
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'dateRange'">
+    <input
+      class="form-control"
+      type="text"
+      mwlFlatpickr
+      [formControl]="formControl"
+      [altInput]="true"
+      [convertModelValue]="true"
+      mode="range"
+      [nextArrow]="nextArrow"
+      [prevArrow]="prevArrow"
+      [convertModelValue]="true"
+      [enableTime]="false"
+      [monthSelectorType]="'dropdown'"
+      [placeholder]="placeholder | translate"
+      [ngClass]="{
+        'is-invalid': control && control.invalid && control.touched
+      }"
+    />
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'phoneNumber'">
+    <ngx-intl-tel-input
+      [cssClass]="'form-control'"
+      [ngClass]="{
+        'is-invalid': control.status === 'INVALID' && control.touched
+      }"
+      [preferredCountries]="preferredCountries"
+      [enableAutoCountrySelect]="true"
+      [enablePlaceholder]="true"
+      customPlaceholder="5XXXXXXXX"
+      [searchCountryFlag]="true"
+      [searchCountryField]="[SearchCountryField.All]"
+      [selectFirstCountry]="false"
+      [selectedCountryISO]="CountryISO.SaudiArabia"
+      [maxLength]="15"
+      [separateDialCode]="true"
+      [phoneValidation]="phoneValidation"
+      [numberFormat]="PhoneNumberFormat.International"
+      [formControl]="formControl"
+    ></ngx-intl-tel-input>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'textArea'">
+    <textarea
+      class="form-control"
+      [formControl]="formControl"
+      [placeholder]="placeholder | translate"
+      autocomplete="off"
+      [ngClass]="{
+        'is-invalid': control && control.invalid && control.touched
+      }"
+      rows="2"
+      (input)="getChangedItem($event)"
+    >
+    </textarea>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'advancedTimepicker'">
+    <input
+      class="form-control"
+      [placeholder]="placeholder"
+      [formControl]="formControl"
+      [ngxTimepicker]="appendedToInput"
+      [format]="12"
+      readonly
+    />
+    <ngx-material-timepicker
+      #appendedToInput
+      [timepickerClass]="'hide-clock-face'"
+      [enableKeyboardInput]="true"
+      [appendToInput]="true"
+    ></ngx-material-timepicker>
+  </ng-container>
+</ng-container>
+
+<div class="invalid-feedback" *ngIf="control?.touched && control?.invalid">
+  <p class="text-start" *ngIf="formControl?.hasError('required')">
+    {{ "fieldIsRequired" | translate }}
+  </p>
+  <p *ngIf="formControl?.hasError('validatePhoneNumber')">
+    {{ "validPhoneNumber" | translate }}
+  </p>
+  <p *ngIf="formControl?.hasError('pattern')">
+    {{ patternMessage! | translate }}
+  </p>
+</div>

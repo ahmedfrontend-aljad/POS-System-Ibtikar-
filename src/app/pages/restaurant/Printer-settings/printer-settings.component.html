@@ -1,0 +1,230 @@
+<div class="container-fluid p-5">
+  <h3 class="fw-bolder text-dark mb-5">
+    {{ "printerSettings" | translate }}
+  </h3>
+
+  <!-- Print URL Settings Section -->
+  <div class="card mb-5">
+    <div class="card-header">
+      <h4 class="card-title">{{ "printUrlSettings" | translate }}</h4>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="printUrlForm">
+        <div class="row g-5">
+          <div class="col-md-4">
+            <app-ebtikar-select
+              [items]="branches"
+              [hasMultipleLabels]="true"
+              [placeholder]="'branches'"
+              [label]="'branches'"
+              [bindValue]="'Id'"
+              [control]="printUrlForm.get('branchId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-4">
+            <app-ebtikar-input
+              [label]="'printUrl'"
+              [placeholder]="'enterPrintUrl'"
+              [control]="printUrlForm.get('branchUrl')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">{{ "printType" | translate }}</label>
+            <div class="d-flex">
+              @for (option of printTypeOptions; track $index) {
+                <div class="form-check me-4">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    [value]="option.value"
+                    formControlName="printType"
+                    [id]="'printType' + option.value"
+                  />
+                  <label class="form-check-label" [for]="'printType' + option.value">
+                    {{ option.label | translate }}
+                  </label>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="col-md-4">
+            <app-ebtikar-input
+              [label]="'mainPrinterName'"
+              [placeholder]="'enterMainPrinterName'"
+              [control]="printUrlForm.get('mainPrinterName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-12 text-end">
+            <app-submit-button
+              [buttonText]="printUrlForm.get('id')?.value ? 'update' : 'save'"
+              [isDisabled]="printUrlForm.invalid"
+              (btnClick)="submitPrintUrl()"
+            ></app-submit-button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Print URL Table -->
+  <div class="card mb-5">
+    <div class="card-body p-0">
+      <p-table
+        [value]="printUrls"
+        styleClass="p-datatable-gridlines p-datatable-striped"
+        [columns]="printUrlColumns"
+        columnResizeMode="expand"
+        [reorderableColumns]="true"
+      >
+        <ng-template pTemplate="header" let-columns>
+          <tr>
+            @for (column of columns; track $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+            }
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "actions" | translate }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-columns="columns">
+          <tr>
+            <td>{{ getBranchName(rowData['BranchId']) }}</td>
+            <td>{{ rowData['BranchUrl'] }}</td>
+            <td>{{ getPrintTypeName(rowData['PrintType']) }}</td>
+            <td>{{ rowData['MainPrinterName'] || '-' }}</td>
+            <td>
+              <button
+                class="btn btn-icon btn-secondary"
+                (click)="editPrintUrl(rowData)"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                class="btn btn-icon btn-danger ms-3"
+                (click)="deletePrintUrl(rowData)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="printUrlColumns.length + 1">
+              {{ "noDataFound" | translate }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <!-- Printer Assignment Section -->
+  <div class="card mb-5">
+    <div class="card-header">
+      <h4 class="card-title">{{ "printerAssignment" | translate }}</h4>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="printerAssignmentForm">
+        <div class="row g-5">
+          <div class="col-md-4">
+            <app-ebtikar-select
+              [items]="branches"
+              [hasMultipleLabels]="true"
+              [placeholder]="'branches'"
+              [label]="'branches'"
+              [bindValue]="'Id'"
+              [control]="printerAssignmentForm.get('branchId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-4">
+            <app-ebtikar-select
+              [items]="itemGroups"
+              [label]="'itemGroups'"
+              [placeholder]="'itemGroups'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="printerAssignmentForm.get('itemGroupId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-4">
+            <app-ebtikar-input
+              [label]="'printerName'"
+              [placeholder]="'enterPrinters'"
+              [control]="printerAssignmentForm.get('printerName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-12 text-end">
+            <app-submit-button
+              [buttonText]="printerAssignmentForm.get('id')?.value ? 'update' : 'save'"
+              [isDisabled]="printerAssignmentForm.invalid"
+              (btnClick)="submitPrinterAssignment()"
+            ></app-submit-button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printer Assignment Table -->
+  <div class="card">
+    <div class="card-body p-0">
+      <p-table
+        [value]="printerAssignments"
+        styleClass="p-datatable-gridlines p-datatable-striped"
+        [columns]="printerAssignmentColumns"
+        columnResizeMode="expand"
+        [reorderableColumns]="true"
+      >
+        <ng-template pTemplate="header" let-columns>
+          <tr>
+            @for (column of columns; track $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+            }
+            <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+              {{ "actions" | translate }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-columns="columns">
+          <tr>
+            <td>{{ getBranchName(rowData['BranchId']) }}</td>
+            <td>{{ getItemGroupName(rowData['ItemGroupId']) }}</td>
+            <td>{{ rowData['PrinterName'] }}</td>
+            <td>
+              <button
+                class="btn btn-icon btn-secondary"
+                (click)="editPrinterAssignment(rowData)"
+              >
+                <i class="fas fa-pen"></i>
+              </button>
+              <button
+                class="btn btn-icon btn-danger ms-3"
+                (click)="deletePrinterAssignment(rowData)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="printerAssignmentColumns.length + 1">
+              {{ "noDataFound" | translate }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>

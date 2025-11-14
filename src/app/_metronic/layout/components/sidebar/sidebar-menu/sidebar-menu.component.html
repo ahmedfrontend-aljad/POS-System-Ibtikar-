@@ -1,0 +1,119 @@
+<div
+  id="kt_app_sidebar_menu_wrapper"
+  class="app-sidebar-wrapper hover-scroll-overlay-y my-5"
+  data-kt-scroll="true"
+  data-kt-scroll-activate="true"
+  data-kt-scroll-height="auto"
+  data-kt-scroll-dependencies="#kt_app_sidebar_logo, #kt_app_sidebar_footer"
+  data-kt-scroll-wrappers="#kt_app_sidebar_menu"
+  data-kt-scroll-offset="5px"
+  data-kt-scroll-save-state="true"
+>
+  <div
+    class="menu menu-column menu-rounded menu-sub-indention px-3"
+    id="#kt_app_sidebar_menu"
+    data-kt-menu="true"
+    data-kt-menu-expand="false"
+  >
+    <ng-container *ngFor="let item of navItems">
+      @if (!item?.children) {
+      <div class="menu-item">
+        @if (item?.route) {
+        <a
+          *ngIf="item?.showPage"
+          class="menu-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+        >
+          <span class="menu-icon">
+            <i [ngClass]="'fa' + ' ' + item.icon"></i>
+          </span>
+          <span class="menu-title fs-6 fw-bold" [translate]="item.name"></span>
+        </a>
+        } @else {
+        <a
+          *ngIf="item?.showPage"
+          class="menu-link"
+          target="_blank"
+          [href]="item.href"
+        >
+          <span class="menu-icon">
+            <i [ngClass]="'fa' + ' ' + item.icon"></i>
+          </span>
+          <span class="menu-title fs-6 fw-bold" [translate]="item.name"></span>
+        </a>
+        }
+      </div>
+      } @else {
+      <div
+        data-kt-menu-trigger="click"
+        routerLinkActive="here show"
+        class="menu-item menu-accordion"
+      >
+        <a class="menu-link" *ngIf="item?.showPage">
+          <span class="menu-icon">
+            <i [ngClass]="'fa' + ' ' + item.icon"></i>
+          </span>
+          <span class="menu-title fs-6 fw-bold" [translate]="item.name"></span>
+          <span class="menu-arrow"></span>
+        </a>
+        <div
+          class="menu-sub menu-sub-accordion"
+          routerLinkActive="menu-active-bg"
+        >
+          <div class="menu-item" *ngFor="let child of item?.children">
+            <!-- *ngIf="helpers.hasPermission(link?.permission)" -->
+            @if (child?.children) {
+            <div
+              data-kt-menu-trigger="click"
+              routerLinkActive="here show"
+              class="menu-item menu-accordion"
+            >
+              <a class="menu-link" *ngIf="child?.showPage">
+                <span class="menu-bullet">
+                  <span class="bullet bullet-line"> </span>
+                </span>
+                <span class="menu-title" [translate]="child.name"></span>
+                <span class="menu-arrow"></span>
+              </a>
+              <div
+                class="menu-sub menu-sub-accordion"
+                routerLinkActive="menu-active-bg"
+              >
+                <div class="menu-item" *ngFor="let element of child?.children">
+                  <a
+                    class="menu-link without-sub"
+                    [routerLink]="element.route"
+                    routerLinkActive="active"
+                  >
+                    <span class="menu-bullet">
+                      <span class="bullet bullet-line"> </span>
+                    </span>
+                    <span class="menu-title">{{
+                      element.title | translate
+                    }}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            } @else {
+            <a
+              class="menu-link without-sub"
+              [routerLink]="child.route"
+              routerLinkActive="active"
+              *ngIf="child?.showPage"
+            >
+              <span class="menu-bullet">
+                <span class="bullet bullet-line"> </span>
+              </span>
+              <span class="menu-title">{{ child.title | translate }}</span>
+            </a>
+            }
+          </div>
+        </div>
+      </div>
+      }
+    </ng-container>
+  </div>
+</div>

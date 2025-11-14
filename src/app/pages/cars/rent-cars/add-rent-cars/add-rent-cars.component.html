@@ -1,0 +1,241 @@
+<div class="app-toolbar mb-3 d-flex align-items-center w-100">
+  <div class="me-3">
+    <a
+      routerLink="active"
+      [routerLink]="'/rentcars'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div
+    class="page-title d-flex flex-column justify-content-center flex-wrap me-auto"
+  >
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{
+        rentCar
+          ? ("rentCar" | translate) + " " + rentCar?.DocNo
+          : ("addNew" | translate)
+      }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="rentCarForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [readonly]="true"
+            [control]="rentCarForm.get('docNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [apiUrl]="clientsApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [customData]="customClient"
+            [hasMultipleLabels]="true"
+            [placeholder]="'clientName'"
+            [label]="'clientName'"
+            [bindValue]="'Id'"
+            [searchBy]="'trim'"
+            [control]="rentCarForm.get('clientId')!"
+            (emitChanged)="changeClient($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'fromDate'"
+            [placeholder]="'fromDate'"
+            [control]="rentCarForm.get('rentFromDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'toDate'"
+            [placeholder]="'toDate'"
+            [control]="rentCarForm.get('rentToDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="pageInit?.Treasuries"
+            [hasMultipleLabels]="true"
+            [placeholder]="'safe'"
+            [label]="'safe'"
+            [bindValue]="'Id'"
+            [control]="rentCarForm.get('treasuryId')!"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+      <div class="row mt-5">
+        <p-table
+          #dt
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          stateStorage="local"
+          [reorderableColumns]="true"
+          (onColReorder)="columnsReorder($event)"
+          (keydown)="
+            helpers.handleKeyDown(
+              $event,
+              selects.toArray(),
+              calendars.toArray()
+            )
+          "
+        >
+          <ng-template pTemplate="caption">
+            <div class="d-flex align-items-center mb-3">
+              <h2 class="d-flex fs-3 mb-0">
+                <i class="fa-solid fa-cart-shopping text-primary fs-1 me-3"></i>
+                {{ "products" | translate }}
+              </h2>
+              <!-- <span class="p-input-icon-left ms-auto">
+                <p-button (click)="tableService.openMultiselect(ms1)">{{
+                  "hideShowColumns" | translate
+                }}</p-button>
+                <p-multiSelect
+                  #ms1
+                  appendTo="body"
+                  [options]="allColumns"
+                  [(ngModel)]="changedColumns"
+                  [ngModelOptions]="{ standalone: true }"
+                  optionLabel="translatedName"
+                  filterBy="translatedName"
+                  (onPanelHide)="helpers.showOverlay.set(false)"
+                  (onChange)="changeInHideShow($event)"
+                >
+                </p-multiSelect>
+              </span> -->
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th
+                *ngFor="let column of columns"
+                class="bg-primary fw-bolder text-white fs-5"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="rentCarDetails">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+              >
+                @for (col of columns; track ci; let ci = $index) {
+                <ng-container [ngSwitch]="col.header">
+                  <td *ngSwitchCase="'car'" style="min-width: 190px">
+                    <app-ebtikar-select
+                      [items]="pageInit?.Cars"
+                      [placeholder]="'car'"
+                      [hasMultipleLabels]="true"
+                      [bindValue]="'Id'"
+                      [control]="linesArray.controls[i].get('carId')!"
+                      (emitChanged)="selectedCar($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'quantity'">
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'quantity'"
+                      [control]="linesArray.controls[i].get('quantity')!"
+                      (emitChanged)="runCalculations(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'price'">
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'price'"
+                      [control]="linesArray.controls[i].get('price')!"
+                      (emitChanged)="runCalculations(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'fromDate'">
+                    <app-ebtikar-input
+                      [type]="'datepicker'"
+                      [placeholder]="'fromDate'"
+                      [control]="linesArray.controls[i].get('rentFromDate')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'toDate'">
+                    <app-ebtikar-input
+                      [type]="'datepicker'"
+                      [placeholder]="'toDate'"
+                      [control]="linesArray.controls[i].get('rentToDate')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'totalPrice'">
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [readonly]="true"
+                      [type]="'number'"
+                      [placeholder]="'price'"
+                      [control]="linesArray.controls[i].get('totalPrice')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchDefault>
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : rentCar?.RentCarDetails[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    [disabled]="linesArray.value?.length === 1"
+                    (click)="remove(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="rentCarForm.invalid"
+          [buttonText]="rentCar ? 'edit' : 'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

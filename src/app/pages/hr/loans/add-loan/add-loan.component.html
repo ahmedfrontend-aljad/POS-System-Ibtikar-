@@ -1,0 +1,152 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/loans'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ loan ? ("edit" | translate) : ("addNew" | translate) }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="loanForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-select
+            class="disabled-form"
+            [items]="branches"
+            [bindValue]="'Id'"
+            [placeholder]="'branches'"
+            [label]="'branches'"
+            [hasMultipleLabels]="true"
+            [control]="loanForm.get('branchId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6" *ngIf="isManager && !loan">
+          <app-ebtikar-select
+            #selectComponent
+            [apiUrl]="EmployeeByTermApi"
+            [searchBy]="'term'"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [placeholder]="'EmployeeName'"
+            [label]="'NameAr'"
+            [control]="loanForm.get('employeeId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6" *ngIf="!isManager && !loan">
+          <label class="form-label">{{ 'employeeName' | translate }}</label>
+          <div class="form-control disabled-form" [ngClass]="{'is-invalid': loanForm.get('employeeId')?.invalid && loanForm.get('employeeId')?.touched}">
+            {{ employeeName || ('noEmployeeSelected' | translate) }}
+          </div>
+          <app-ebtikar-input
+          [control]="loanForm.get('employeeId')!"
+          hidden
+        ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="currencies"
+            [bindValue]="'Id'"
+            [placeholder]="'currency'"
+            [label]="'currency'"
+            [hasMultipleLabels]="true"
+            [control]="loanForm.get('currencyId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'installmentStartDate'"
+            [label]="'installmentStartDate'"
+            [control]="loanForm.get('startInstallment')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'installmentEndDate'"
+            [label]="'installmentEndDate'"
+            [control]="loanForm.get('endInstallment')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'totalLoanAmount'"
+            [label]="'totalLoanAmount'"
+            [control]="loanForm.get('totaloan')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'installmentCount'"
+            [label]="'installmentCount'"
+            [control]="loanForm.get('installmentCount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'installmentValue'"
+            [label]="'installmentValue'"
+            [control]="loanForm.get('installmentValue')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'lastInstallmentValue'"
+            [label]="'lastInstallmentValue'"
+            [control]="loanForm.get('lastInstallmentValue')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6" *ngIf=" !loan">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [placeholder]="'debts'"
+            [label]="'debts'"
+            [control]="loanForm.get('debts')!"
+          ></app-ebtikar-input>
+          <small class="text-muted">{{ 'debtsAutoFetched' | translate }}</small>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="loanForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="loanForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

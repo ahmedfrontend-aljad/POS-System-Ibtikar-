@@ -1,0 +1,56 @@
+<div class="row g-5">
+  <div class="col-md-6">
+    <div class="card card-md-stretch">
+      <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column">
+          <span class="card-label fw-bolder fs-3 mb-1">{{
+            "branchesHeightsSales" | translate
+          }}</span>
+        </h3>
+      </div>
+      <div class="card-body px-0">
+        <app-ebtikar-chart-area
+          [series]="branchesHighestSales.data"
+          [seriesName]="'total'"
+          [categories]="branchesHighestSales.categories"
+        ></app-ebtikar-chart-area>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-md-stretch">
+      <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column">
+          <span class="card-label fw-bolder fs-3 mb-1">{{
+            "branchesHighestSalesQtn" | translate
+          }}</span>
+        </h3>
+      </div>
+      <div class="card-body px-0">
+        <app-ebtikar-chart-bar
+          [series]="branchesHighestSalesQtn.data"
+          [seriesName]="'total'"
+          [categories]="branchesHighestSalesQtn.categories"
+        ></app-ebtikar-chart-bar>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-12">
+    <div class="card card-md-stretch">
+      <div class="card-header border-0 pt-5">
+        <h3 class="card-title align-items-start flex-column">
+          <span class="card-label fw-bolder fs-3 mb-1">{{
+            "branchesHeightsSalesQuantity" | translate
+          }}</span>
+        </h3>
+      </div>
+      <div class="card-body px-0">
+        <app-ebtikar-chart-circle
+          [series]="paymentTotalsData"
+          [seriesName]="'quantity'"
+          [labels]="['totalCashSales', 'totalDebitSales', 'totalVisaSales']"
+        ></app-ebtikar-chart-circle>
+      </div>
+    </div>
+  </div>
+</div>

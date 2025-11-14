@@ -1,0 +1,318 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "stockTaking" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [hasMultipleLabels]="true"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [placeholder]="'branch'"
+        [label]="'branch'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchs')!"
+        (emitAdded)="addBranch($event)"
+        (emitRemoved)="removeBranch($event)"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [class.disabled-form]="!filterForm.get('branchs')!.value?.length"
+        [items]="stores"
+        [hasMultipleLabels]="true"
+        [placeholder]="'StoreName'"
+        [label]="'StoreName'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('storeId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="units"
+        [hasMultipleLabels]="true"
+        [placeholder]="
+          helpers.getItemFromLocalStorage(userProfile)?.BranchSettings?.IsGold
+            ? 'calibers'
+            : 'units'
+        "
+        [label]="
+          helpers.getItemFromLocalStorage(userProfile)?.BranchSettings?.IsGold
+            ? 'calibers'
+            : 'units'
+        "
+        [bindValue]="'Id'"
+        [control]="filterForm.get('uniteId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="itemsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [customData]="customItems"
+        [hasMultipleLabels]="true"
+        [searchBy]="'trim'"
+        [placeholder]="'item'"
+        [label]="'item'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('itemUnitId')!"
+        (emitChanged)="selectItem($event)"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="movementSources"
+        [hasStaticValues]="true"
+        [IsMultiple]="true"
+        [groupBy]="'selectAllGroup'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [placeholder]="'movementSources'"
+        [label]="'movementSources'"
+        [control]="filterForm.get('source')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+
+  @if (showClearFilters) {
+  <div class="row g-5 mt-3">
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'totalInQty'"
+        [placeholder]="'totalInQty'"
+        [control]="totalInQty!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'totalOutQty'"
+        [placeholder]="'totalOutQty'"
+        [control]="totalOutQty!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'balance'"
+        [placeholder]="'balance'"
+        [control]="totalBalance!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+
+  <div class="row g-5 mt-3">
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'totalPriceInSale'"
+        [placeholder]="'totalPriceInSale'"
+        [control]="totalPriceInSale!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'totalPriceAverageCost'"
+        [placeholder]="'totalPriceAverageCost'"
+        [control]="totalPriceAverageCost!"
+      ></app-ebtikar-input>
+    </div>
+
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'totalPriceIntBuy'"
+        [placeholder]="'totalPriceIntBuy'"
+        [control]="totalPriceIntBuy!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'totalNetPrice'"
+        [placeholder]="'totalNetPrice'"
+        [control]="totalNetPrice!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  }
+</form>
+@if(helpers.getItemFromLocalStorage('USER_PROFILE')?.BranchSettings?.ShowGridReport){
+<app-ag-grid-table
+  [gridColumnsState]="'stock-inventory-new-columns-state'"
+  [showClearFilters]="showClearFilters"
+  [getRowStyle]="getRowStyle"
+  [getRowId]="getRowId"
+  [list]="newStockInventory"
+  [numericFields]="numericFields"
+  [initColDefs]="initColDefs"
+  [movementSources]="movementSources"
+  [canUseRowGroup]="true"
+  [totalTextPlaceField]="'ProducttName'"
+  [tableGroupByField]="'ProducttName'"
+  [actionsComponent]="actionsButtonsComponent"
+  [filters]="filters"
+  (printPdfEmitted)="printPdf()"
+></app-ag-grid-table>
+}@else{
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="helpers.getPaginatedList(pageNo, newStockInventory)"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left me-auto">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <button
+            *ngIf="newStockInventory?.length"
+            class="btn btn-info me-3"
+            type="button"
+            (click)="printPdf()"
+          >
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            <span class="ms-3">{{ "print" | translate }}</span>
+          </button>
+          <button
+            type="button"
+            *ngIf="newStockInventory?.length"
+            class="btn btn-secondary"
+            (click)="export()"
+          >
+            <span
+              class="svg-icon svg-icon-2"
+              [inlineSVG]="'./assets/media/icons/duotune/arrows/arr078.svg'"
+            ></span>
+            {{ "export" | translate }}
+          </button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5 m min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-200px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td>
+            <a
+              class="btn btn-icon btn-warning"
+              (click)="viewItemMovement(rowData)"
+              [routerLink]="['/items-movements', rowData.ItemUnitId]"
+              target="_blank"
+            >
+              <i class="fa fa-solid fa-eye fs-4"></i>
+            </a>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="newStockInventory?.length! > 10">
+    <ngb-pagination
+      [collectionSize]="newStockInventory.length"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="10"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>
+}

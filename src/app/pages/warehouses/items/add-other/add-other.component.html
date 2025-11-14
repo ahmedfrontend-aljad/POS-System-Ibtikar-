@@ -1,0 +1,130 @@
+<form [formGroup]="form">
+  <div class="row g-5">
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'discountTax'"
+        [placeholder]="'discountTax'"
+        [control]="form.get('discountTax')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-select
+        [items]="typeOfProfitList"
+        [hasStaticValues]="true"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [label]="'typeOfProfit'"
+        [placeholder]="'typeOfProfit'"
+        [control]="form.get('typeOfProfit')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [type]="'number'"
+        [label]="'profitRate'"
+        [placeholder]="'profitRate'"
+        [control]="form.get('profitRate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [type]="'number'"
+        [label]="'valueOfProfit'"
+        [placeholder]="'valueOfProfit'"
+        [control]="form.get('valueOfProfit')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'productCompany'"
+        [placeholder]="'productCompany'"
+        [control]="form.get('productCompany')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'model'"
+        [placeholder]="'model'"
+        [control]="form.get('model')!"
+        (emitChanged)="changedModel($event)"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'modelType'"
+        [placeholder]="'modelType'"
+        [control]="form.get('modelType')!"
+        (emitChanged)="changedModelType($event)"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-select
+        [items]="itemInit?.Supplier"
+        [bindValue]="'Id'"
+        [hasMultipleLabels]="true"
+        [label]="'supplier'"
+        [placeholder]="'supplier'"
+        [control]="form.get('supplierId')!"
+        (emitChanged)="selectedSupplier($event)"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'minimumQuantity'"
+        [placeholder]="'minimumQuantity'"
+        [control]="form.get('lessQuantity')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'maximumQuantity'"
+        [placeholder]="'maximumQuantity'"
+        [control]="form.get('greatestQuantity')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'orderLimit'"
+        [placeholder]="'orderLimit'"
+        [control]="form.get('orderLimit')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'homeCountry'"
+        [placeholder]="'homeCountry'"
+        [control]="form.get('homeCountry')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'customsCode'"
+        [placeholder]="'customsCode'"
+        [control]="form.get('customsCode')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'cartonSize'"
+        [placeholder]="'cartonSize'"
+        [control]="form.get('cartonSize')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [type]="'textArea'"
+        [label]="'productDescription'"
+        [placeholder]="'productDescription'"
+        [control]="form.get('productDescription')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [type]="'textArea'"
+        [label]="'notes'"
+        [placeholder]="'notes'"
+        [control]="form.get('descriptionNotes')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+</form>

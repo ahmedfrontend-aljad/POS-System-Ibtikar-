@@ -1,0 +1,510 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/suppliers'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{
+          supplier
+            ? helpers.getTranslatedName(supplier)
+            : ("addNew" | translate)
+        }}
+      </h1>
+    </div>
+  </div>
+</div>
+
+<form [formGroup]="supplierForm">
+  <ul
+    ngbNav
+    #nav="ngbNav"
+    class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+  >
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "generalData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="supplierInit?.SupplierManagement"
+              [label]="'suppliersGroups'"
+              [placeholder]="'suppliersGroups'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="supplierForm.get('suppliersGroupId')!"
+              (emitChanged)="selectSupplierGroup($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'privateCoding'"
+              [placeholder]="'privateCoding'"
+              [control]="supplierForm.get('privateCoding')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              id="accTree"
+              [customData]="accTreeAccountsData"
+              [serverSearch]="true"
+              [apiUrl]="accountsApi"
+              [searchBy]="'AccName'"
+              [responsePath]="'Obj'"
+              [hasMultipleLabels]="true"
+              [placeholder]="'teacherAccount'"
+              [label]="'teacherAccount'"
+              [bindValue]="'Id'"
+              [control]="supplierForm.get('supplierAccountID')!"
+              (emitChanged)="selectAccount($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="priceTypesList"
+              [label]="'pricesType'"
+              [placeholder]="'pricesType'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="supplierForm.get('priceTypeId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="dealingStatusList"
+              [label]="'dealingStatus'"
+              [placeholder]="'dealingStatus'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="supplierForm.get('handlingStatusId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="forwardSaleList"
+              [label]="'creditSale'"
+              [placeholder]="'creditSale'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="supplierForm.get('forwardSaleId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [label]="'DiscountPercent'"
+              [placeholder]="'DiscountPercent'"
+              [control]="supplierForm.get('defaultDiscPer')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "marketingData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="supplierInit?.Sales"
+              [label]="'salesPerson'"
+              [placeholder]="'salesPerson'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="supplierForm.get('representativeId')!"
+              (emitChanged)="selectSalesPerson($event)"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'notes'"
+              [placeholder]="'notes'"
+              [control]="supplierForm.get('notes')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "communicationMeans" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'address'"
+              [placeholder]="'address'"
+              [control]="supplierForm.get('address')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'email'"
+              [placeholder]="'email'"
+              [control]="supplierForm.get('email')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'website'"
+              [placeholder]="'website'"
+              [control]="supplierForm.get('website')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'facebook'"
+              [placeholder]="'facebook'"
+              [control]="supplierForm.get('facebook')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'whatsapp'"
+              [placeholder]="'whatsapp'"
+              [control]="supplierForm.get('whatsapp')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phone1'"
+              [placeholder]="'phone1'"
+              [control]="supplierForm.get('phone1')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phone2'"
+              [placeholder]="'phone2'"
+              [control]="supplierForm.get('phone2')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phone3'"
+              [placeholder]="'phone3'"
+              [control]="supplierForm.get('phone3')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phone4'"
+              [placeholder]="'phone4'"
+              [control]="supplierForm.get('phone4')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'mobile1'"
+              [placeholder]="'mobile1'"
+              [control]="supplierForm.get('mobile1')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'mobile2'"
+              [placeholder]="'mobile2'"
+              [control]="supplierForm.get('mobile2')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'mobile3'"
+              [placeholder]="'mobile3'"
+              [control]="supplierForm.get('mobile3')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'mobile4'"
+              [placeholder]="'mobile4'"
+              [control]="supplierForm.get('mobile4')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "governmentData" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'taxNo'"
+              [placeholder]="'taxNo'"
+              [control]="supplierForm.get('taxNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'commercialNo'"
+              [placeholder]="'commercialNo'"
+              [control]="supplierForm.get('commercialNo')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'nationalID'"
+              [placeholder]="'nationalID'"
+              [control]="supplierForm.get('nationalID')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'firstTransactionDate'"
+              [placeholder]="'firstTransactionDate'"
+              [control]="supplierForm.get('firstTransaction')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'nationalAddress'"
+              [placeholder]="'nationalAddress'"
+              [control]="supplierForm.get('nationalAddress')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'specialNumber'"
+              [placeholder]="'specialNumber'"
+              [control]="supplierForm.get('specialNumber')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'street'"
+              [placeholder]="'street'"
+              [control]="supplierForm.get('street')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'district'"
+              [placeholder]="'district'"
+              [control]="supplierForm.get('district')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'governorate'"
+              [placeholder]="'governorate'"
+              [control]="supplierForm.get('governorate')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "creditConditions" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [placeholder]="'creditDaysNumber'"
+              [label]="'creditDaysNumber'"
+              [control]="supplierForm.get('numberOfCritedDayes')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [placeholder]="'batchesNumber'"
+              [label]="'batchesNumber'"
+              [control]="supplierForm.get('paymentCount')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'creditConditionsNotes'"
+              [placeholder]="'creditConditionsNotes'"
+              [control]="supplierForm.get('notesOfCritedConditions')!"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+      >
+        {{ "supplierBranches" | translate }}
+      </a>
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2 mt-5">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="checkbox"
+                formControlName="isSubSupplier"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="checkbox"
+              >
+                {{ "subSupplier" | translate }}
+              </label>
+            </div>
+          </div>
+          <div
+            class="col-md-6"
+            *ngIf="supplierForm.get('isSubSupplier')!.value"
+          >
+            <app-ebtikar-select
+              [items]="supplierInit?.Suppliers"
+              [label]="'suppliers'"
+              [placeholder]="'suppliers'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="supplierForm.get('mainSupplierId')!"
+              (emitChanged)="selectSupplier($event)"
+            ></app-ebtikar-select>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+  </ul>
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5 mb-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [readonly]="true"
+            [control]="supplierForm.get('docNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'supplierCode'"
+            [placeholder]="'supplierCode'"
+            [control]="supplierForm.get('supplierCode')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="supplierForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="supplierForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="checkbox"
+              formControlName="vatClient"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="checkbox"
+            >
+              {{ "taxableSupplier" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="checkbox"
+              formControlName="supplierAsClient"
+              (change)="addSupplierAsClient($event)"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="checkbox"
+            >
+              {{ "supplierAsClient" | translate }}
+            </label>
+          </div>
+        </div>
+        <div
+          class="col-md-6"
+          *ngIf="supplierForm.get('supplierAsClient')!.value"
+        >
+          <app-ebtikar-select
+            [items]="supplierInit?.clientGroupManagment"
+            [label]="'clientsGroups'"
+            [placeholder]="'clientsGroups'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="supplierForm.get('clientGroups')!"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="supplierForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

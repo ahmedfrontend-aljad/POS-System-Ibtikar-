@@ -1,0 +1,1054 @@
+<form [formGroup]="salesInvoiceForm">
+  <div class="app-toolbar pb-3 pb-md-6 d-flex">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/sales-invoice'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{
+          saleInvoice
+            ? ("salesInvoice" | translate) + " " + saleInvoice?.inv?.DocNo
+            : ("addNew" | translate)
+        }}
+      </h1>
+    </div>
+
+    <div
+      *ngIf="
+        helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+          ?.WbScreenSettings
+      "
+      class="col-3 mx-auto"
+    >
+      <app-ebtikar-select
+        [items]="invoiceInitObj?.ScreenSettings"
+        [placeholder]="'screensSettings'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [control]="salesInvoiceForm.get('screenSetingId')!"
+        (emitChanged)="getScreenSetting($event)"
+      ></app-ebtikar-select>
+    </div>
+    <button
+      *ngIf="saleInvoice && !saleInvoice?.inv?.Status"
+      type="button"
+      class="btn btn-info"
+      (click)="openRestrictionsDetails()"
+    >
+      {{ "displayRestrictions" | translate }}
+    </button>
+    <button
+      *ngIf="
+        helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+          ?.IsMustOpenShift
+      "
+      type="button"
+      class="btn btn-success ms-3"
+      (click)="openShiftDetails()"
+    >
+      {{ "shiftInfo" | translate }}
+    </button>
+    <button
+      *ngIf="
+        (invoiceInitObj?.IsGold && !saleInvoice?.inv?.Status) ||
+        helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+          ?.WbClassification
+      "
+      type="button"
+      class="btn btn-dark ms-3"
+      (click)="openNotesClassificationsDrawer()"
+    >
+      {{ "classifications" | translate }}
+    </button>
+  </div>
+  <!--  Change -->
+
+  <div
+    *ngIf="
+      saleInvoice ||
+      !helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+        ?.WbScreenSettings ||
+      (invoiceInitObj?.ScreenSettings?.length > 0 &&
+        salesInvoiceForm.get('screenSetingId')?.value!) ||
+      !invoiceInitObj?.ScreenSettings?.length
+    "
+    class="card mb-5 mb-xxl-8"
+  >
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6 d-flex">
+          <app-ebtikar-select
+            class="w-100"
+            [apiUrl]="clientsApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [customData]="customClient"
+            [hasMultipleLabels]="true"
+            [placeholder]="'clientName'"
+            [label]="'clientName'"
+            [bindValue]="'Id'"
+            [searchBy]="'trim'"
+            [control]="salesInvoiceForm.get('clientId')!"
+            (emitChanged)="changeClient($event)"
+          ></app-ebtikar-select>
+          <a
+            class="btn btn-icon btn-warning align-self-end ms-2"
+            (click)="openClientShortCut()"
+          >
+            <i class="fa-solid fa-plus text-white"></i>
+          </a>
+        </div>
+        @if(invoiceInitObj?.PrescriptionGlasses) {
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [apiUrl]="insuranceCompaniesApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj.list'"
+            [customData]="customInsuranceCompany"
+            [placeholder]="'insuranceCompanies'"
+            [label]="'insuranceCompanies'"
+            [bindValue]="'Id'"
+            [bindLabel]="'NameAr'"
+            [searchBy]="'searchvalue'"
+            [isPaginated]="true"
+            [control]="salesInvoiceForm.get('insuranceCompanyId')!"
+            (emitChanged)="selectedInsuranceCompany($event)"
+          ></app-ebtikar-select>
+        </div>
+        @if(salesInvoiceForm.get('prescriptionGlasses')?.value!){
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [readonly]="true"
+            class="disabled-form"
+            [label]="'rSph'"
+            [placeholder]="'rSph'"
+            [control]="salesInvoiceForm.get('rSph')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [readonly]="true"
+            class="disabled-form"
+            [label]="'lSph'"
+            [placeholder]="'lSph'"
+            [control]="salesInvoiceForm.get('lSph')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [readonly]="true"
+            class="disabled-form"
+            [label]="'rCyl'"
+            [placeholder]="'rCyl'"
+            [control]="salesInvoiceForm.get('rCyl')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [readonly]="true"
+            class="disabled-form"
+            [label]="'lCyl'"
+            [placeholder]="'lCyl'"
+            [control]="salesInvoiceForm.get('lCyl')!"
+          ></app-ebtikar-input>
+        </div>
+        } }
+
+        <div
+          *ngIf="
+            helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+              ?.WbAddSaleOfferInInvoice
+          "
+          class="col-md-6"
+        >
+          <app-ebtikar-select
+            [apiUrl]="offerPriceApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [customData]="customSaleOffer"
+            [placeholder]="'offerPrice'"
+            [label]="'offerPrice'"
+            [bindValue]="'Id'"
+            [bindLabel]="'NameAr'"
+            [searchBy]="'NameAr'"
+            [control]="salesInvoiceForm.get('saleOfferId')!"
+            (emitChanged)="getOfferPriceData($event)"
+          ></app-ebtikar-select>
+        </div>
+
+        <!-- [serverSearch]="true" -->
+        <div
+          *ngIf="
+            helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+              ?.WbAddSaleOrderInInvoice
+          "
+          class="col-md-6"
+        >
+          <app-ebtikar-select
+            [responsePath]="'Obj'"
+            [customData]="customSaleOrder"
+            [placeholder]="'saleOrder'"
+            [label]="'saleOrder'"
+            [bindValue]="'Id'"
+            [bindLabel]="'NameAr'"
+            [searchBy]="'NameAr'"
+            [control]="salesInvoiceForm.get('saleOrderId')!"
+          ></app-ebtikar-select>
+        </div>
+        <!-- [apiUrl]="offerPriceApi" -->
+        <!-- (emitChanged)="getOfferPriceData($event)" -->
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [readonly]="true"
+            [control]="salesInvoiceForm.get('serial')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [apiUrl]="projectsApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj.Data'"
+            [customData]="customProject"
+            [searchBy]="'NameAr'"
+            [label]="'projectName'"
+            [bindValue]="'Id'"
+            [hasMultipleLabels]="true"
+            [placeholder]="'projectName'"
+            [control]="salesInvoiceForm.get('docProjectId')!"
+            (emitChanged)="selectedProject($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="invoiceInitObj?.ShowEmpAsSalesMan"
+            [isReadOnly]="invoiceInitObj?.ShowEmpAsSalesMan"
+            [items]="salesPersons"
+            [hasMultipleLabels]="true"
+            [placeholder]="'salesPerson'"
+            [label]="'salesPerson'"
+            [bindValue]="'Id'"
+            [control]="salesInvoiceForm.get('salesManId')!"
+            (emitChanged)="selectedSalesPerson($event)"
+          ></app-ebtikar-select>
+        </div>
+        <!-- (helpers.getItemFromLocalStorage(userProfile).RoleId !== 2 &&
+        (helpers.getItemFromLocalStorage(userProfile)?.IsCashier ||
+          helpers.getItemFromLocalStorage(userProfile)
+            ?.IsSalesRepresentative)) -->
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="
+              !invoiceInitObj?.PossibilityOfChangingPaymentType
+            "
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="paymentTypes"
+            [placeholder]="'paymentType'"
+            [label]="'paymentType'"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [control]="salesInvoiceForm.get('paymentType')!"
+            (emitChanged)="fillPaymentMethodWithTotal()"
+          ></app-ebtikar-select>
+        </div>
+        @if(salesInvoiceForm.get('otherPayment')!.value ||
+        salesInvoiceForm.get('paymentType')!.value===4) {
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customOtherAccount"
+            [serverSearch]="true"
+            [apiUrl]="otherAccountApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'otherPaymentAccount'"
+            [placeholder]="'otherPaymentAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="salesInvoiceForm.get('otherPaymentAccountId')!"
+            (emitChanged)="selectedOtherAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        }
+
+        <!-- *ngIf="!invoiceInitObj?.empStore" -->
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="
+              helpers.getItemFromLocalStorage(userProfile).RoleId !== 2
+            "
+            [isReadOnly]="
+              helpers.getItemFromLocalStorage(userProfile).RoleId !== 2
+            "
+            [items]="invoiceInitObj?.stores"
+            [uid]="saleInvoice?.inv?.StoreId"
+            [hasMultipleLabels]="true"
+            [placeholder]="'stores'"
+            [label]="'stores'"
+            [bindValue]="'Id'"
+            [control]="salesInvoiceForm.get('storeId')!"
+            (emitChanged)="changeStore($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="
+              helpers.getItemFromLocalStorage(userProfile).RoleId !== 2
+            "
+            [isReadOnly]="
+              helpers.getItemFromLocalStorage(userProfile).RoleId !== 2
+            "
+            [items]="invoiceInitObj?.treasuries"
+            [hasMultipleLabels]="true"
+            [placeholder]="'safe'"
+            [label]="'safe'"
+            [bindValue]="'Id'"
+            [control]="salesInvoiceForm.get('treasuryId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <!-- [type]="invoiceInitObj?.IsGold ? 'dateTimepicker' : 'datepicker'" -->
+          <app-ebtikar-input
+            [class.disabled-form]="
+              helpers.getItemFromLocalStorage(userProfile)?.RoleId !== 2
+            "
+            [readonly]="
+              helpers.getItemFromLocalStorage(userProfile)?.RoleId !== 2
+            "
+            [type]="'dateTimepicker'"
+            [placeholder]="'date'"
+            [label]="'date'"
+            [control]="salesInvoiceForm.get('docDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="salesInvoiceForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="wbEnglishNumbers"
+              formControlName="numberType"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="wbEnglishNumbers"
+            >
+              {{ "wbEnglishNumbers" | translate }}
+            </label>
+          </div>
+        </div>
+        <!-- <div class="col-md-3">
+          <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="workByPriceWithVat"
+              formControlName="workByPriceWithVat"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="wbEnglishNumbers"
+            >
+              {{ "workByPriceWithVat" | translate }}
+            </label>
+          </div>
+        </div> -->
+      </div>
+      <div class="row mt-5" *ngIf="invoiceInitObj?.IsGold">
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'clientName'"
+            [placeholder]="'clientName'"
+            [control]="clientNameNote!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'identityNumber'"
+            [placeholder]="'identityNumber'"
+            [control]="identityNoNote!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'phoneNumber'"
+            [placeholder]="'phoneNumber'"
+            [control]="phoneNumberNote!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+
+      <div class="row mt-5">
+        <p-table
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          stateStorage="local"
+          [reorderableColumns]="true"
+          (keydown)="
+            helpers.handleKeyDown(
+              $event,
+              selects.toArray(),
+              calendars.toArray()
+            )
+          "
+          (onColReorder)="columnsReorder($event)"
+        >
+          <ng-template pTemplate="caption">
+            <div class="d-flex align-items-center mb-3">
+              <h2 class="d-flex fs-3 mb-0 me-auto">
+                <i class="fa-solid fa-cart-shopping text-primary fs-1 me-3"></i>
+                {{ "products" | translate }}
+              </h2>
+              <a
+                *ngIf="helpers.checkIfAdmin()"
+                class="btn btn-success mx-3"
+                [routerLink]="'/items/add'"
+                target="_blank"
+              >
+                {{ "addItem" | translate }}
+              </a>
+              <button
+                type="button"
+                class="btn btn-warning mx-3"
+                (click)="openOtherDiscountsPopup()"
+              >
+                {{ "otherDiscounts" | translate }}
+              </button>
+              <span class="p-input-icon-left" *ngIf="helpers.checkIfAdmin()">
+                <p-button (click)="tableService.openMultiselect(ms1)">{{
+                  "hideShowColumns" | translate
+                }}</p-button>
+                <p-multiSelect
+                  #ms1
+                  appendTo="body"
+                  [options]="allColumns"
+                  [(ngModel)]="changedColumns"
+                  [ngModelOptions]="{ standalone: true }"
+                  optionLabel="translatedName"
+                  filterBy="translatedName"
+                  (onPanelHide)="helpers.showOverlay.set(false)"
+                  (onChange)="changeInHideShow($event)"
+                >
+                </p-multiSelect>
+              </span>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @for (column of columns; track $index;) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+              }
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="saleInvoiceDetails">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+                [class.disabled-form]="
+                  linesArray.controls[i].get('isProductFree')!.value ||
+                  linesArray.controls[i].get('isProductBonus')!.value
+                "
+              >
+                @for (col of columns; track ci; let ci = $index) {
+                <ng-container [ngSwitch]="col.field">
+                  <td *ngSwitchCase="'No'">
+                    <span
+                      class="badge badge-circle badge-secondary"
+                      [ngClass]="{
+                        'badge-success text-white':
+                          linesArray.controls[i].get('isHasBonus')!.value,
+                        'badge-warning text-white':
+                          linesArray.controls[i].get('isProductBonus')!.value ||
+                          linesArray.controls[i].get('isProductFree')!.value
+                      }"
+                    >
+                      {{ i + 1 }}
+                    </span>
+                  </td>
+
+                  <td *ngSwitchCase="'ProductCode'" style="min-width: 190px">
+                    <app-ebtikar-select
+                      [serverSearch]="true"
+                      [apiUrl]="itemsByCodeApi"
+                      [searchBy]="'code'"
+                      [responsePath]="'Obj'"
+                      [placeholder]="'code'"
+                      [bindValue]="'ItemCode'"
+                      [bindLabel]="'ItemCode'"
+                      [control]="linesArray.controls[i].get('productCode')!"
+                      (emitChanged)="selectItemByCode($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+
+                  @if( linesArray.controls[i].get('isProductFree')!.value){
+                  <td *ngSwitchCase="'ProductBarcode'" style="min-width: 190px">
+                    <app-ebtikar-select
+                      [items]="barcodeItems[i]"
+                      [placeholder]="'Barcode'"
+                      [bindValue]="'Barcode'"
+                      [bindLabel]="'Barcode'"
+                      [clearable]="false"
+                      [isReadOnly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('productBarcode')!"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'ItemID'" style="min-width: 190px">
+                    <app-ebtikar-select
+                      [items]="items[i]"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'item'"
+                      [bindValue]="'Id'"
+                      [clearable]="false"
+                      [control]="linesArray.controls[i].get('itemID')!"
+                    ></app-ebtikar-select>
+                  </td>
+                  }@else {
+                  <td *ngSwitchCase="'ProductBarcode'" style="min-width: 190px">
+                    <app-ebtikar-select
+                      [apiUrl]="itemsByBarcodeApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [placeholder]="'Barcode'"
+                      [bindValue]="'Barcode'"
+                      [bindLabel]="'Barcode'"
+                      [searchBy]="'barcode'"
+                      [control]="linesArray.controls[i].get('productBarcode')!"
+                      (emitChanged)="selectedItemByBarcode($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'ItemID'" style="min-width: 350px">
+                    <app-ebtikar-select
+                      [apiUrl]="itemsByTermApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [customData]="items[i]"
+                      [searchBy]="'trim'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'item'"
+                      [bindValue]="'Id'"
+                      [numberType]="salesInvoiceForm.get('numberType')!.value"
+                      [control]="linesArray.controls[i].get('itemID')!"
+                      (emitChanged)="selectedItemByName($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+                  }
+                  <td *ngSwitchCase="'UniteId'" style="min-width: 160px">
+                    <app-ebtikar-select
+                      [placeholder]="'select'"
+                      [items]="units[i]"
+                      [bindValue]="'unitId'"
+                      [bindLabel]="'name'"
+                      [clearable]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                          ? false
+                          : true
+                      "
+                      [isReadOnly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('uniteId')!"
+                      (emitChanged)="selectedUnit($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'Quantity'" style="min-width: 150px">
+                    <!-- <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'quantity'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('quantity')!"
+                      (emitChanged)="
+                        selectedScreenSettings.SalePriceIncluded
+                          ? applyTotalAfterVatScreenSetting(i)
+                          : 
+                          changeInLineQuantity($event, i)
+                      "
+                    ></app-ebtikar-input> -->
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'quantity'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('quantity')!"
+                      (emitChanged)="changeInLineQuantity($event, i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'Count'" style="min-width: 150px">
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'Count'"
+                      [control]="linesArray.controls[i].get('count')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <!--|| IsTaxIncluded -->
+                  <td *ngSwitchCase="'Price'" style="min-width: 150px">
+                    <app-ebtikar-input
+                      [class.disabled-form]="
+                        invoiceInitObj?.SellingWithPricePolicy ||
+                        !invoiceInitObj?.CanChangePrice
+                      "
+                      [type]="'number'"
+                      [placeholder]="'price'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value ||
+                        invoiceInitObj?.SellingWithPricePolicy ||
+                        !invoiceInitObj?.CanChangePrice
+                      "
+                      [control]="linesArray.controls[i].get('price')!"
+                      (emitChanged)="changeInLinePrice(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'PriceIncludeVat'"
+                    style="min-width: 150px"
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'priceIncludeVat'"
+                      [control]="linesArray.controls[i].get('priceIncludeVat')!"
+                      (emitChanged)="priceIncludeVatNew(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'Discount'"
+                    style="min-width: 150px"
+                    [class.disabled-form]="
+                      !invoiceInitObj?.AllowToGiveDiscount ||
+                      salesInvoiceForm.get('workByPriceWithVat')!.value
+                    "
+                  >
+                    <!-- workByPriceWithVat || -->
+                    <!-- selectedScreenSettings?.SalePriceIncluded -->
+                    <!-- (emitChanged)=" selectedScreenSettings.SalePriceIncluded ?
+                    applyTotalAfterVatScreenSetting(i) : changeLineDiscount(i) " -->
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'discount'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value ||
+                        !invoiceInitObj?.AllowToGiveDiscount ||
+                        salesInvoiceForm.get('workByPriceWithVat')!.value
+                      "
+                      [control]="linesArray.controls[i].get('discount')!"
+                      (emitChanged)="
+                        appliedDiscount = 'lineDiscount'; changeLineDiscount(i)
+                      "
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'DiscountPercent'"
+                    style="min-width: 150px"
+                    [class.disabled-form]="
+                      !invoiceInitObj?.AllowToGiveDiscount ||
+                      salesInvoiceForm.get('workByPriceWithVat')!.value
+                    "
+                  >
+                    <!-- workByPriceWithVat || -->
+                    <!-- selectedScreenSettings?.SalePriceIncluded -->
+                    <!-- selectedScreenSettings.SalePriceIncluded
+                          ? applyTotalAfterVatScreenSetting(i)
+                          : changeLineDiscountPercent(i) -->
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'discount'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value ||
+                        !invoiceInitObj?.AllowToGiveDiscount ||
+                        salesInvoiceForm.get('workByPriceWithVat')!.value
+                      "
+                      [control]="linesArray.controls[i].get('discountPercent')!"
+                      (emitChanged)="
+                        appliedDiscount = 'lineDiscountPercent';
+                        changeLineDiscountPercent(i)
+                      "
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'TotalPriceAfterVat'"
+                    style="min-width: 150px"
+                  >
+                    <!-- selectedScreenSettings.SalePriceIncluded
+                          ? applyTotalAfterVatScreenSetting(i)
+                          : changeLineTotalPriceAfterVat(i)-->
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'TotalPriceAfterVat'"
+                      [control]="
+                        linesArray.controls[i].get('totalPriceAfterVat')!
+                      "
+                      (emitChanged)="applyTotalAfterVatScreenSetting(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'ProductGtin'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      [placeholder]="'gtin'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('productGtin')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'PatchCode'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      [placeholder]="'PatchCode'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('patchCode')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'Notes'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      [placeholder]="'notes'"
+                      [control]="linesArray.controls[i].get('notes')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'ExpirationDate'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      [type]="'datepicker'"
+                      [placeholder]="'ExpirationDate'"
+                      [readonly]="
+                        linesArray.controls[i].get('isProductFree')!.value
+                      "
+                      [control]="linesArray.controls[i].get('expirationDate')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchDefault style="min-width: 115px">
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : saleInvoice?.inv?.SaleInvoiceDetails[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    [disabled]="linesArray.length === 1"
+                    (click)="remove(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="row g-5 mt-5">
+        <div
+          [ngClass]="{
+            'col-md-4': salesInvoiceForm.get('paymentType')?.value === 2,
+            'col-md-6': salesInvoiceForm.get('paymentType')?.value !== 2
+          }"
+          [class.disabled-form]="
+            salesInvoiceForm.get('paymentType')?.value === 1
+          "
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'cash'"
+            [label]="'cash'"
+            [control]="salesInvoiceForm.get('cash')!"
+            (emitChanged)="updatePayments('cash')"
+          ></app-ebtikar-input>
+        </div>
+        <!-- (emitChanged)="changeInCash($event)" -->
+        <div
+          [ngClass]="{
+            'col-md-4': salesInvoiceForm.get('paymentType')?.value === 2,
+            'col-md-6': salesInvoiceForm.get('paymentType')?.value !== 2
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'visa'"
+            [label]="'visa'"
+            [control]="salesInvoiceForm.get('visa')!"
+            (emitChanged)="updatePayments('visa')"
+          ></app-ebtikar-input>
+          <!-- (emitChanged)="changeInVisa($event)" -->
+        </div>
+        <div
+          class="col-md-4"
+          *ngIf="salesInvoiceForm.get('paymentType')?.value === 2"
+          [class.disabled-form]="
+            salesInvoiceForm.get('paymentType')?.value === 2
+          "
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'debt'"
+            [placeholder]="'debt'"
+            [control]="salesInvoiceForm.get('debt')!"
+          >
+          </app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'OtherPayment'"
+            [placeholder]="'OtherPayment'"
+            [control]="salesInvoiceForm.get('otherPayment')!"
+            (emitChanged)="
+              updatePayments('otherPayment'); changeInOtherPayment()
+            "
+          >
+          </app-ebtikar-input>
+        </div>
+      </div>
+      <div class="row g-5 mt-5">
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [readonly]="true"
+            class="disabled-form"
+            [placeholder]="'TotalInvoice'"
+            [label]="'TotalInvoice'"
+            [control]="salesInvoiceForm.get('totalInvoice')!"
+            (emitChanged)="applyInvoiceTotalDiscountVal()"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-3"
+          *ngIf="!invoiceInitObj?.IsGold"
+          [class.disabled-form]="!invoiceInitObj?.AllowToGiveDiscount"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [readonly]="!invoiceInitObj?.AllowToGiveDiscount"
+            [placeholder]="'TotalDisc'"
+            [label]="'TotalDisc'"
+            [control]="salesInvoiceForm.get('totalDisc')!"
+            (emitChanged)="
+              appliedDiscount = 'totalDisc'; applyInvoiceTotalDiscountVal()
+            "
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-3"
+          *ngIf="!invoiceInitObj?.IsGold"
+          [class.disabled-form]="!invoiceInitObj?.AllowToGiveDiscount"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [readonly]="!invoiceInitObj?.AllowToGiveDiscount"
+            [placeholder]="'DiscountPercent'"
+            [label]="'DiscountPercent'"
+            [control]="salesInvoiceForm.get('totalDiscRate')!"
+            (emitChanged)="
+              appliedDiscount = 'totalDiscRate';
+              changeInInvoiceTotalDiscPercent()
+            "
+          ></app-ebtikar-input>
+        </div>
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [readonly]="true"
+            [placeholder]="'totalPriceBeforeVat'"
+            [label]="'totalPriceBeforeVat'"
+            [control]="salesInvoiceForm.get('totalInvoiceAfterDisc')!"
+          ></app-ebtikar-input>
+        </div>
+        @if(invoiceInitObj?.WorkWithRestaurants) {
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'TobagoVatAmount'"
+            [label]="'TobagoVatAmount'"
+            [control]="salesInvoiceForm.get('tobagoVatAmount')!"
+          ></app-ebtikar-input>
+        </div>
+
+        }
+
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'TotalVat'"
+            [label]="'TotalVat'"
+            [control]="salesInvoiceForm.get('totalInvoiceVatAmount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'TotalPrice'"
+            [label]="'TotalPrice'"
+            [control]="salesInvoiceForm.get('totalInvoiceAfterVat')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'otherDiscounts'"
+            [label]="'otherDiscounts'"
+            [control]="salesInvoiceForm.get('otherDisc')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          [ngClass]="{
+            'col-md-3': !invoiceInitObj?.IsGold,
+            'col-md-4': invoiceInitObj?.IsGold
+          }"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'totalAfterOtherDiscounts'"
+            [label]="'totalAfterOtherDiscounts'"
+            [control]="salesInvoiceForm.get('totalInvoiceAfterVatIncluded')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+      <div class="row g-5 mt-5" *ngIf="invoiceInitObj?.Showtrxno">
+        <div class="col-md-4" *ngIf="salesInvoiceForm.get('visa')?.value">
+          <app-ebtikar-input
+            [placeholder]="'visaTrxNo'"
+            [label]="'visaTrxNo'"
+            [control]="salesInvoiceForm.get('visaTrxNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-4"
+          *ngIf="
+            salesInvoiceForm.get('visa')?.value &&
+            !invoiceInitObj?.empHasAccount
+          "
+        >
+          <app-ebtikar-select
+            [items]="invoiceInitObj?.banks"
+            [placeholder]="'bankAccount'"
+            [label]="'bankAccount'"
+            [bindValue]="'Id'"
+            [bindLabel]="'BankName'"
+            [control]="salesInvoiceForm.get('bankId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4" *ngIf="salesInvoiceForm.get('visa')?.value">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="visaTrxTypes"
+            [placeholder]="'visaTrxType'"
+            [label]="'visaTrxType'"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [control]="salesInvoiceForm.get('visaTrxType')!"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="invoiceSummary()"
+      >
+        {{ "invoiceSummary" | translate }}
+      </button>
+      <div
+        *ngIf="
+          saleInvoice?.inv?.Status >= 0 ||
+          helpers.getItemFromLocalStorage(userProfile)?.UserName ===
+            'AbtkarAdmin' ||
+          invoiceInitObj?.PossibleEditSaleInvoice
+        "
+        class="d-flex gap-3 ms-auto"
+      >
+        <app-submit-button
+          [isDisabled]="salesInvoiceForm.invalid"
+          [buttonText]="saleInvoice ? 'edit' : 'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

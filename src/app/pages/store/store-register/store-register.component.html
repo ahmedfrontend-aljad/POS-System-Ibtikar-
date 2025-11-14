@@ -1,0 +1,63 @@
+<div class="d-flex justify-content-center mb-5">
+  <img
+    alt="Logo"
+    src="assets/media/logos/IS-logo-m.png"
+    style="height: 100px"
+    alt="Ebtikar logo"
+  />
+</div>
+<div
+  class="bg-transparent border border-gray-300 pt-10 px-10 rounded-4 w-100 w-md-500px w-sm-490px m-auto"
+>
+  <form class="form" [formGroup]="registerForm">
+    <div class="text-center mb-11">
+      <h1 class="text-dark fw-bolder mb-3">{{ "signUp" | translate }}</h1>
+    </div>
+    <div class="fv-row mb-5">
+      <app-ebtikar-input
+        [type]="'text'"
+        [label]="'userName'"
+        [placeholder]="'userName'"
+        [control]="registerForm.get('userName')!"
+      >
+      </app-ebtikar-input>
+    </div>
+    <div class="fv-row mb-5">
+      <app-ebtikar-input
+        [type]="'password'"
+        [label]="'password'"
+        [placeholder]="'password'"
+        [control]="registerForm.get('password')!"
+      >
+      </app-ebtikar-input>
+    </div>
+    <div class="fv-row mb-5">
+      <app-ebtikar-input
+        [type]="'password'"
+        [label]="'confirmPassword'"
+        [placeholder]="'confirmPassword'"
+        [control]="registerForm.get('confirmPassword')!"
+      >
+      </app-ebtikar-input>
+      <div *ngIf="registerForm.hasError('mismatch')" class="text-danger">
+        {{ "passwordsDoNotMatch" | translate }}
+      </div>
+    </div>
+    <div class="d-grid mb-5">
+      <app-submit-button
+        [buttonText]="'signUp'"
+        (btnClick)="submit()"
+        [isDisabled]="registerForm.invalid"
+      ></app-submit-button>
+    </div>
+    <div class="d-flex justify-content-start mb-5">
+      <button
+        type="button"
+        class="btn btn-link text-primary"
+        (click)="navigateToLogin()"
+      >
+        {{ "signIn" | translate }}
+      </button>
+    </div>
+  </form>
+</div>

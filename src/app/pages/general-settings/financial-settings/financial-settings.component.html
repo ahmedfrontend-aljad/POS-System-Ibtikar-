@@ -1,0 +1,375 @@
+<div class="app-toolbar mb-5 pb-3">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ "financialSettings" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="financialSettingsForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customSalesAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'salesAccount'"
+            [placeholder]="'salesAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('salesAccountID')!"
+            (emitChanged)="selectedSalesAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customSalesReturnAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'salesReturnAccount'"
+            [placeholder]="'salesReturnAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('salesReturnAccountID')!"
+            (emitChanged)="selectedSalesReturnAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customBuysAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'buysAccount'"
+            [placeholder]="'buysAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('buysAccountID')!"
+            (emitChanged)="selectedBuysAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customBuysReturnAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'buysReturnAccount'"
+            [placeholder]="'buysReturnAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('buysReturnAccountID')!"
+            (emitChanged)="selectedBuysReturnAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customClients"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'clients'"
+            [placeholder]="'clients'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('clientsAccountID')!"
+            (emitChanged)="selectedClientAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customSupplierAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'supplierAccount'"
+            [placeholder]="'supplierAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('supplierAccountID')!"
+            (emitChanged)="selectedSupplierAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customAllowedDiscAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'allowedDiscAccount'"
+            [placeholder]="'allowedDiscAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('allowedDiscAccountID')!"
+            (emitChanged)="selectedAllowedDiscAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customEarnedDiscAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'earnedDiscAccount'"
+            [placeholder]="'earnedDiscAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('earnedDiscAccountID')!"
+            (emitChanged)="selectedEarnedDiscAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customInsuranceDiscAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'InsuranceDiscAccount'"
+            [placeholder]="'InsuranceDiscAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="
+              financialSettingsForm.get('insuranceCompanyDiscAccountID')!
+            "
+            (emitChanged)="selectedInsuranceCompanyDisc($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customTreasuryCashAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'treasuryCashAccount'"
+            [placeholder]="'treasuryCashAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('treasuryCashAccountID')!"
+            (emitChanged)="selectedTreasuryCashAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customBankAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'bankAccount'"
+            [placeholder]="'bankAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('bankAccountID')!"
+            (emitChanged)="selectedBankAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customNotifyDebitAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'notifyDebitAccount'"
+            [placeholder]="'notifyDebitAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('notifyDebitAccountID')!"
+            (emitChanged)="selectedNotifyDebitAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customNotifyCreditAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'notifyCreditAccount'"
+            [placeholder]="'notifyCreditAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('notifyCreditAccountID')!"
+            (emitChanged)="selectedNotifyCreditAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customStorageTransferAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'storageTransferAccount'"
+            [placeholder]="'storageTransferAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('storageTransferAccountID')!"
+            (emitChanged)="selectedStorageTransferAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customSpendStorageDebitAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'spendStorageDebitAccount'"
+            [placeholder]="'spendStorageDebitAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('spendStorageDebitID')!"
+            (emitChanged)="selectedSpendStorageDebitAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customSpendStorageCreditAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'spendStorageCreditAccount'"
+            [placeholder]="'spendStorageCreditAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('spendStorageCreditID')!"
+            (emitChanged)="selectedSpendStorageCreditAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customVatAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'calculationOfVat'"
+            [placeholder]="'calculationOfVat'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('vatAccountID')!"
+            (emitChanged)="selectedVatAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customBuysVatAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'buysVatAccount'"
+            [placeholder]="'buysVatAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('buysVatAccountID')!"
+            (emitChanged)="selectedBuysVatAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customPayedAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'payedAccount'"
+            [placeholder]="'payedAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('payedAccountID')!"
+            (emitChanged)="selectedPayedAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customVatNotifyDebitAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'vatNotifyDebitBankAccount'"
+            [placeholder]="'vatNotifyDebitBankAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('vatNotifyDebitAccountID')!"
+            (emitChanged)="selectedVatNotifyDebitBankAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customVatNotifyCreditAccounts"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'vatNotifyCreditBankAccount'"
+            [placeholder]="'vatNotifyCreditBankAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('vatNotifyCreditAccountID')!"
+            (emitChanged)="selectedVatNotifyCreditBankAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customCostSoldGoodsAccount"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'costSoldGoodsAccount'"
+            [placeholder]="'costSoldGoodsAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('costSoldGoodsAccountID')!"
+            (emitChanged)="selectedCostSoldGoodsAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="customGoodsAccount"
+            [serverSearch]="true"
+            [apiUrl]="financialSettingsApi"
+            [searchBy]="'term'"
+            [responsePath]="'Obj'"
+            [label]="'goodsAccount'"
+            [placeholder]="'goodsAccount'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="financialSettingsForm.get('goodsAccountID')!"
+            (emitChanged)="selectedGoodsAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 me-3">
+        <app-submit-button
+          [isDisabled]="financialSettingsForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+          <button class="btn btn-danger me-3" (click)="DeleteAll()">
+            <span class="ms-3">{{ "deletAll" | translate }}</span>
+          </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,118 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "RentedUnrentedContracts.RentedUnrentedUnitsbyContracts" | translate }}
+    </h1>
+  </div>
+</div>
+
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="!filterForm.get('branchId')!.value"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="!filterForm.get('branchId')!.value"
+      class="btn btn-primary me-5"
+      (click)="openPrintPreview()"
+    >
+      {{ "print" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="!filterForm.get('branchId')!.value"
+      class="btn btn-success me-5"
+      (click)="exportToExcel()"
+    >
+      <i class="fas fa-file-excel me-2"></i>
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mt-5">
+  <div class="card-body p-0">
+    <table
+      class="table table-bordered table-striped mb-0 text-center align-middle"
+    >
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>{{ "RentedUnrentedContracts.UnitCode" | translate }}</th>
+          <th>{{ "RentedUnrentedContracts.UnitName" | translate }}</th>
+          <th>{{ "status" | translate }}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let unit of reportData?.RentedList; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ unit?.Id }}</td>
+          <td>{{ unit?.NameAr }}</td>
+          <td>
+            <span class="badge bg-success">{{ unit?.Status }}</span>
+          </td>
+        </tr>
+
+        <tr *ngFor="let unit of reportData?.UnrentedList; let i = index">
+          <td>{{ reportData?.RentedList?.length + i + 1 }}</td>
+          <td>{{ unit?.Id }}</td>
+          <td>{{ unit?.NameAr }}</td>
+          <td>
+            <span class="badge bg-danger">{{ unit?.Status }}</span>
+          </td>
+        </tr>
+
+        <tr
+          *ngIf="
+            (!reportData?.RentedList?.length ||
+              reportData?.RentedList.length === 0) &&
+            (!reportData?.UnrentedList?.length ||
+              reportData?.UnrentedList.length === 0)
+          "
+        >
+          <td colspan="4" class="text-center text-muted">No data available</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

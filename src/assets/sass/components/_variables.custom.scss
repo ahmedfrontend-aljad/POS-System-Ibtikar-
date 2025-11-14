@@ -1,0 +1,53 @@
+//
+// To make future updates easier consider overriding the global variables from _variables.bootstrap.scss and _variables.custom.scss for current demo in this file.
+// Note that this file is included first and variables defined in _variables.bootstrap.scss and _variables.custom.scss
+// are not accessible in this file but you can override any global variable as shown below:
+//
+
+// Bootstrap color system
+$white: #ffffff;
+
+// Theme colors
+// Primary
+$primary: #0087af;
+$primary-active: #006f8f;
+$primary-light: #eff6ff;
+$primary-light-dark: #009cbf;
+$primary-inverse: $white;
+
+// Success
+$success: #27ae60;
+$success-active: #218e4f;
+$success-light: #f0fdf4;
+$success-light-dark: #1b5e41;
+$success-inverse: $white;
+
+// Info
+$info: #54598d;
+$info-active: #3e4570;
+$info-light: #a0a7d9;
+$info-light-dark: #4a5272;
+$info-inverse: $white;
+
+// Danger
+$danger: #b91c1c;
+$danger-active: #b53e4b;
+$danger-light: #fef2f2;
+$danger-light-dark: #f2b0b5;
+$danger-inverse: $white;
+
+// Warning
+$warning: #f59e0b;
+$warning-active: #f57c00;
+$warning-light: #fffbeb;
+$warning-light-dark: #f9a825;
+$warning-inverse: $white;
+
+// Timepicker Variables
+ngx-material-timepicker-container {
+  --primary-font-family: IBMPlexSansArabic, "Helvetica Neue", sans-serif !important;
+  --button-color: #2057ad !important;
+  --dial-background-color: #2057ad !important;
+  --dial-editable-active-color: #2057ad !important;
+  --clock-hand-color: #2057ad !important;
+}

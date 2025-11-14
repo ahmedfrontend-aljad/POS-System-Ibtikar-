@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-center mb-5">
+  <img
+    alt="Logo"
+    src="assets/media/logos/IS-logo-m.png"
+    style="height: 100px"
+    alt="Ebtikar logo"
+  />
+</div>
+<div
+  class="bg-transparent border border-gray-300 pt-10 px-10 rounded-4 rounder-4 w-100 w-md-500px w-sm-490px m-auto"
+>
+  <form class="form" [formGroup]="loginForm">
+    <div class="text-center mb-11">
+      <h1 class="text-dark fw-bolder mb-3">{{ "signIn" | translate }}</h1>
+    </div>
+    <div class="fv-row mb-5">
+      <app-ebtikar-select
+        [items]="loginInfo?.users"
+        [label]="'userName'"
+        [placeholder]="'userName'"
+        [bindValue]="'UserName'"
+        [bindLabel]="'UserName'"
+        [control]="loginForm.get('userName')!"
+        (emitChanged)="getUserBranches($event)"
+      >
+      </app-ebtikar-select>
+    </div>
+    <div class="fv-row mb-5">
+      <app-ebtikar-input
+        [type]="'password'"
+        [label]="'password'"
+        [placeholder]="'password'"
+        [control]="loginForm.get('password')!"
+      >
+      </app-ebtikar-input>
+    </div>
+    <div class="fv-row mb-5">
+      <app-ebtikar-select
+        [items]="userBranches"
+        [label]="'branch'"
+        [placeholder]="'chooseBranch'"
+        [bindValue]="'UserBranchId'"
+        [hasMultipleLabels]="true"
+        [control]="loginForm.get('branchId')!"
+      >
+      </app-ebtikar-select>
+    </div>
+    <div class="d-flex align-items-start gap-2 mb-5">
+      <input
+        class="form-check-input cursor-pointer"
+        type="checkbox"
+        id="checkbox"
+        formControlName="rememberMe"
+      />
+      <label
+        class="form-check-label text-gray-800 cursor-pointer fw-bold"
+        for="checkbox"
+      >
+        {{ "rememberMe" | translate }}
+      </label>
+    </div>
+    <div class="d-grid mb-10">
+      <app-submit-button
+        [buttonText]="'signIn'"
+        (btnClick)="submit()"
+        [isDisabled]="loginForm.invalid"
+      ></app-submit-button>
+    </div>
+  </form>
+</div>

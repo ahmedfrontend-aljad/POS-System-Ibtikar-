@@ -1,0 +1,40 @@
+<div class="container mt-5" >
+  <div *ngIf="isLoading" class="text-center">
+    <p>{{ 'payment.checkingStatus' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && paymentStatus === 'SUCCESS'" class="alert alert-success text-center">
+    <h4>{{ 'payment.success' | translate }}</h4>
+    <p>{{ 'payment.invoiceId' | translate }}: {{ invoiceId }}</p>
+    <p>{{ 'payment.orderId' | translate }}: {{ orderId }}</p>
+    <button class="btn btn-primary mt-3" (click)="goToInvoices()">
+      {{ 'payment.backToInvoices' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && paymentStatus === 'FAILED'" class="alert alert-danger text-center">
+    <h4>{{ 'payment.failed' | translate }}</h4>
+    <p>{{ 'payment.failedMessage' | translate }}</p>
+    <p>{{ 'payment.orderId' | translate }}: {{ orderId }}</p>
+    <button class="btn btn-warning mt-3" (click)="retryPayment()">
+      {{ 'payment.retry' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && paymentStatus === 'PENDING'" class="alert alert-warning text-center">
+    <h4>{{ 'payment.pending' | translate }}</h4>
+    <p>{{ 'payment.pendingMessage' | translate }}</p>
+    <p>{{ 'payment.orderId' | translate }}: {{ orderId }}</p>
+    <button class="btn btn-secondary mt-3" (click)="goToInvoices()">
+      {{ 'payment.backToInvoices' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="alert alert-danger text-center">
+    <h4>{{ 'payment.error' | translate }}</h4>
+    <p>{{ errorMessage }}</p>
+    <button class="btn btn-warning mt-3" (click)="retryPayment()">
+      {{ 'payment.retry' | translate }}
+    </button>
+  </div>
+</div>

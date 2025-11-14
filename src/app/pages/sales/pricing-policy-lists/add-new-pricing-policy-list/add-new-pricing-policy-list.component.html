@@ -1,0 +1,402 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/pricing-policy-lists'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div
+    class="page-title d-flex flex-column justify-content-center flex-wrap me-auto"
+  >
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ pricingList ? ("edit" | translate) : ("addNew" | translate) }}
+    </h1>
+  </div>
+  <div class="ms-auto" *ngIf="!pricingList">
+    <app-file-upload (changed)="selectedFile($event)"></app-file-upload>
+  </div>
+</div>
+<form [formGroup]="pricingListForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body pb-0">
+      <div class="row g-5 mb-5">
+        <div
+          class="col-md-6 mb-5"
+          [class.disabled-form]="pricingList ? true : false"
+        >
+          <app-ebtikar-select
+            [uid]="pricingList?.PricePolicyId"
+            [items]="pricingListInit?.group"
+            [hasMultipleLabels]="true"
+            [placeholder]="'PricePolicy'"
+            [label]="'PricePolicy'"
+            [bindValue]="'Id'"
+            [clearable]="!pricingList ? true : false"
+            [control]="pricingListForm.get('pricePolicyId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center w-100">
+            <app-ebtikar-select
+              class="w-100"
+              [items]="pricingListInit?.itemgroup"
+              [groupBy]="'selectAllGroup'"
+              [hasMultipleLabels]="true"
+              [IsMultiple]="true"
+              [placeholder]="'itemsGroup'"
+              [label]="'itemsGroup'"
+              [bindValue]="'Id'"
+              [uid]="pricingList?.PriceListItemsgroups"
+              [control]="pricingListForm.get('priceListItemsgroups')!"
+            ></app-ebtikar-select>
+            <button
+              type="button"
+              class="btn btn-icon btn-success ms-3 mt-auto"
+              (click)="getItemsByGroups()"
+            >
+              <i class="fa-solid fa-rotate fs-2"></i>
+            </button>
+          </div>
+        </div>
+        <div
+          class="col-md-6"
+          [class.disabled-form]="pricingList ? true : false"
+        >
+          <app-ebtikar-select
+            [items]="pricingListInit?.Branches"
+            [groupBy]="'selectAllGroup'"
+            [uid]="pricingList?.Branches"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'branches'"
+            [label]="'branches'"
+            [bindValue]="'Id'"
+            [clearable]="!pricingList ? true : false"
+            [control]="pricingListForm.get('branches')!"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+      <div class="row">
+        <p-table
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          class="mt-5"
+        >
+          <ng-template pTemplate="caption">
+            <div
+              class="d-block d-md-flex flex-wrap w-100 align-items-center mb-3"
+            >
+              <h2 class="d-flex flex-wrap s-3 mb-5 mb-xl-0">
+                <i class="fa-solid fa-cart-shopping text-primary fs-1 me-3"></i>
+                {{ "products" | translate }}
+              </h2>
+              <div
+                class="d-flex align-items-center ms-auto justify-content-end"
+              >
+                <div class="position-relative" *ngIf="pricingList">
+                  <span
+                    [inlineSVG]="
+                      './assets/media/icons/duotune/general/gen021.svg'
+                    "
+                    class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+                  >
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control ps-14"
+                    [formControl]="searchControl"
+                    [placeholder]="'search' | translate"
+                  />
+                </div>
+                <button
+                  *ngIf="!pricingList"
+                  type="button"
+                  class="btn btn-icon btn-warning ms-3"
+                  (click)="addNewLine()"
+                >
+                  <i class="fas fa-plus"></i>
+                </button>
+                <button
+                  *ngIf="pricingList"
+                  class="btn btn-secondary ms-3"
+                  (click)="export()"
+                >
+                  <span
+                    class="svg-icon svg-icon-2"
+                    [inlineSVG]="
+                      './assets/media/icons/duotune/arrows/arr078.svg'
+                    "
+                  ></span>
+                  {{ "export" | translate }}
+                </button>
+                <span class="p-input-icon-left ms-3">
+                  <p-button (click)="tableService.openMultiselect(ms1)">{{
+                    "hideShowColumns" | translate
+                  }}</p-button>
+                  <p-multiSelect
+                    #ms1
+                    appendTo="body"
+                    [options]="allColumns"
+                    [(ngModel)]="changedColumns"
+                    [ngModelOptions]="{ standalone: true }"
+                    optionLabel="translatedName"
+                    filterBy="translatedName"
+                    (onPanelHide)="helpers.showOverlay.set(false)"
+                    (onChange)="changeInHideShow($event)"
+                  >
+                  </p-multiSelect>
+                </span>
+              </div>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @for (column of columns; track $index) {
+              <th class="bg-primary fw-bolder text-white fs-5">
+                <div class="d-flex align-items-center justify-content-center">
+                  <span> {{ column.header | translate }}</span>
+                  @if (column.header === 'Price'&& pricingList) {
+                  <div class="ms-auto">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-icon"
+                      data-kt-menu-trigger="click"
+                      data-kt-menu-placement="bottom-start"
+                      data-kt-menu-flip="top-end"
+                    >
+                      <i class="fa-solid fa-filter text-white"></i>
+                    </button>
+                    <app-ebtikar-filter-dropdown
+                      [disabled]="!priceSearchControl!.value"
+                      [filterTitle]="'SearchByPrice'"
+                      (applyEmitChanged)="applyPriceFilter()"
+                      (resetEmitChanged)="resetPriceFilter()"
+                    >
+                      <div class="mb-10">
+                        <input
+                          type="text"
+                          class="form-control"
+                          [placeholder]="'price' | translate"
+                          [formControl]="priceSearchControl"
+                        />
+                      </div>
+                    </app-ebtikar-filter-dropdown>
+                  </div>
+                  }
+                </div>
+              </th>
+              }
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="priceListDetail">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+              >
+                @for (col of columns; track $index) {
+                <ng-container [ngSwitch]="col.header">
+                  <td
+                    *ngSwitchCase="'ProductCode'"
+                    style="min-width: 190px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="itemCode"
+                      [class.disabled-form]="pricingList"
+                      [apiUrl]="itemsApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [searchBy]="'trim'"
+                      [placeholder]="'code'"
+                      [bindValue]="'Code'"
+                      [bindLabel]="'Code'"
+                      [clearable]="!pricingList"
+                      [control]="linesArray.controls[i].get('itemCode')!"
+                      (emitChanged)="selectItemByCode($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'ParCode'"
+                    style="min-width: 200px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      id="parCode"
+                      [class.disabled-form]="pricingList"
+                      [apiUrl]="itemsApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [searchBy]="'trim'"
+                      [placeholder]="'Barcode'"
+                      [bindValue]="'Barcode'"
+                      [bindLabel]="'Barcode'"
+                      [clearable]="!pricingList"
+                      [control]="linesArray.controls[i].get('parCode')!"
+                      (emitChanged)="selectedItemByBarcode($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'ItemUniteId'"
+                    style="min-width: 200px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-select
+                      [class.disabled-form]="pricingList"
+                      [customData]="customItems[i]"
+                      [apiUrl]="itemsApi"
+                      [serverSearch]="true"
+                      [responsePath]="'Obj'"
+                      [searchBy]="'trim'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'productName'"
+                      [bindValue]="'Id'"
+                      [clearable]="!pricingList"
+                      [control]="linesArray.controls[i].get('itemUniteId')!"
+                      (emitChanged)="selectedItemByName($event, i)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td
+                    *ngSwitchCase="'Price'"
+                    style="min-width: 170px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'price'"
+                      [control]="linesArray.controls[i].get('price')!"
+                      (emitChanged)="changedRow(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'PriceMax'"
+                    style="min-width: 170px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'PriceMax'"
+                      [control]="linesArray.controls[i].get('priceMax')!"
+                      (emitChanged)="changedRow(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'PriceMin'"
+                    style="min-width: 170px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'PriceMin'"
+                      [control]="linesArray.controls[i].get('priceMin')!"
+                      (emitChanged)="changedRow(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'CommissionPercentage'"
+                    style="min-width: 170px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'CommissionPercentage'"
+                      [control]="
+                        linesArray.controls[i].get('commissionPercentage')!
+                      "
+                      (emitChanged)="changedRow(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td
+                    *ngSwitchCase="'CommissionValue'"
+                    style="min-width: 170px"
+                    appAppArrowFocus
+                  >
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'commissionValue'"
+                      [control]="linesArray.controls[i].get('commissionValue')!"
+                      (emitChanged)="changedRow(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchDefault style="min-width: 115px">
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : pricingList?.pagedResult[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    [disabled]="linesArray.length === 1"
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    (click)="remove(i, rowData)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+        <div class="my-9">
+          <ngb-pagination
+            *ngIf="!pricingList && uploadedItemsFromExcel.length"
+            [collectionSize]="uploadedItemsFromExcel.length"
+            [(page)]="pageNo"
+            [maxSize]="3"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            [pageSize]="pageSize"
+            (pageChange)="page($event)"
+          ></ngb-pagination>
+          <ngb-pagination
+            *ngIf="
+              pricingList && pagination?.TotalCount! > pagination?.PageSize!
+            "
+            [collectionSize]="pagination.TotalCount"
+            [(page)]="pageNo"
+            [maxSize]="3"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            [pageSize]="pagination.PageSize!"
+            (pageChange)="page($event)"
+          >
+          </ngb-pagination>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="pricingListForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,829 @@
+@import "~@ng-select/ng-select/themes/default.theme.css";
+@import "./assets/sass/style.scss";
+@import "./assets/sass/plugins.scss";
+@import "./assets/sass/style.angular.scss";
+@import "../node_modules/flatpickr/dist/flatpickr.css";
+@import "../node_modules/ngx-spinner/animations/ball-fussion.css";
+@import "node_modules/ngx-bootstrap/datepicker/bs-datepicker";
+
+//custom
+@import "./assets/sass/rtl-styles.scss";
+
+@font-face {
+  font-family: NotoKufiArabic;
+  src: url("assets/fonts/NotoKufiArabic-Light.ttf") format("woff2");
+  font-weight: 300;
+}
+@font-face {
+  font-family: NotoKufiArabic;
+  src: url("assets/fonts/NotoKufiArabic-Regular.ttf") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: NotoKufiArabic;
+  src: url("assets/fonts/NotoKufiArabic-SemiBold.ttf") format("woff2");
+  font-weight: 600;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: NotoKufiArabic, "Helvetica Neue", sans-serif;
+}
+
+.container-xxl,
+.container-xl,
+.container-lg,
+.container-md,
+.container-sm,
+.container {
+  max-width: 100% !important;
+}
+
+//offcanvs styles
+.offcanvas {
+  display: block;
+}
+.offcanvs-header {
+  padding: 2.25rem 2.25rem 0;
+}
+.offcanvs-body {
+  height: calc(100% - 145px);
+  padding: 2rem 2.25rem;
+  > .overflow-auto {
+    // padding: 0 30px;
+    overflow-x: hidden !important;
+  }
+}
+
+.card-label {
+  [dir="rtl"] & {
+    margin: 0 0 0 0.75rem !important;
+  }
+}
+
+//ng-select
+.ng-select .ng-placeholder {
+  color: var(--bs-gray-500) !important;
+}
+.ng-input,
+.ng-placeholder {
+  top: 12px !important;
+}
+.ng-select {
+  .ng-select-container {
+    min-height: 43.2px;
+    border: 1px solid var(--bs-gray-300);
+    color: var(--bs-text-dark);
+    transition: 0.3s;
+    border-radius: 0.475rem;
+    font-size: 1.1rem !important;
+    background: var(--bs-body-bg) !important;
+    button {
+      border: none;
+      background-color: #ebf5ff;
+      border-left: 2px solid white;
+      [dir="rtl"] & {
+        border-left: 0;
+        border-right: 2px solid white;
+      }
+    }
+  }
+  &.ng-select-disabled {
+    .ng-select-container {
+      background-color: var(--bs-gray-200) !important;
+      border-color: var(--bs-gray-300) !important;
+    }
+  }
+}
+ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+  .ng-value-icon {
+    display: none;
+  }
+}
+.ng-value-icon {
+  border-left: 2px solid white;
+  font-size: 16px;
+  [dir="rtl"] & {
+    border-left: 0;
+    border-right: 2px solid white;
+  }
+}
+.ng-select.ng-select-opened > .ng-select-container,
+.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+  box-shadow: none !important;
+  outline: none !important;
+  border: 1px solid var(--bs-gray-300);
+}
+.ng-dropdown-panel {
+  border-radius: 0.475rem;
+  background: transparent;
+  border: 1px solid var(--bs-gray-300);
+  z-index: 1056 !important;
+}
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  .ng-value-icon {
+    display: none;
+  }
+  transition: 0.3s;
+  [data-bs-theme="dark"] & {
+    color: var(--bs-gray-700);
+    background-color: var(--bs-app-bg-color);
+  }
+  &:hover {
+    background-color: #f5faff;
+  }
+}
+.ng-select {
+  &.ng-invalid.ng-touched .ng-select-container {
+    border-color: $red;
+  }
+}
+
+.ng-select .ng-select-container .ng-value-container .ng-input > input {
+  color: var(--bs-text-dark) !important;
+}
+
+// timepicker styles
+.timepicker-overlay,
+.timepicker-backdrop-overlay {
+  z-index: 100000 !important;
+}
+.clock-face {
+  width: 200px !important;
+  height: 200px !important;
+
+  .hide-clock-face & {
+    display: none !important;
+  }
+}
+
+.clock-face__number--outer {
+  height: calc(200px / 2 - 20px) !important;
+}
+
+.timepicker__header {
+  padding: 5px 30px !important;
+}
+
+.timepicker-dial__time,
+.timepicker-dial__control {
+  font-size: 30px !important;
+}
+.timepicker-dial__control {
+  width: 55px !important;
+}
+.clock-face__clock-hand {
+  height: 63px !important;
+  top: calc(50% - 63px) !important;
+}
+
+.hide-clock-face {
+  .timepicker__body {
+    display: none !important;
+  }
+  &.timepicker {
+    width: 230px !important;
+  }
+}
+
+.timepicker__body,
+.timepicker-dial__time {
+  direction: ltr !important;
+}
+
+.timepicker-dial__period {
+  margin-inline-start: 10px !important;
+}
+
+// form styles
+.form-check-green {
+  &:checked {
+    background-color: var(--bs-success) !important;
+  }
+}
+.form-control {
+  color: var(--bs-text-dark) !important;
+  min-height: 43.2px;
+  position: relative !important;
+
+  ngx-intl-tel-input.ng-invalid.ng-touched & {
+    border-color: $red;
+  }
+}
+.disabled-form {
+  .ng-select-container,
+  .form-control,
+  textarea,
+  .p-inputnumber-input {
+    background-color: rgba($color: #eee, $alpha: 0.8) !important;
+    pointer-events: none;
+  }
+  &__enabled {
+    .form-control,
+    .ng-select-container,
+    .p-inputnumber-input,
+    textarea {
+      opacity: 1;
+      pointer-events: initial;
+      background-color: #fff !important;
+    }
+  }
+}
+
+.drag-preview {
+  z-index: 1000000 !important;
+  color: var(--bs-body-bg);
+}
+
+.modal-dialog {
+  &.medium {
+    max-width: 1000px;
+  }
+}
+
+.dropdown-item {
+  text-align: start !important;
+}
+
+.video-wrapper {
+  position: relative;
+
+  &::before {
+    content: "";
+    width: 100%;
+    padding-bottom: 56.25%;
+    display: block;
+  }
+
+  > video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: initial;
+  }
+}
+
+.custom-file-field {
+  position: relative !important;
+  > input {
+    opacity: 0;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+  > div {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    border: 1px solid var(--bs-gray-300);
+    color: var(--bs-text-dark);
+    border-radius: 0.475rem;
+    cursor: pointer;
+    &:hover {
+      background-color: var(--bs-gray-100);
+    }
+
+    span {
+      padding: 0.775rem 1rem;
+      white-space: nowrap;
+      & + span {
+        border-inline-start: 1px solid var(--bs-gray-300);
+      }
+    }
+  }
+}
+
+.filteration-tabs {
+  > li + li {
+    margin-inline-start: 10px;
+  }
+}
+
+.pac-container {
+  text-align: left;
+  direction: ltr;
+  z-index: 999999;
+}
+
+.disabled-link {
+  pointer-events: none;
+  opacity: 0.7;
+}
+.cdk-drag-preview {
+  background-color: white;
+  padding: 10px 20px;
+  font-weight: 600;
+  border-radius: 4px;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+    0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.apexcharts-tooltip-title {
+  [dir="rtl"] & {
+    text-align: right !important;
+  }
+}
+.apexcharts-tooltip-series-group {
+  [dir="rtl"] & {
+    direction: rtl !important;
+  }
+}
+.apexcharts-tooltip-marker {
+  [dir="rtl"] & {
+    margin-right: 0 !important;
+    margin-left: 10px !important;
+  }
+}
+.apexcharts-legend {
+  direction: ltr;
+  [dir="rtl"] & {
+    direction: rtl;
+  }
+  .apx-legend-item {
+    font-size: 20px;
+  }
+}
+.apexcharts-xaxistooltip {
+  color: transparent !important;
+}
+.nav-link {
+  font-size: 15px;
+}
+
+//table styles
+.p-datatable {
+  width: 100% !important;
+  min-width: 100% !important;
+  table {
+    width: auto !important;
+    min-width: 100% !important;
+  }
+  .p-datatable-header th {
+    background-color: #0087af !important;
+  }
+
+  th,
+  td {
+    text-align: center;
+  }
+  .t-border {
+    border: 0;
+    border-right: 1px solid #ded7d7;
+    [dir="rtl"] & {
+      border: 0;
+      border-left: 1px solid #ded7d7;
+    }
+  }
+  tr {
+    [data-bs-theme="dark"] & {
+      background-color: transparent !important;
+      color: white;
+    }
+  }
+}
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr:nth-child(even) {
+  [data-bs-theme="dark"] & {
+    background-color: rgba($color: #415676, $alpha: 0.5);
+  }
+  [data-bs-theme="light"] & {
+    background-color: #eff9ff;
+  }
+}
+.p-datatable-header {
+  // background-color: rgba(255, 255, 255, 0.1) !important;
+  background: none;
+  border: none;
+}
+
+.p-datatable-tbody > tr > td {
+  justify-content: unset !important;
+}
+
+.overlay-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: none;
+  &.show {
+    display: block;
+  }
+}
+
+.p-multiselect {
+  display: none !important;
+}
+.p-overlay:has(.p-multiselect-panel) {
+  position: fixed !important;
+  width: 100%;
+  height: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  top: 0 !important;
+  left: 0 !important;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 9999 !important;
+}
+.p-multiselect-items-wrapper {
+  height: 400px;
+  max-height: 400px !important;
+}
+.p-multiselect-items {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  @media screen and (max-width: 1024px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  @media screen and (max-width: 870px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media screen and (max-width: 700px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @media screen and (max-width: 699px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media screen and (max-width: 400px) {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+.p-datatable-header .p-button {
+  border-radius: 0.475rem;
+  background-color: #006a7a;
+  border: 0;
+  padding: calc(0.775rem + 1px) calc(1.5rem + 1px);
+}
+
+.rapidAccess {
+  transform: none !important;
+  position: absolute !important;
+  top: 60px !important;
+  left: 37px !important;
+  [dir="rtl"] & {
+    left: 0 !important;
+    right: 37px !important;
+  }
+}
+div,
+div:hover {
+  scrollbar-color: #0087af #eee;
+}
+
+.search-field-button {
+  position: relative;
+  button {
+    position: absolute;
+    z-index: 99;
+    top: 0.15px !important;
+    right: 0;
+    [dir="rtl"] & {
+      right: unset;
+      left: 0;
+    }
+  }
+}
+
+.rotate-ar {
+  [dir="rtl"] & {
+    transform: rotate(180deg);
+  }
+}
+
+.p-column-resizer {
+  border: 1.5px solid white !important;
+  width: 0.1rem;
+  [dir="rtl"] & {
+    right: unset !important;
+    left: 0 !important;
+  }
+}
+
+.p-datatable-header {
+  padding-bottom: 0 !important;
+}
+
+.p-tree {
+  border: none !important;
+  padding: 0 !important;
+  .p-tree-container .p-treenode {
+    margin-bottom: 3px;
+    .p-treenode-content {
+      font-weight: 600;
+      font-size: 14px;
+      .p-treenode-icon {
+        [dir="rtl"] & {
+          margin-left: 0.5rem;
+          margin-right: 0;
+          color: #e2a03f;
+        }
+      }
+    }
+  }
+}
+.page-link.active,
+.active > .page-link {
+  background-color: #0087af !important;
+}
+
+[data-bs-theme="dark"] {
+  --bs-primary: #0087af !important;
+  --bs-primary-active: #009bc9 !important;
+}
+
+.p-datepicker-prev,
+.p-datepicker-next {
+  [dir="rtl"] & {
+    transform: rotate(180deg) !important;
+  }
+}
+
+.p-datepicker {
+  z-index: 199999 !important;
+}
+
+.p-datepicker table td > span.p-highlight {
+  background-color: #0087af !important;
+  color: white !important;
+}
+
+.p-paginator {
+  margin: 20px 0 10px;
+}
+.p-datatable.p-datatable-gridlines .p-paginator-bottom {
+  border: none !important;
+}
+
+.p-link:disabled,
+.p-paginator .p-paginator-last,
+.p-paginator .p-paginator-next {
+  [dir="rtl"] & {
+    rotate: 180deg;
+  }
+}
+
+.p-paginator .p-dropdown .p-dropdown-label {
+  [dir="rtl"] & {
+    padding-right: 6.5px;
+    padding-left: 0;
+  }
+}
+
+ul {
+  margin-bottom: 0;
+  padding: 0;
+}
+
+.slick-prev,
+.slick-next {
+  &::before {
+    display: none;
+  }
+}
+.slick-prev[disabled],
+.slick-next[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.slide-left {
+  display: block;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateX(-100%);
+}
+.no-slide {
+  transform: translateX(0);
+}
+
+.rotate-flex {
+  flex-direction: row;
+  [dir="rtl"] & {
+    flex-direction: row-reverse;
+  }
+}
+.desktop-show {
+  @media screen and (min-width: 992px) {
+    display: inline-flex !important;
+  }
+}
+
+.text-dir {
+  text-align: start !important;
+}
+
+.p-treetable .p-treetable-tbody > tr > td .p-treetable-toggler {
+  width: fit-content !important;
+  height: fit-content !important;
+  margin-inline-end: 0 !important;
+  padding: 3px !important;
+}
+
+.gray1 {
+  background-color: rgba(170, 170, 170, 0.3);
+}
+.gray2 {
+  background-color: rgba(206, 197, 197, 0.3);
+}
+.gray3 {
+  background-color: rgba(204, 204, 204, 0.2);
+}
+.gray4 {
+  background-color: rgba(238, 238, 238, 0.2);
+}
+.non-display {
+  display: none;
+}
+// @media print {
+//   .page {
+//     margin-bottom: 1cm; /* المسافة بين الصفحات */
+//     height: 36.9mm;
+//   }
+
+//   /* إزالة أي تأثيرات غير مرغوبة */
+//   * {
+//     margin: 0;
+//     padding: 0;
+//     box-sizing: border-box;
+//   }
+// }
+
+.has-addon,
+.has-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  input {
+    padding-inline-end: 25px;
+  }
+  .addon,
+  .eye-icon {
+    position: absolute;
+    right: 1rem !important;
+    left: unset !important;
+    [dir="rtl"] & {
+      right: unset !important;
+      left: 1rem !important;
+    }
+    top: 50%;
+    color: #999;
+    transform: translateY(-50%);
+  }
+}
+
+.table-grid {
+  tr {
+    border-bottom: 2px solid #fff;
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.p-datatable .p-sortable-column .p-sortable-column-icon {
+  color: #fff !important;
+  margin-left: 0.5rem;
+  [dir="rtl"] & {
+    margin-left: 0;
+    margin-right: 0.5rem;
+  }
+}
+.p-icon {
+  width: 1.4rem !important;
+  height: 1.4rem !important;
+}
+
+.p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon {
+  color: #fbc02d !important;
+}
+
+.app-sidebar {
+  @media (min-width: 992px) {
+    z-index: 1060 !important;
+  }
+}
+
+.toast-container {
+  z-index: 1065 !important;
+}
+
+body:has(.modal-dialog) .app-sidebar,
+body:has(.offcanvas-backdrop) .app-sidebar {
+  @media (min-width: 992px) {
+    z-index: 105 !important;
+  }
+}
+
+.ag-root-wrapper,
+.ag-row {
+  background-color: transparent;
+  font-size: 1.2rem;
+}
+
+.ag-header-row {
+  background-color: #0087af;
+  color: white;
+  font-size: 1.25rem;
+}
+
+.ag-filter-active {
+  outline: none !important;
+  :where(.ag-icon-filter) {
+    color: #ffa800;
+  }
+}
+
+.ag-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ag-header-cell-resize {
+  &:after {
+    background-color: white !important;
+  }
+}
+
+.ag-center-cols-viewport {
+  min-height: 64px !important;
+}
+
+.svg-icon {
+  right: 7%;
+  z-index: 99;
+  top: 35%;
+}
+.filter-button {
+  width: 125px;
+}
+.searchInput {
+  height: 20px;
+}
+
+.cdk-overlay-pane,
+.ng-dropdown-panel,
+.ebtikar-select-panel {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid #ccc !important;
+}
+
+.cdk-overlay-pane * {
+  color: #000 !important;
+}
+.custom-file-label {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.offcanvas-editor {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  background: white;
+  box-shadow: -3px 0 15px rgba(0, 0, 0, 0.3);
+  z-index: 1050;
+  padding: 1rem;
+  overflow-y: auto;
+  transition: transform 0.3s ease-in-out;
+}
+.bg-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+
+
+

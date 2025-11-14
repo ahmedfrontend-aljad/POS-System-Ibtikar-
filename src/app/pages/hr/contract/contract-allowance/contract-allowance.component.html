@@ -1,0 +1,80 @@
+<div class="row g-5">
+  <div class="col-12">
+    <button type="button" class="btn btn-primary mb-3" (click)="addAllowance()">
+      {{ 'AddAllowance' | translate }}
+    </button>
+  </div>
+  <div class="col-12">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>{{ 'Allowancenav' | translate }}</th>
+          <th>{{ 'AllowanceType' | translate }}</th>
+          <th>{{ 'AllowanceValueType' | translate }}</th>
+          <th>{{ 'AllowanceValue' | translate }}</th>
+          <th>{{ 'AllowancePaidTimeId' | translate }}</th>
+          <th>{{ 'Actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let allowance of allowances.controls; let i = index">
+          <tr [formGroup]="castToFormGroup(allowance)">
+            <td>
+              <app-ebtikar-select
+                [items]="allowanceData"
+                [label]="''"
+                [placeholder]="'Allowancenav' | translate"
+                [bindLabel]="'NameAr'"
+                [bindValue]="'Id'"
+                [control]="allowance.get('allowanceId')!"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-select
+                [items]="allowanceTypeData"
+                [label]="''"
+                [placeholder]="'AllowanceType' | translate"
+                [bindLabel]="'name'"
+                [bindValue]="'id'"
+                [control]="allowance.get('allowanceType')!"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-select
+                [items]="allowanceValueTypeData"
+                [label]="''"
+                [placeholder]="'AllowanceValueType' | translate"
+                [bindLabel]="'name'"
+                [bindValue]="'id'"
+                [control]="allowance.get('allowanceValueType')!"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <app-ebtikar-input
+                [type]="'number'"
+                [label]="''"
+                [placeholder]="'AllowanceValue' | translate"
+                [control]="allowance.get('allowanceValue')!"
+              ></app-ebtikar-input>
+            </td>
+            <td>
+              <app-ebtikar-select
+                [items]="allowancePaidTimes"
+                [label]="''"
+                [placeholder]="'AllowancePaidTimeId' | translate"
+                [bindLabel]="'name'"
+                [bindValue]="'id'"
+                [control]="allowance.get('allowancePaidTimeId')!"
+              ></app-ebtikar-select>
+            </td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" (click)="removeAllowance(i)">
+                {{ 'delete' | translate }}
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>

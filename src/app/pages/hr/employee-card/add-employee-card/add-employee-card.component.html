@@ -1,0 +1,718 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/employee-card'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{ employee ? ("edit" | translate) : ("addNew" | translate) }}
+      </h1>
+    </div>
+  </div>
+</div>
+<div class="row g-5">
+  <label>{{ "UploadEmployee" | translate }}</label>
+  <div class="col-md-6">
+    <app-file-upload (changed)="onFileSelected($event)"></app-file-upload>
+  </div>
+</div>
+<form [formGroup]="employeeForm">
+  <ul
+    ngbNav
+    #nav="ngbNav"
+    class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+  >
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+        >{{ "employeeData" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'firstName'"
+              [placeholder]="'firstName'"
+              [control]="employeeForm.get('firstName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'secondName'"
+              [placeholder]="'secondName'"
+              [control]="employeeForm.get('secondName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'lastName'"
+              [placeholder]="'lastName'"
+              [control]="employeeForm.get('lastName')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'birthDate'"
+              [placeholder]="'birthDate'"
+              [control]="employeeForm.get('birthDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="genderList"
+              [label]="'gender'"
+              [placeholder]="'gender'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="employeeForm.get('gender')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="managementInfo?.nationality"
+              [hasMultipleLabels]="true"
+              [label]="'nationality'"
+              [placeholder]="'nationality'"
+              [bindValue]="'Id'"
+              [control]="employeeForm.get('nationalityId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="identityTypeList"
+              [hasStaticValues]="true"
+              [label]="'IdentityType'"
+              [placeholder]="'IdentityType'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="employeeForm.get('identityType')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'identityNumber'"
+              [placeholder]="'identityNumber'"
+              [control]="employeeForm.get('identityNumber')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'identityCreationDate'"
+              [placeholder]="'identityCreationDate'"
+              [control]="employeeForm.get('identityCreationDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'identityEndDate'"
+              [placeholder]="'identityEndDate'"
+              [control]="employeeForm.get('identityEndDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="identityTypeList"
+              [hasStaticValues]="true"
+              [label]="'maritalStatus'"
+              [placeholder]="'maritalStatus'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="employeeForm.get('maritalStatus')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'mobile'"
+              [placeholder]="'mobile'"
+              [control]="employeeForm.get('mobile')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'phoneNumber'"
+              [label]="'phoneNumber'"
+              [placeholder]="'phoneNumber'"
+              [control]="employeeForm.get('phone')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'email'"
+              [placeholder]="'email'"
+              [control]="employeeForm.get('email')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [label]="'address'"
+              [placeholder]="'address'"
+              [control]="employeeForm.get('address')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="statusList"
+              [hasStaticValues]="true"
+              [label]="'Status'"
+              [placeholder]="'Status'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="employeeForm.get('statusId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="managementInfo?.treasury"
+              [hasMultipleLabels]="true"
+              [placeholder]="'safe'"
+              [label]="'safe'"
+              [bindValue]="'Id'"
+              [control]="employeeForm.get('treasuryId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="paymentMethods"
+              [hasStaticValues]="true"
+              [placeholder]="'paymentType'"
+              [label]="'paymentType'"
+              [bindValue]="'value'"
+              [bindLabel]="'name'"
+              [control]="employeeForm.get('paymentType')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [hasStaticValues]="true"
+              [items]="dealWithCustomersList"
+              [label]="'dealingWithCustomers'"
+              [placeholder]="'dealingWithCustomers'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="employeeForm.get('dealingWithCustomersId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="managementInfo?.bankAccount"
+              [label]="'bankAccount'"
+              [placeholder]="'bankAccount'"
+              [bindLabel]="'BankName'"
+              [bindValue]="'BankId'"
+              [control]="employeeForm.get('bankAccountId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="managementInfo?.storage"
+              [hasMultipleLabels]="true"
+              [placeholder]="'stores'"
+              [label]="'stores'"
+              [bindValue]="'Id'"
+              [control]="employeeForm.get('storageId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [placeholder]="'iban'"
+              [label]="'iban'"
+              [control]="employeeForm.get('iban')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [placeholder]="'Barcode'"
+              [label]="'Barcode'"
+              [control]="employeeForm.get('barcode')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [placeholder]="'basicSalary'"
+              [label]="'basicSalary'"
+              [control]="employeeForm.get('basicSalary')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [apiUrl]="supervisorsApi"
+              [responsePath]="'Obj'"
+              [label]="'superVisor'"
+              [placeholder]="'superVisor'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="employeeForm.get('superVisorId')!"
+              (emitChanged)="selectedSupervisor($event)"
+            ></app-ebtikar-select>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+        >{{ "info" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="qualificationsList"
+              [hasStaticValues]="true"
+              [label]="'highestAcademicQualification'"
+              [placeholder]="'highestAcademicQualification'"
+              [bindLabel]="'name'"
+              [bindValue]="'value'"
+              [control]="employeeForm.get('highestAcademicQualification')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="managementInfo?.Specialization"
+              [label]="'specialization'"
+              [placeholder]="'specialization'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [clearable]="false"
+              [control]="employeeForm.get('specializationId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [placeholder]="'job'"
+              [label]="'job'"
+              [items]="managementInfo?.JobName"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [clearable]="false"
+              [control]="employeeForm.get('jobNameId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [placeholder]="'jobTitle'"
+              [label]="'jobTitle'"
+              [control]="employeeForm.get('title')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'dateOfStart'"
+              [placeholder]="'dateOfStart'"
+              [control]="employeeForm.get('startDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'contractStartDate'"
+              [placeholder]="'contractStartDate'"
+              [control]="employeeForm.get('contractStartDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'contractEndDate'"
+              [placeholder]="'contractEndDate'"
+              [control]="employeeForm.get('contractEndDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [label]="'contractPeriod'"
+              [placeholder]="'contractPeriod'"
+              [control]="employeeForm.get('contractPeriod')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'number'"
+              [label]="'annualVacDays'"
+              [placeholder]="'annualVacDays'"
+              [control]="employeeForm.get('annualVacDays')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-select
+              [items]="managementInfo?.Currencyies"
+              [label]="'currencies'"
+              [placeholder]="'currencies'"
+              [hasMultipleLabels]="true"
+              [bindValue]="'Id'"
+              [control]="employeeForm.get('currencyId')!"
+            ></app-ebtikar-select>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+        >{{ "user" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5 mb-5">
+          <div
+            class="col-md-12 d-flex align-items-center flex-wrap gap-7 mt-11 mb-5"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="possibilityOfAddingDiscount"
+                formControlName="possibilityOfAddingDiscount"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="possibilityOfAddingDiscount"
+              >
+                {{ "possibilityOfAddingDiscount" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="canShowLoans"
+                formControlName="canShowLoans"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="canShowLoans"
+              >
+                {{ "canShowLoans" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="possibilityOfChangingThePrice"
+                formControlName="possibilityOfChangingThePrice"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="possibilityOfChangingThePrice"
+              >
+                {{ "possibilityOfChangingThePrice" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="possibilityOfGiveBonus"
+                formControlName="possibilityOfGiveBonus"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="possibilityOfGiveBonus"
+              >
+                {{ "possibilityOfGiveBonus" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="possibilityOfChangingPaymentType"
+                formControlName="possibilityOfChangingPaymentType"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="possibilityOfChangingPaymentType"
+              >
+                {{ "possibilityOfChangingPaymentType" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="checkbox"
+                formControlName="isSalesRepresentative"
+                (change)="changeIsSalesPerson($event)"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="checkbox"
+              >
+                {{ "salesRepresentative" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="isCashier"
+                formControlName="isCashier"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                for="isCashier"
+              >
+                {{ "cashier" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="possibilityOfSaleByMinus"
+                formControlName="possibilityOfSaleByMinus"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+                for="possibilityOfSaleByMinus"
+              >
+                {{ "saleByMinus" | translate }}
+              </label>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="possibilityOfTransferByMinus"
+                formControlName="possibilityOfTransferByMinus"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+                for="possibilityOfTransferByMinus"
+              >
+                {{ "transferByMinus" | translate }}
+              </label>
+            </div>
+            <div
+              class="d-flex align-items-center gap-2"
+              *ngIf="employeeForm.get('isSalesRepresentative')!.value"
+            >
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="showEmpAsSalesMan"
+                formControlName="showEmpAsSalesMan"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+                for="showEmpAsSalesMan"
+              >
+                {{ "showEmpAsSalesMan" | translate }}
+              </label>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="isSuperVisor"
+                formControlName="isSuperVisor"
+              />
+              <label
+                class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+                for="isSuperVisor"
+              >
+                {{ "isSuperVisor" | translate }}
+              </label>
+            </div>
+          </div>
+          <div class="col-md-6 d-flex align-items-center gap-7 mt-11 mb-5">
+            <div class="d-flex align-items-center gap-2">
+              <input
+                class="form-check-input cursor-pointer"
+                type="checkbox"
+                id="isUserLogin"
+                formControlName="isUserLogin"
+                (change)="createUser($event)"
+              />
+              <label
+                class="form-check-label text-success cursor-pointer fw-bold"
+                for="isUserLogin"
+              >
+                {{ "createUser" | translate }}
+              </label>
+            </div>
+          </div>
+          @if (employeeForm.get('isUserLogin')!.value) {
+          <div class="row g-5 mb-5" formGroupName="user">
+            <div class="col-md-6">
+              <app-ebtikar-input
+                [label]="'userName'"
+                [placeholder]="'userName'"
+                [control]="employeeForm.get('user')!.get('userName')!"
+              ></app-ebtikar-input>
+            </div>
+            <div
+              class="col-md-6 d-flex align-items-center gap-7 mt-11"
+              *ngIf="employee"
+            >
+              <div class="d-flex align-items-center gap-2 mt-3">
+                <input
+                  class="form-check-input cursor-pointer"
+                  type="checkbox"
+                  id="changePassword"
+                  [formControl]="changePassword"
+                />
+                <label
+                  class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                  for="changePassword"
+                >
+                  {{ "changePassword" | translate }}
+                </label>
+              </div>
+            </div>
+            <div
+              class="col-md-6"
+              *ngIf="!employee || (employee && changePassword!.value)"
+            >
+              <app-ebtikar-input
+                [type]="'password'"
+                [label]="'password'"
+                [placeholder]="'password'"
+                [control]="employeeForm.get('user')!.get('passwordHash')!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="col-md-6" *ngIf="employee && changePassword!.value">
+              <app-ebtikar-input
+                [type]="'password'"
+                [label]="'newPassword'"
+                [placeholder]="'newPassword'"
+                [control]="employeeForm.get('user')!.get('newPassword')!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-select
+                [items]="managementInfo?.Roles"
+                [hasMultipleLabels]="true"
+                [bindValue]="'Id'"
+                [label]="'roles'"
+                [placeholder]="'roles'"
+                [control]="employeeForm.get('user')!.get('roleId')!"
+                (emitChanged)="SelectedRole($event)"
+              ></app-ebtikar-select>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-select
+                [items]="managementInfo?.RoleGroups"
+                [hasMultipleLabels]="true"
+                [bindValue]="'Id'"
+                [label]="'usersGroups'"
+                [placeholder]="'usersGroups'"
+                [control]="employeeForm.get('user')!.get('roleGroupId')!"
+                (emitChanged)="SelectedRoleGroup($event)"
+              ></app-ebtikar-select>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-select
+                [items]="branches"
+                [groupBy]="'selectAllGroup'"
+                [IsMultiple]="true"
+                [hasMultipleLabels]="true"
+                [placeholder]="'branches'"
+                [label]="'branches'"
+                [bindValue]="'Id'"
+                [control]="employeeForm.get('user')!.get('branches')!"
+                (emitChanged)="SelectedBranch($event)"
+              ></app-ebtikar-select>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-select
+                [items]="pricePolicyList"
+                [label]="'pricingPolicy'"
+                [placeholder]="'pricingPolicy'"
+                [hasMultipleLabels]="true"
+                [bindValue]="'Id'"
+                [control]="employeeForm.get('user')!.get('pricePolicyId')!"
+                (emitChanged)="SelectedPricingPolicy($event)"
+              ></app-ebtikar-select>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-7 mt-11 mb-5">
+              <div class="d-flex align-items-center gap-2">
+                <input
+                  class="form-check-input cursor-pointer"
+                  type="checkbox"
+                  id="checkbox"
+                  formControlName="active"
+                />
+                <label
+                  class="form-check-label text-gray-800 cursor-pointer fw-bold"
+                  for="checkbox"
+                >
+                  {{ "active" | translate }}
+                </label>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+      </ng-template>
+    </li>
+  </ul>
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5 mb-5">
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="employeeForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="employeeForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'jobNumber'"
+            [placeholder]="'jobNumber'"
+            [control]="employeeForm.get('employeeNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <!-- <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [readonly]="true"
+            [label]="'serial'"
+            [placeholder]="'serial'"
+            [control]="employeeForm.get('sno')!"
+          ></app-ebtikar-input>
+        </div> -->
+      </div>
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="employeeForm.invalid"
+          [buttonText]="employee ? 'edit' : 'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

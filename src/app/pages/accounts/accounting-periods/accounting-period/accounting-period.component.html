@@ -1,0 +1,48 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a routerLink="active" [routerLink]="'/dashboard'" class="btn btn-icon btn-light">
+      <span [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'" class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">{{ 'accountingPeriods' | translate }}</h1>
+  </div>
+</div>
+
+<div class="card mb-5 mb-xxl-8">
+  <div class="card-header">
+    <div class="card-title">
+      <h2>{{ 'accountingPeriodsList' | translate }}</h2>
+    </div>
+    <div class="card-toolbar">
+      <button class="btn btn-primary" (click)="openAddEditModal()">{{ 'addNewPeriod' | translate }}</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>{{ 'name' | translate }}</th>
+            <th>{{ 'startDate' | translate }}</th>
+            <th>{{ 'endDate' | translate }}</th>
+            <th>{{ 'status' | translate }}</th>
+            <th>{{ 'actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let period of periods">
+            <td>{{ period.NameAr }}</td>
+            <td>{{ period.StartDate | date: 'shortDate' }}</td>
+            <td>{{ period.EndDate | date: 'shortDate' }}</td>
+            <td>{{ period.IsClosed ? ('closed' | translate) : ('open' | translate) }}</td>
+            <td>
+              <button class="btn btn-sm btn-light-primary me-2" (click)="openAddEditModal(period)" [disabled]="period.IsClosed">{{ 'edit' | translate }}</button>
+              <button class="btn btn-sm btn-light-danger" (click)="showDeleteConfirm(period)" [disabled]="period.IsClosed">{{ 'delete' | translate }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,405 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/items'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{ item ? ("edit" | translate) : ("addNew" | translate) }}
+      </h1>
+    </div>
+  </div>
+</div>
+<form [formGroup]="itemForm">
+  <ul
+    ngbNav
+    #nav="ngbNav"
+    class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+  >
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+        >{{ "ItemsData" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <app-add-items-data
+          [form]="itemForm"
+          [item]="item"
+          [itemInit]="itemInit"
+          (emitChange)="getItemInit()"
+        ></app-add-items-data>
+        <div class="row mt-5">
+          <p-table
+            [columns]="_selectedColumns"
+            [value]="linesArray.controls"
+            styleClass="p-datatable-gridlines p-datatable-striped"
+            [stateKey]="tableStorage"
+            columnResizeMode="expand"
+            [scrollable]="true"
+            (keydown)="
+              helpers.handleKeyDown(
+                $event,
+                selects.toArray(),
+                calendars.toArray()
+              )
+            "
+          >
+            <ng-template pTemplate="caption">
+              <div class="d-flex align-items-center mb-3">
+                <span class="p-input-icon-left me-3">
+                  <p-button (click)="tableService.openMultiselect(ms1)">{{
+                    "hideShowColumns" | translate
+                  }}</p-button>
+                  <p-multiSelect
+                    #ms1
+                    appendTo="body"
+                    [options]="allColumns"
+                    [(ngModel)]="changedColumns"
+                    [ngModelOptions]="{ standalone: true }"
+                    optionLabel="translatedName"
+                    filterBy="translatedName"
+                    (onPanelHide)="helpers.showOverlay.set(false)"
+                    (onChange)="changeInHideShow($event)"
+                  >
+                  </p-multiSelect>
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-warning"
+                  (click)="addNewUnit()"
+                >
+                  {{
+                    itemInit?.Isgold
+                      ? ("addCaliber" | translate)
+                      : ("addUnit" | translate)
+                  }}
+                </button>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="header" let-columns>
+              <tr>
+                @for (column of columns; track $index) {
+                <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+                  {{ column.header | translate }}
+                </th>
+                }
+                <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+                  {{ "actions" | translate }}
+                </th>
+              </tr>
+            </ng-template>
+            <ng-template
+              pTemplate="body"
+              let-rowData
+              let-columns="columns"
+              let-i="rowIndex"
+            >
+              <ng-container formArrayName="itemUnits">
+                <tr
+                  [formGroupName]="i"
+                  [style.background-color]="
+                    i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                  "
+                >
+                  @for (col of columns; track ci; let ci = $index) {
+                  <ng-container [ngSwitch]="col.header">
+                    <td *ngSwitchCase="'unit'">
+                      <app-ebtikar-select
+                        id="unitId"
+                        [items]="itemInit?.units"
+                        [hasMultipleLabels]="true"
+                        [bindValue]="'Id'"
+                        [placeholder]="'unit'"
+                        [control]="linesArray.controls[i].get('unitId')!"
+                        (emitChanged)="selectedUnit($event, i)"
+                      ></app-ebtikar-select>
+                    </td>
+                    <td *ngSwitchCase="'caliber'">
+                      <app-ebtikar-select
+                        id="unitId"
+                        [items]="itemInit?.units"
+                        [hasMultipleLabels]="true"
+                        [bindValue]="'Id'"
+                        [placeholder]="'caliber'"
+                        [control]="linesArray.controls[i].get('unitId')!"
+                        (emitChanged)="selectedUnit($event, i)"
+                      ></app-ebtikar-select>
+                    </td>
+                    <td *ngSwitchCase="'Barcode'">
+                      <app-ebtikar-input
+                        [placeholder]="'Barcode'"
+                        [control]="linesArray.controls[i].get('barcode')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'itemCodeWithUnit'">
+                      <app-ebtikar-input
+                        [placeholder]="'itemCodeWithUnit'"
+                        [control]="linesArray.controls[i].get('manualCode')!"
+                        (emitChanged)="changeCode($event, i)"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'weight'">
+                      <app-ebtikar-input
+                        [placeholder]="'weight'"
+                        [control]="linesArray.controls[i].get('weight')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'factor'">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [placeholder]="'factor'"
+                        [control]="linesArray.controls[i].get('factor')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'price'">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [placeholder]="'price'"
+                        [control]="linesArray.controls[i].get('price')!"
+                        (emitChanged)="changeUnitPrice($event, i)"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'defaultCost'">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [placeholder]="'defaultCost'"
+                        [control]="linesArray.controls[i].get('defaultCost')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'Gtin'">
+                      <app-ebtikar-input
+                        [placeholder]="'Gtin'"
+                        [control]="linesArray.controls[i].get('Gtin')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'TobagoVat'">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [placeholder]="'TobagoVat'"
+                        [control]="linesArray.controls[i].get('tobagoVat')!"
+                        (emitChanged)="changeTobagoVatPercent($event, i)"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'TobagoVatAmount'">
+                      <app-ebtikar-input
+                        class="disabled-form"
+                        [readonly]="true"
+                        [placeholder]="'TobagoVatAmount'"
+                        [control]="
+                          linesArray.controls[i].get('tobagoVatAmount')!
+                        "
+                      ></app-ebtikar-input>
+                    </td>
+                    <td *ngSwitchCase="'unitImage'">
+                      <p-image
+                        *ngIf="
+                          linesArray.controls[i].get('itemUnitImage')!.value
+                        "
+                        [src]="
+                          linesArray.controls[i].get('itemUnitImage')!.value
+                            | imageTransform
+                        "
+                        alt="Image Preview"
+                        width="70"
+                        height="70"
+                        [preview]="true"
+                      />
+                    </td>
+                    <td *ngSwitchDefault style="min-width: 115px">
+                      {{
+                        col?.field
+                          | columnValue
+                            : rowData.value
+                            : item?.itemData?.ItemUnits[i]
+                          | formatValue
+                      }}
+                    </td>
+                  </ng-container>
+                  }
+                  <td class="d-flex align-items-center">
+                    <p-menu
+                      [model]="imageMenu"
+                      #menu
+                      [popup]="true"
+                      [appendTo]="'body'"
+                    >
+                      <ng-template pTemplate="item" let-item>
+                        <a
+                          type="button"
+                          class="flex align-items-center p-menuitem-link"
+                          (click)="
+                            item.label === 'uploadImage'
+                              ? fileUploader.click()
+                              : removeImage(i)
+                          "
+                        >
+                          <span class="text-black" [class]="item.icon"></span>
+                          <span class="text-black ms-2">{{
+                            item.label | translate
+                          }}</span>
+                        </a>
+                      </ng-template>
+                    </p-menu>
+                    <button
+                      type="button"
+                      class="btn btn-icon btn-primary"
+                      (click)="menu.toggle($event)"
+                    >
+                      <i class="fa fa-image fs-4"></i>
+                    </button>
+                    <input
+                      type="file"
+                      #fileUploader
+                      accept="image/*"
+                      hidden
+                      (change)="uploadImage($event, i)"
+                    />
+                    @if(!item){
+                    <button
+                      type="button"
+                      class="btn btn-icon btn-success ms-3"
+                      (click)="addItemOpeningBalance(i)"
+                    >
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-icon btn-danger ms-3"
+                      [disabled]="linesArray.value?.length === 1"
+                      (click)="remove(i)"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-template>
+          </p-table>
+        </div>
+      </ng-template>
+    </li>
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+        >{{ "other" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <app-add-other [form]="itemForm" [itemInit]="itemInit"></app-add-other>
+      </ng-template>
+    </li>
+
+    <li ngbNavItem>
+      <a
+        ngbNavLink
+        class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+        >{{ "storeData" | translate }}</a
+      >
+      <ng-template ngbNavContent>
+        <div class="row g-5">
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'description'"
+              [placeholder]="'description'"
+              [control]="itemForm.get('description')!"
+              (emitChanged)="changeTextArea($event, 'description')"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'howToUse'"
+              [placeholder]="'howToUse'"
+              [control]="itemForm.get('howToUse')!"
+              (emitChanged)="changeTextArea($event, 'howToUse')"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'productSpecification'"
+              [placeholder]="'productSpecification'"
+              [control]="itemForm.get('specifications')!"
+              (emitChanged)="changeTextArea($event, 'specifications')"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-6">
+            <app-ebtikar-input
+              [type]="'textArea'"
+              [label]="'opinions'"
+              [placeholder]="'opinions'"
+              [control]="itemForm.get('opinions')!"
+              (emitChanged)="changeTextArea($event, 'opinions')"
+            ></app-ebtikar-input>
+          </div>
+        </div>
+      </ng-template>
+    </li>
+  </ul>
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5 mb-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="itemForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="itemForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="itemTypes"
+            [hasStaticValues]="true"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [label]="'itemType'"
+            [placeholder]="'itemType'"
+            [control]="itemForm.get('type')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="itemPlaces"
+            [hasStaticValues]="true"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [label]="'itemPlace'"
+            [placeholder]="'itemPlace'"
+            [control]="itemForm.get('itemPlace')!"
+            (emitChanged)="changedItemPlace($event)"
+          ></app-ebtikar-select>
+        </div>
+      </div>
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="itemForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

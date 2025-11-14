@@ -1,0 +1,89 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "scaleEntries" | translate }}
+    </h1>
+  </div>
+  <div class="ms-auto" (click)="openScaleDrawer()">
+    <a class="btn btn-primary">{{ "addNew" | translate }}</a>
+  </div>
+</div>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="scaleEntries"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-info"
+              (click)="tableService.openMultiselect(ms1)"
+            >{{ "hideShowColumns" | translate }}</p-button>
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+            <th
+              class="bg-primary fw-bolder text-white fs-5 min-w-150px"
+              pReorderableColumn
+            >
+              {{ column.header | translate }}
+            </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+            <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td>
+            <button
+              class="btn btn-icon btn-secondary"
+              (click)="openScaleDrawer(rowData)"
+            >
+              <i class="fas fa-pen"></i>
+            </button>
+            <button
+              class="btn btn-icon btn-danger ms-3"
+              (click)="delete(rowData)"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

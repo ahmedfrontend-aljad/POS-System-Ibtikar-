@@ -1,0 +1,166 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/work-card'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ workCard ? ("edit" | translate) : ("addNew" | translate) }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="workCardForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="workCardForm.get('cardNameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="workCardForm.get('cardNameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="statusList"
+            [hasStaticValues]="true"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [placeholder]="'Status'"
+            [label]="'Status'"
+            [control]="workCardForm.get('statusId')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5 pt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="checkbox"
+              formControlName="unspecifiedHours"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="checkbox"
+            >
+              {{ "unspecifiedHours" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [class.disabled-form]="workCardForm.get('unspecifiedHours')!.value"
+            [type]="'timepicker'"
+            [label]="'startWorkTime'"
+            [placeholder]="'startWorkTime'"
+            [control]="workCardForm.get('startWorkTime')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [class.disabled-form]="workCardForm.get('unspecifiedHours')!.value"
+            [type]="'timepicker'"
+            [label]="'endWorkTime'"
+            [placeholder]="'endWorkTime'"
+            [control]="workCardForm.get('endWorkTime')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="allowedList"
+            [hasStaticValues]="true"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [placeholder]="'latenessAllowed'"
+            [label]="'latenessAllowed'"
+            [control]="workCardForm.get('latenessAllowed')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'latenessAllowedPeriod'"
+            [placeholder]="'latenessAllowedPeriod'"
+            [control]="workCardForm.get('latenessAllowedPeriod')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'latenessAllowedPercent'"
+            [placeholder]="'latenessAllowedPercent'"
+            [control]="workCardForm.get('latenessAllowedPercent')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="allowedList"
+            [hasStaticValues]="true"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [placeholder]="'overTimeAllowed'"
+            [label]="'overTimeAllowed'"
+            [control]="workCardForm.get('overTimeAllowed')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'overTimeAllowedPeriod'"
+            [placeholder]="'overTimeAllowedPeriod'"
+            [control]="workCardForm.get('overTimeAllowedPeriod')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'overTimeAllowedPercent'"
+            [placeholder]="'overTimeAllowedPercent'"
+            [control]="workCardForm.get('overTimeAllowedPercent')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="daysOfWeek"
+            [hasStaticValues]="true"
+            [IsMultiple]="true"
+            [groupBy]="'selectAllGroup'"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [placeholder]="'holidaysDaysAccordingToWorkingHours'"
+            [label]="'holidaysDaysAccordingToWorkingHours'"
+            [control]="workCardForm.get('holidaysDayIds')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="workCardForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="workCardForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

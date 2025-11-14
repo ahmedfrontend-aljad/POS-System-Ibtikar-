@@ -1,0 +1,273 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "treasuryStatement" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="treasuries"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [hasMultipleLabels]="true"
+        [placeholder]="'safe'"
+        [label]="'safe'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('treasuryId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branches')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      class="btn btn-secondary me-5"
+      (click)="openOtherOptions()"
+    >
+      {{ "reportOptions" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5 ms-3"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+  @if (showClearFilters) {
+  <div class="row g-5 mt-5">
+    @if(filterForm.get('showPreviousBalance')!.value &&
+    filterForm.get('fromDate')!.value){
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'drPrevious'"
+        [placeholder]="'drPrevious'"
+        [control]="previousDebit!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'crPrevious'"
+        [placeholder]="'crPrevious'"
+        [control]="previousCredit!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'previousBalance'"
+        [placeholder]="'previousBalance'"
+        [control]="previousBalance!"
+      ></app-ebtikar-input>
+    </div>
+    }
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'DrAmountTotal'"
+        [placeholder]="'DrAmountTotal'"
+        [control]="totalDebit!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'CrAmountTotal'"
+        [placeholder]="'CrAmountTotal'"
+        [control]="totalCredit!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        class="disabled-form"
+        [type]="'number'"
+        [readonly]="true"
+        [label]="'balance'"
+        [placeholder]="'balance'"
+        [control]="totalBalance!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  }
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="
+        filterForm.get('isPaged')!.value
+          ? helpers.getPaginatedList(pageNo, treasuryStatementList)
+          : treasuryStatementList
+      "
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left me-auto">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <button
+            *ngIf="treasuryStatementList?.length"
+            class="btn btn-info me-3"
+            (click)="printPdf()"
+          >
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            <span class="ms-3">{{ "print" | translate }}</span>
+          </button>
+          <button
+            *ngIf="treasuryStatementList?.length"
+            class="btn btn-secondary"
+            (click)="export()"
+          >
+            <span
+              class="svg-icon svg-icon-2"
+              [inlineSVG]="'./assets/media/icons/duotune/arrows/arr078.svg'"
+            ></span>
+            {{ "export" | translate }}
+          </button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+            pReorderableColumn
+          >
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-120px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td>
+            <a
+              class="btn btn-icon btn-sm btn-warning"
+              [ngClass]="{
+          'disabled-link btn-light-warning': !getRoute(rowData?.DocType),
+        }"
+              [routerLink]="
+                rowData?.DocType === 7 || rowData?.DocType === 9
+                  ? [
+                      getRoute(rowData?.DocType),
+                      rowData.DocNo,
+                      rowData.BranchId,
+                      rowData.DocType
+                    ]
+                  : [
+                      getRoute(rowData?.DocType),
+                      rowData.DocNo,
+                      rowData.BranchId
+                    ]
+              "
+              target="_blank"
+            >
+              <i class="fa fa-solid fa-eye fs-4"></i>
+            </a>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div
+    class="my-9"
+    *ngIf="
+      filterForm.get('isPaged')!.value && treasuryStatementList?.length! > 10
+    "
+  >
+    <ngb-pagination
+      [collectionSize]="treasuryStatementList.length"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="10"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

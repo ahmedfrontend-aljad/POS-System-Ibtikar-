@@ -1,0 +1,166 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "clientReport" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [isReadOnly]="filterForm.get('clientId')!.value || filterForm.get('groupId')!.value"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('salesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="clientGroups"
+        [hasMultipleLabels]="true"
+        [label]="'clientGroup'"
+        [placeholder]="'clientGroup'"
+        [isReadOnly]="filterForm.get('clientId')!.value || filterForm.get('salesManId')!.value"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('groupId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="clientsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [isReadOnly]="filterForm.get('salesManId')!.value || filterForm.get('groupId')!.value"
+        [placeholder]="'clientName'"
+        [label]="'clientName'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('clientId')!"
+      ></app-ebtikar-select>
+    </div>
+    <!-- <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="paymentTypes"
+        [hasStaticValues]="true"
+        [placeholder]="'paymentType'"
+        [label]="'paymentType'"
+        [bindValue]="'value'"
+        [bindLabel]="'name'"
+        [control]="filterForm.get('payment')!"
+      ></app-ebtikar-select>
+    </div> -->
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="
+      !filterForm.get('clientId')!.value &&
+      !filterForm.get('salesManId')!.value &&
+      !filterForm.get('groupId')!.value
+    "
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="
+      !filterForm.get('clientId')!.value &&
+      !filterForm.get('salesManId')!.value &&
+      !filterForm.get('groupId')!.value
+    "
+      class="btn btn-primary me-5"
+      (click)="openPrintPreview()"
+    >
+      {{ "print" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="
+      !filterForm.get('clientId')!.value &&
+      !filterForm.get('salesManId')!.value &&
+      !filterForm.get('groupId')!.value
+    "
+      class="btn btn-success me-5"
+      (click)="exportToExcel()"
+    >
+      <i class="fas fa-file-excel me-2"></i>
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th> {{ "ClientName" | translate }} </th>
+          <th> {{ "Balance" | translate }} </th>
+          <th> {{ "SalesManName" | translate }} </th>
+          <th> {{ "Phone" | translate }} </th>
+          <th> {{ "LastPayment" | translate }} </th>
+          <th> {{ "LastPaymentDate" | translate }} </th>
+          <th> {{ "LastReturn" | translate }} </th>
+          <th> {{ "LastReturnDate" | translate }} </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of clientReport">
+          <td>{{ item.ClientName }}</td>
+          <td>{{ item.Balance | number:'1.2-2' }}</td>
+          <td>{{ item.SalesManName }}</td>
+          <td>{{ item.Phone }}</td>
+          <td>{{ item.LastPayment | number:'1.2-2' }}</td>
+          <td>{{ item.LastPaymentDate | date:'shortDate' }}</td>
+          <td>{{ item.LastReturn | number:'1.2-2' }}</td>
+          <td>{{ item.LastReturnDate | date:'shortDate' }}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="total-row" style="background-color: #e8f0fe; font-weight: bold;">
+          <td>{{ 'total' | translate }}</td>
+          <td>{{ totals.Balance | number:'1.2-2' }}</td>
+          <td colspan="6"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "payrollDisbursement" | translate }}
+    </h1>
+  </div>
+</div>
+
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-6">
+      <app-ebtikar-select
+        class="w-100"
+        [items]="branches"
+        [bindLabel]="'NameAr'"
+        [bindValue]="'Id'"
+        [placeholder]="'branch'"
+        [label]="'branch'"
+        [control]="filterForm.get('BranchId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-select
+      [items]="financialYear"
+      [bindValue]="'NameAr'"
+      [bindLabel]="'NameAr'"
+      [placeholder]="'accountingPeriod'"
+      [label]="'accountingPeriod'"
+      [control]="filterForm.get('AccountingPeriod')!"
+    ></app-ebtikar-select>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button pButton [disabled]="filterForm.invalid" class="btn btn-primary me-5" (click)="applyFilter()">{{ 'apply' | translate }}</button>
+    <button pButton class="btn btn-primary me-5" (click)="openPrintPreview()">{{ 'print' | translate }}</button>
+    <button pButton class="btn btn-success" (click)="createPayroll()">{{ 'createPayroll' | translate }}</button>
+  </div>
+</form>
+
+<p-table
+  [value]="payrollData"
+  styleClass="p-datatable-gridlines p-datatable-striped"
+  [rows]="10"
+  [paginator]="true"
+  [rowsPerPageOptions]="[10, 20, 30, 40]"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th>{{ 'employeeName' | translate }}</th>
+      <th>{{ 'BasicSalary' | translate }}</th>
+      <th>{{ 'loans' | translate }}</th>
+      <th>{{ 'AllowenecForEmployee' | translate }}</th>
+      <th>{{ 'AllowancesDetails' | translate }}</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td>{{ row.EmployeeName }}</td>
+      <td>{{ row.Salary }}</td>
+      <td>{{ row.TotalLoan | formatValue }}</td>
+      <td>{{ row.AllowanceSum | formatValue }}</td>
+      <td>
+        <button pButton icon="pi pi-info-circle" (click)="showAllowanceDetails(row.Allowances)" [disabled]="!row.Allowances?.length"></button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="5">{{ 'noDataFound' | translate }}</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-dialog header="{{ 'allowanceDetails' | translate }}" [(visible)]="showAllowanceDialog" [modal]="true" [style]="{width: '50vw'}">
+  <p-table [value]="selectedAllowances" styleClass="p-datatable-gridlines p-datatable-striped">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'allowanceName' | translate }}</th>
+        <th>{{ 'allowanceValue' | translate }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-allowance>
+      <tr>
+        <td>{{ allowance.AllowanceName }}</td>
+        <td>{{ allowance.AllowanceValue | formatValue }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="2">{{ 'noAllowances' | translate }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>

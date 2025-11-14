@@ -1,0 +1,187 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/screens-settings'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{
+          screenSetting
+            ? helpers.getTranslatedName(screenSetting?.entity)
+            : ("addNew" | translate)
+        }}
+      </h1>
+    </div>
+  </div>
+</div>
+<form [formGroup]="screenSettingForm">
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="screenSettingForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="branches"
+            [groupBy]="'selectAllGroup'"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'branches'"
+            [label]="'branches'"
+            [bindValue]="'Id'"
+            [control]="screenSettingForm.get('branches')!"
+            (emitAdded)="addBranches($event)"
+            (emitRemoved)="removedBranches($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="employees"
+            [groupBy]="'selectAllGroup'"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'employees'"
+            [label]="'employees'"
+            [bindValue]="'Id'"
+            [control]="screenSettingForm.get('employees')!"
+            (emitAdded)="addEmployees($event)"
+            (emitRemoved)="removedEmployees($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="screenTypes"
+            [label]="'chooseEntryScreen'"
+            [placeholder]="'chooseEntryScreen'"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [clearable]="false"
+            [control]="screenSettingForm.get('chooseEntryScreen')!"
+            (emitChanged)="changeScreenType($event)"
+          ></app-ebtikar-select>
+        </div>
+
+        @if(screenSettingForm.get('chooseEntryScreen')!.value === 1){
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'symbol'"
+            [placeholder]="'symbol'"
+            [control]="screenSettingForm.get('saleSymbole')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'No'"
+            [placeholder]="'No'"
+            [control]="screenSettingForm.get('saleNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-3">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="saleNotAffectStorage"
+              formControlName="saleNotAffectStorage"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="saleNotAffectStorage"
+            >
+              {{ "saleNotAffectStorage" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="priceIncludesTax"
+              formControlName="salePriceIncluded"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="priceIncludesTax"
+            >
+              {{ "priceIncludesTax" | translate }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="accTreeAccountsData"
+            [serverSearch]="true"
+            [apiUrl]="accountsApi"
+            [searchBy]="'AccName'"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [placeholder]="'teacherAccount'"
+            [label]="'teacherAccount'"
+            [bindValue]="'Id'"
+            [control]="screenSettingForm.get('clientsAccountID')!"
+            (emitChanged)="selectAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        } @if(screenSettingForm.get('chooseEntryScreen')!.value === 2) {
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'symbol'"
+            [placeholder]="'symbol'"
+            [control]="screenSettingForm.get('buySymbole')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'No'"
+            [placeholder]="'No'"
+            [control]="screenSettingForm.get('buyNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="buyNotAffectStorage"
+              formControlName="buyNotAffectStorage"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="buyNotAffectStorage"
+            >
+              {{ "buyNotAffectStorage" | translate }}
+            </label>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="screenSettingForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

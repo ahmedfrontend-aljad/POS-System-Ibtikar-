@@ -1,0 +1,389 @@
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-3">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'number'"
+        [label]="'DocNo'"
+        [placeholder]="'DocNo'"
+        [control]="filterForm.get('DocNo')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="screensSettings"
+        [hasMultipleLabels]="true"
+        [placeholder]="'screensSettings'"
+        [label]="'screensSettings'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('ScreenSetingId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="paymentTypes"
+        [hasStaticValues]="true"
+        [placeholder]="'paymentType'"
+        [label]="'paymentType'"
+        [bindValue]="'value'"
+        [bindLabel]="'name'"
+        [control]="filterForm.get('paymentType')!"
+      ></app-ebtikar-select>
+    </div>
+    @if(isPosPage && helpers.getItemFromLocalStorage( USER_PROFILE
+    )?.BranchSettings?.WorkWithRestaurants){
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="driversApi"
+        [responsePath]="'Obj'"
+        [placeholder]="'drivers'"
+        [label]="'drivers'"
+        [bindValue]="'Id'"
+        [bindLabel]="'NameAr'"
+        [control]="filterForm.get('driverId')!"
+      ></app-ebtikar-select>
+    </div>
+    } @if (helpers.getItemFromLocalStorage(USER_PROFILE).RoleId === 2) {
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'UserBranchId'"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [control]="filterForm.get('branchIds')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('SalesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    }
+
+    <div class="col-md-3 d-flex">
+      <app-ebtikar-select
+        class="w-100"
+        [apiUrl]="clientsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [customData]="customClient"
+        [hasMultipleLabels]="true"
+        [placeholder]="'clientName'"
+        [label]="'clientName'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('clientId')!"
+      ></app-ebtikar-select>
+    </div>
+
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'text'"
+        [label]="'clientMobile'"
+        [placeholder]="'clientMobile'"
+        [control]="filterForm.get('clientPhone')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-1 d-flex align-items-center">
+      <div class="d-flex align-items-center gap-2 mt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="ismobile"
+          formControlName="ismobile"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="ismobile"
+        >
+          {{ "mobileInvoices" | translate }}
+        </label>
+      </div>
+    </div>
+    @if(helpers.getItemFromLocalStorage( USER_PROFILE
+    )?.BranchSettings?.WbLaundary){
+    <div class="col-md-1 d-flex align-items-center">
+      <div class="d-flex align-items-center gap-2 mt-5">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="isDelivered"
+          formControlName="isDelivered"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold"
+          for="isDelivered"
+        >
+          {{ "isDelivered" | translate }}
+        </label>
+      </div>
+    </div>
+    }
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+<!-- *ngxPermissionsOnly="'SaleInvoice-GetAll'" -->
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="invoices"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      [expandedRowKeys]="expandedRows"
+      dataKey="Id"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center mb-3">
+          <span
+            *ngIf="helpers.checkIfAdmin()"
+            class="p-input-icon-left me-auto"
+          >
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <button
+            class="btn btn-secondary ms-3"
+            type="button"
+            (click)="menu.toggle($event)"
+          >
+            <span
+              class="svg-icon svg-icon-2"
+              [inlineSVG]="'./assets/media/icons/duotune/arrows/arr078.svg'"
+            ></span>
+            {{ "export" | translate }}
+          </button>
+          <p-menu
+            #menu
+            [model]="exportList"
+            [popup]="true"
+            [appendTo]="'body'"
+          />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th
+            *ngIf="
+              this.helpers.getItemFromLocalStorage(USER_PROFILE)?.BranchSettings
+                ?.IsGold
+            "
+            class="bg-primary"
+            style="width: 5rem"
+          ></th>
+          @for (column of columns; track $index) {
+          <th
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+            pReorderableColumn
+          >
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-250px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-columns="columns"
+        let-expanded="expanded"
+      >
+        <tr>
+          <td
+            class="text-center"
+            *ngIf="
+              this.helpers.getItemFromLocalStorage(USER_PROFILE)?.BranchSettings
+                ?.IsGold
+            "
+          >
+            <a [pRowToggler]="rowData" class="cursor-pointer">
+              <i
+                class="fs-3 text-primary"
+                [ngClass]="
+                  expanded
+                    ? 'fa fa-chevron-circle-down'
+                    : 'fa fa-chevron-circle-right'
+                "
+              >
+              </i>
+            </a>
+          </td>
+          @for (col of columns; track $index) {
+          <td>
+            {{
+              col.field === "PaymentType"
+                ? (helpers.getPaymentTypeValue(rowData[col.field]) | translate)
+                : (rowData[col.field] | formatValue)
+            }}
+          </td>
+          }
+          <td>
+            <!-- helpers.getItemFromLocalStorage('USER_PROFILE')?.BranchSettings?.WbPos    -->
+            <a
+              class="btn btn-icon btn-light-warning"
+              [routerLink]="[
+                isPosPage ? '/pos' : '/sales-invoice',
+                rowData.DocNo,
+                rowData.BranchId
+              ]"
+            >
+              <i class="fa fa-solid fa-eye fs-4"></i>
+            </a>
+            <!-- *ngxPermissionsOnly="'SaleInvoice-Print'" -->
+            <button
+              class="btn btn-icon btn-info mx-3"
+              (click)="openReport(rowData)"
+            >
+              <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            </button>
+            @if(router.url.includes('pos') && helpers.getItemFromLocalStorage(
+            USER_PROFILE )?.BranchSettings?.WbLaundary){
+            <button
+              type="button"
+              [disabled]="rowData.IsDelivered"
+              class="btn btn-icon btn-success me-3"
+              (click)="deliverInvoice(rowData.Id)"
+            >
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+            }
+
+            <p-menu appendTo="body" #menu [model]="printOptions" [popup]="true">
+              <ng-template pTemplate="item" let-item>
+                <a
+                  class="flex align-items-center p-menuitem-link fs-4"
+                  (click)="openReport(rowData, item.value)"
+                >
+                  <span [class]="item.icon"></span>
+                  <span class="ms-2">{{ item.label }}</span>
+                </a>
+              </ng-template>
+            </p-menu>
+            <button
+              class="btn btn-icon btn-secondary"
+              (click)="menu.toggle($event)"
+            >
+              <i class="fa fa-ellipsis"></i>
+            </button>
+
+            <!-- *ngxPermissionsOnly="'SaleInvoice-Delete'" -->
+            <button
+              *ngIf="
+                helpers.getItemFromLocalStorage(USER_PROFILE)?.UserName ===
+                'AbtkarAdmin'
+              "
+              class="btn btn-icon btn-danger ms-3"
+              (click)="delete(rowData)"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      @if ( this.helpers.getItemFromLocalStorage(USER_PROFILE)?.BranchSettings
+      ?.IsGold ) {
+      <ng-template pTemplate="rowexpansion" let-product let-columns="columns">
+        <tr>
+          <td [attr.colspan]="columns.length + 2">
+            <table class="table mb-0">
+              <thead class="border-bottom border-secondary">
+                <th class="fw-bold fs-5 pb-3">{{ "caliber" | translate }}</th>
+                <th class="fw-bold fs-5 pb-3">{{ "total" | translate }}</th>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of product.UnitSums">
+                  <td class="border-top border-secondary">
+                    {{ item.UnitName }}
+                  </td>
+                  <td class="border-top border-secondary">
+                    {{ item.TotalSum }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </ng-template>
+      }
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pageSize">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount!"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

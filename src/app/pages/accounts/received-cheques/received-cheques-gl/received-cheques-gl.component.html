@@ -1,0 +1,135 @@
+<div
+  class="offcanvs-header d-flex justify-content-between align-items-center flex-wrap"
+>
+  <h3 class="offcanvs-title fw-bolder text-dark">
+    {{ "displayRestrictions" | translate }}
+  </h3>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeDrawer.close()"
+  ></button>
+</div>
+
+<div class="offcanvs-body pt-0">
+  <div class="h-100 overflow-auto">
+    <ul
+      ngbNav
+      #nav="ngbNav"
+      class="nav-tabs border-0 justify-content-center mb-3 mt-6"
+    >
+      @for (item of gl; track $index;) {
+      <li [ngbNavItem]="item.Id">
+        <a
+          ngbNavLink
+          class="nav-link btn btn-sm btn-color-muted btn-active-primary fw-bold px-4 me-1"
+          (click)="getGlInfo(item)"
+        >
+          {{ "restrictionsNo" | translate }} - {{ item.Id }}</a
+        >
+        <ng-template ngbNavContent>
+          <div class="row g-5 mt-3">
+            <div class="col-md-3">
+              <app-ebtikar-input
+                class="disabled-form"
+                [type]="'number'"
+                [readonly]="true"
+                [placeholder]="'CrAmountTotal'"
+                [label]="'CrAmountTotal'"
+                [control]="totalCredit!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="col-md-3">
+              <app-ebtikar-input
+                class="disabled-form"
+                [type]="'number'"
+                [readonly]="true"
+                [placeholder]="'DrAmountTotal'"
+                [label]="'DrAmountTotal'"
+                [control]="totalDebt!"
+              ></app-ebtikar-input>
+            </div>
+          </div>
+          <p-table
+            #dt
+            [value]="item?.GlDetails"
+            styleClass="p-datatable-gridlines p-datatable-striped "
+            [columns]="_selectedColumns"
+            [stateKey]="tableStorage"
+            columnResizeMode="expand"
+          >
+            <ng-template pTemplate="caption">
+              <div class="d-flex align-items-center">
+                <span class="p-input-icon-left me-auto">
+                  <p-button
+                    class="btn btn-ifo"
+                    (click)="tableService.openMultiselect(ms1)"
+                    >{{ "hideShowColumns" | translate }}</p-button
+                  >
+                  <p-multiSelect
+                    #ms1
+                    appendTo="body"
+                    [options]="allColumns"
+                    [(ngModel)]="changedColumns"
+                    optionLabel="translatedName"
+                    filterBy="translatedName"
+                    (onPanelHide)="helpers.showOverlay.set(false)"
+                    (onChange)="changeInHideShow($event)"
+                  >
+                  </p-multiSelect>
+                </span>
+                <button
+                  *ngIf="item?.GlDetails?.length"
+                  class="btn btn-secondary"
+                  (click)="export()"
+                >
+                  <span
+                    class="svg-icon svg-icon-2"
+                    [inlineSVG]="
+                      './assets/media/icons/duotune/arrows/arr078.svg'
+                    "
+                  ></span>
+                  {{ "export" | translate }}
+                </button>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="header" let-columns>
+              <tr>
+                @for (column of columns; track $index) {
+                <th class="bg-primary fw-bolder text-white fs-5">
+                  {{ column.header | translate }}
+                </th>
+                }
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-rowData let-columns="columns">
+              <tr>
+                @for (col of columns; track $index) {
+                <td>{{ rowData[col.field] | formatValue }}</td>
+                }
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage" let-columns>
+              <tr>
+                <td [attr.colspan]="columns?.length + 1">
+                  {{ "noDataFound" | translate }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </ng-template>
+      </li>
+      }
+    </ul>
+    <div [ngbNavOutlet]="nav"></div>
+  </div>
+</div>
+
+<div class="offcanvs-footer p-5 pt-0 text-center">
+  <div class="d-flex justify-content-end">
+    <button class="btn btn-light" (click)="activeDrawer.close()">
+      {{ "close" | translate }}
+    </button>
+  </div>
+</div>

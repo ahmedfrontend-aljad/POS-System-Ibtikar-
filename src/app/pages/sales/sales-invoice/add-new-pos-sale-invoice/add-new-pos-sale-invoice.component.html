@@ -1,0 +1,751 @@
+<div class="app-toolbar mb-3 d-flex align-items-center w-100">
+  <div class="me-3">
+    <a
+      routerLink="active"
+      [routerLink]="workWithRestaurants ? '/restaurant/dashboard' : '/pos'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div
+    class="page-title d-flex flex-column justify-content-center flex-wrap me-auto"
+  >
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{
+        saleInvoice
+          ? ("salesInvoice" | translate) + " " + saleInvoice?.inv?.DocNo
+          : ("addNew" | translate)
+      }}
+    </h1>
+  </div>
+  <div
+    *ngIf="this.tableName !== ''"
+    class="page-title d-flex flex-column justify-content-center flex-wrap me-auto"
+  >
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ this.tableName }}
+    </h1>
+  </div>
+  <button
+    type="button"
+    class="btn btn-icon btn-sm btn-light-warning"
+    (click)="toggleDetailsSection()"
+  >
+    <i class="fa fa-sliders fs-3"></i>
+  </button>
+  <button
+    *ngIf="saleInvoice && !saleInvoice?.inv?.Status"
+    type="button"
+    class="btn btn-info mx-3"
+    (click)="openRestrictionsDetails()"
+  >
+    {{ "displayRestrictions" | translate }}
+  </button>
+  <button
+    *ngIf="
+      helpers.getItemFromLocalStorage(userProfile)?.BranchSettings
+        ?.IsMustOpenShift
+    "
+    type="button"
+    class="btn btn-success ms-3"
+    (click)="openShiftDetails()"
+  >
+    {{ "shiftInfo" | translate }}
+  </button>
+  <button
+    *ngIf="!invoiceInitObj?.IsGold"
+    type="button"
+    class="btn btn-dark ms-3"
+    (click)="openNotesClassificationsDrawer()"
+  >
+    {{ "classifications" | translate }}
+  </button>
+</div>
+<div class="row">
+  <div class="col-md-2">
+    <button
+      *ngIf="workWithRestaurants && saleInvoice"
+      type="button"
+      class="btn btn-dark ms-3"
+      (click)="updateTable()"
+    >
+      {{ "transferTable" | translate }}
+    </button>
+  </div>
+  <div class="col-md-2" *ngIf="updateTableInput && saleInvoice">
+    <app-ebtikar-select
+      [items]="tables"
+      [hasMultipleLabels]="true"
+      [placeholder]="'table'"
+      [bindValue]="'Id'"
+      [control]="posSaleInvoiceForm.get('updatedTableId')!"
+    ></app-ebtikar-select>
+  </div>
+  <div
+    class="col-md-2"
+    *ngIf="
+      updateTableInput && posSaleInvoiceForm.get('updatedTableId')?.value !== 0
+    "
+  >
+    <button
+      *ngIf="workWithRestaurants"
+      type="button"
+      class="btn btn-dark ms-3"
+      (click)="saveUpdateTable()"
+    >
+      {{ "save" | translate }}
+    </button>
+  </div>
+</div>
+
+<form [formGroup]="posSaleInvoiceForm">
+  <div class="card mb-5" *ngIf="showSideDetails()">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-4">
+          <h3 class="fw-bold text-gray-800">{{ "posType" | translate }}</h3>
+          <div class="d-flex gap-3">
+            <label
+              class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+              [class.active]="posSaleInvoiceForm.get('posType')!.value === 1"
+            >
+              <input
+                class="btn-check"
+                type="radio"
+                name="posType"
+                [value]="1"
+                formControlName="posType"
+              />
+              <span class="fs-7 fw-bold d-block">{{ "pos" | translate }}</span>
+            </label>
+            <label
+              *ngIf="workWithRestaurants"
+              class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+              [class.active]="posSaleInvoiceForm.get('posType')!.value === 2"
+            >
+              <input
+                class="btn-check"
+                type="radio"
+                name="posType"
+                [value]="2"
+                formControlName="posType"
+              />
+              <span class="fs-7 fw-bold d-block">{{
+                "banquet" | translate
+              }}</span>
+            </label>
+          </div>
+        </div>
+        <div
+          class="col-md-4"
+          *ngIf="
+            workWithRestaurants &&
+            posSaleInvoiceForm.get('posType')!.value === 2
+          "
+        >
+          <app-ebtikar-input
+            [type]="'dateTimepicker'"
+            [label]="'banquetDate'"
+            [placeholder]="'banquetDate'"
+            [control]="posSaleInvoiceForm.get('banquetDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <div class="w-100 d-flex">
+            <!-- <app-ebtikar-select
+              class="w-100"
+              [items]="invoiceInitObj.clients"
+              [hasMultipleLabels]="true"
+              [label]="'clientName'"
+              [placeholder]="'clientName'"
+              [bindValue]="'Id'"
+              [control]="posSaleInvoiceForm.get('clientId')!"
+              (emitChanged)="changeClient($event)"
+            ></app-ebtikar-select> -->
+            <app-ebtikar-select
+            class="w-100"
+            [apiUrl]="clientsApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [customData]="customClient"
+            [hasMultipleLabels]="true"
+            [placeholder]="'clientName'"
+            [label]="'clientName'"
+            [bindValue]="'Id'"
+            [searchBy]="'trim'"
+            [control]="posSaleInvoiceForm.get('clientId')!"
+            (emitChanged)="changeClient($event)"
+          ></app-ebtikar-select>
+            <a
+              class="btn btn-icon btn-warning align-self-end ms-2 flex-grow-1"
+              (click)="openClientShortCut()"
+            >
+              <i class="fa-solid fa-plus text-white"></i>
+            </a>
+          </div>
+        </div>
+        @if(workWithRestaurants){
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [apiUrl]="driversApi"
+            [responsePath]="'Obj'"
+            [placeholder]="'drivers'"
+            [label]="'drivers'"
+            [bindValue]="'Id'"
+            [bindLabel]="'NameAr'"
+            [control]="posSaleInvoiceForm.get('driverId')!"
+          ></app-ebtikar-select>
+        </div>
+        }
+
+        <!-- <div class="col-md-4">
+          <app-ebtikar-select
+            [items]="salesPersons"
+            [hasMultipleLabels]="true"
+            [placeholder]="'salesPerson'"
+            [label]="'salesPerson'"
+            [bindValue]="'Id'"
+            [control]="posSaleInvoiceForm.get('salesManId')!"
+          ></app-ebtikar-select>
+        </div> -->
+        <!-- <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'dateTimepicker'"
+            [label]="'date'"
+            [placeholder]="'date'"
+            [control]="posSaleInvoiceForm.get('docDate')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <div class="col-4">
+          <!-- [label]="'notes'" -->
+          <app-ebtikar-input
+            [label]="'notes'"
+            [placeholder]="'notes'"
+            [control]="posSaleInvoiceForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row g-3 mt-5">
+    <div class="col-md-6">
+      <div class="row">
+        <!-- قسم الأصناف (Items) على اليسار -->
+        <div class="col-md-9">
+          <div
+            class="card border-0 shadow-none"
+            style="background: none !important"
+          >
+            <div class="card-body pt-0 px-2">
+              <div class="d-flex align-items-center mb-6">
+                <h3 class="fw-bold text-gray-800">{{ "items" | translate }}</h3>
+                <div class="position-relative ms-auto">
+                  <span
+                    [inlineSVG]="
+                      './assets/media/icons/duotune/general/gen021.svg'
+                    "
+                    class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+                  ></span>
+                  <input
+                    type="text"
+                    class="form-control ps-14"
+                    [formControl]="itemsSearchControl"
+                    [placeholder]="'search' | translate"
+                  />
+                </div>
+              </div>
+              <div
+                *ngIf="filteredItems?.length"
+                class="d-grid gap-5"
+                style="
+                  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                "
+              >
+                <div
+                  class="card shadow"
+                  style="height: auto"
+                  *ngFor="
+                    let item of helpers.getPaginatedList(pageNo, filteredItems)
+                  "
+                >
+                  <div class="card-body text-center p-2">
+                    <!-- تصغير الصورة والحجم الكلي -->
+                    <img
+                      [src]="(getItemImage(item) | imageTransform) || posImage"
+                      class="rounded-3 mb-3 w-50 h-50px object-fit-cover"
+                    />
+                    <h2
+                      class="text-center fw-bold text-gray-800 cursor-pointer text-hover-primary fs-7 my-2"
+                    >
+                      {{
+                        item.NameEn
+                          ? item.NameAr + " - " + item.NameEn
+                          : item.NameAr
+                      }}
+                    </h2>
+                    <div
+                      class="w-100 d-flex gap-1 align-items-center justify-content-center flex-wrap"
+                    >
+                      <button
+                        *ngFor="let itemUnit of item?.ItemUnits"
+                        type="button"
+                        class="btn btn-light-primary btn-xs"
+                        (click)="addNewLine(itemUnit, item)"
+                      >
+                        {{ itemUnit?.UnitName }} |
+                        {{ itemUnit.Price.toFixed(3) }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="my-9" *ngIf="filteredItems?.length! > 10">
+                <ngb-pagination
+                  [collectionSize]="filteredItems.length"
+                  [(page)]="pageNo"
+                  [maxSize]="3"
+                  [rotate]="true"
+                  [boundaryLinks]="true"
+                  [pageSize]="10"
+                  (pageChange)="page($event)"
+                ></ngb-pagination>
+              </div>
+              <div *ngIf="!filteredItems?.length">
+                <p class="text-primary text-center fw-bold fs-2 mt-5">
+                  {{ "noItems" | translate }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- قسم المجموعات (Groups) على اليمين مع Scroll عمودي -->
+        <div class="col-md-3">
+          <div
+            class="card border-0 shadow-none"
+            style="background: none !important"
+          >
+            <div class="card-body pt-0 px-2">
+              <!-- <div class="d-flex align-items-center mb-3">
+                <h3 class="fw-bold text-gray-800">{{ "itemGroups" | translate }}</h3>
+                <div class="position-relative ms-auto">
+                  <span
+                    [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                    class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+                  ></span>
+                  <input
+                    type="text"
+                    class="form-control ps-14"
+                    [formControl]="groupsSearchControl"
+                    [placeholder]="'search' | translate"
+                  />
+                </div>
+              </div> -->
+              <div style="max-height: 600px; overflow-y: auto">
+                <div
+                  class="mb-3"
+                  *ngFor="
+                    let group of filteredGroups;
+                    let i = index;
+                    trackBy: trackBy
+                  "
+                >
+                  <a
+                    class="card rounded-5 cursor-pointer border border-3 border-secondary border-active-primary d-flex justify-content-center align-items-center text-gray-800 text-hover-primary py-5"
+                    [class.active]="activeGroup === i + 1"
+                    (click)="getItemsInGroup(group, i)"
+                  >
+                    <h2 class="fw-semibold fs-6 text-center">
+                      {{
+                        group.NameEn
+                          ? group.NameAr + " - " + group.NameEn
+                          : group.NameAr
+                      }}
+                    </h2>
+                  </a>
+                </div>
+              </div>
+              <div *ngIf="!filteredGroups?.length" class="p-5">
+                <p class="text-primary text-center fw-bold fs-2 mt-5">
+                  {{ "noGroups" | translate }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title fw-bold text-gray-800 fs-1">
+            {{ "items" | translate }}
+          </h3>
+          <div class="card-toolbar">
+            <button
+              type="button"
+              class="btn btn-sm btn-light-danger"
+              (click)="deleteAllLines()"
+            >
+              {{ "deleteAll" | translate }}
+            </button>
+          </div>
+        </div>
+        <div class="card-body pt-0 px-3">
+          <div
+            class="table-responsive mb-15"
+            style="overflow-y: auto; max-height: 500px"
+          >
+            <table class="table align-middle gs-0 gy-4 my-0">
+              <thead>
+                <tr>
+                  <th class="min-w-155px">{{ "item" | translate }}</th>
+                  <th class="min-w-70px text-center">
+                    {{ "Quantity" | translate }}
+                  </th>
+                  <th class="min-w-70px text-center">
+                    {{ "price" | translate }}
+                  </th>
+                  <th class="min-w-70px text-center">
+                    {{ "priceIncludeVat" | translate }}
+                  </th>
+                  <th class="min-w-70px text-center">
+                    {{ "discount" | translate }}
+                  </th>
+                  <th class="min-w-90px text-center" *ngIf="showWeightCol">
+                    {{ "weight" | translate }}
+                  </th>
+                  <th class="min-w-90px text-center">
+                    {{ "TotalPrice" | translate }}
+                  </th>
+                  <th class="min-w-90px text-center">
+                    {{ "Notes" | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngIf="linesArray?.value?.length; else noData"
+                  formArrayName="saleInvoiceDetails"
+                >
+                  <tr
+                    *ngFor="let row of linesArray?.controls; let i = index"
+                    [formGroupName]="i"
+                  >
+                    <td class="pe-0">
+                      <div class="d-flex align-items-center">
+                        <!-- <img
+                          src="assets/media/food1.jpg"
+                          class="w-50px h-50px rounded-3 me-3"
+                          alt=""
+                        /> -->
+                        <span
+                          class="fw-bold text-gray-800 cursor-pointer text-hover-primary fs-6 me-1"
+                          >{{ row.get("itemName")!.value }}</span
+                        >
+                      </div>
+                    </td>
+                    <td class="pe-0">
+                      <div class="d-flex align-items-center">
+                        <app-ebtikar-input
+                          [type]="'number'"
+                          [control]="linesArray.controls[i].get('quantity')!"
+                          (emitChanged)="
+                            posSaleInvoiceForm.get('workByPriceWithVat')!.value
+                              ? priceIncludeVatNew(i)
+                              : newInvoiceCalc(i)
+                          "
+                        ></app-ebtikar-input>
+                      </div>
+                    </td>
+                    <td class="pe-0">
+                      <app-ebtikar-input
+                        [class.disabled-form]="
+                          posSaleInvoiceForm.get('workByPriceWithVat')!.value
+                        "
+                        [readonly]="
+                          posSaleInvoiceForm.get('workByPriceWithVat')!.value
+                        "
+                        [type]="'number'"
+                        [control]="linesArray.controls[i].get('price')!"
+                        (emitChanged)="changeInlinePrice(i)"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td class="pe-0">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [placeholder]="'priceIncludeVat'"
+                        [control]="
+                          linesArray.controls[i].get('priceIncludeVat')!
+                        "
+                        (emitChanged)="priceIncludeVatNew(i)"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td class="pe-0">
+                      <app-ebtikar-input
+                        [class.disabled-form]="
+                          posSaleInvoiceForm.get('workByPriceWithVat')!.value
+                        "
+                        [readonly]="
+                          posSaleInvoiceForm.get('workByPriceWithVat')!.value
+                        "
+                        [type]="'number'"
+                        [control]="linesArray.controls[i].get('discount')!"
+                        (emitChanged)="
+                          appliedDiscount = 'lineDiscount';
+                          changeLineDiscount(i)
+                        "
+                      ></app-ebtikar-input>
+                    </td>
+                    <td class="pe-0" *ngIf="showWeightCol">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [control]="linesArray.controls[i].get('weight')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td class="pe-0">
+                      <app-ebtikar-input
+                        [type]="'number'"
+                        [control]="
+                          linesArray.controls[i].get('totalPriceAfterVat')!
+                        "
+                        (emitChanged)="applyTotalAfterVatScreenSetting(i)"
+                      ></app-ebtikar-input>
+                    </td>
+                    <td class="pe-0">
+                      <app-ebtikar-input
+                        [type]="'text'"
+                        [control]="linesArray.controls[i].get('notes')!"
+                      ></app-ebtikar-input>
+                    </td>
+                    <!-- إضافة زرين + و - -->
+                    <td class="pe-0 text-center">
+                      <div class="d-flex justify-content-center gap-2">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-icon btn-success"
+                          (click)="increaseQuantity(i)"
+                        >
+                          <i class="fas fa-plus"></i>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-icon btn-danger"
+                          (click)="decreaseQuantity(i)"
+                        >
+                          <i class="fas fa-minus"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+                <ng-template #noData>
+                  <tr>
+                    <td colspan="4" align="center">
+                      {{ "noItems" | translate }}
+                    </td>
+                  </tr>
+                </ng-template>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="d-flex flex-stack bg-success rounded-3 p-6">
+              <div class="fs-6 fw-bold text-white">
+                <span class="d-block lh-1 mb-2">{{
+                  "totalPriceBeforeVat" | translate
+                }}</span>
+                <span class="d-block mb-2">{{ "TotalDisc" | translate }}</span>
+                <span class="d-block mb-2">{{
+                  "TobagoVatAmount" | translate
+                }}</span>
+                <span class="d-block mb-9">{{ "TotalVat" | translate }}</span>
+                <span class="d-block fs-2qx lh-1">{{
+                  "TotalPrice" | translate
+                }}</span>
+              </div>
+              <div class="fs-6 fw-bold text-white text-end">
+                <span class="d-block lh-1 mb-2">
+                  {{ posSaleInvoiceForm.get("totalInvoiceAfterDisc")!.value }}
+                </span>
+                <span class="d-block mb-2">
+                  {{ posSaleInvoiceForm.get("totalDisc")!.value }}
+                </span>
+                <span class="d-block mb-2">
+                  {{ posSaleInvoiceForm.get("tobagoVatAmount")!.value }}
+                </span>
+                <span class="d-block mb-9">
+                  {{ posSaleInvoiceForm.get("totalInvoiceVatAmount")!.value }}
+                </span>
+                <span class="d-block fs-2x lh-1"
+                  >{{ posSaleInvoiceForm.get("totalInvoiceAfterVat")!.value }}
+                </span>
+              </div>
+            </div>
+            <div class="row mt-5 mb-9">
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [type]="'number'"
+                  [label]="'discount'"
+                  [placeholder]="'discount'"
+                  [control]="posSaleInvoiceForm.get('totalDisc')!"
+                  (emitChanged)="
+                    appliedDiscount = 'totalDisc';
+                    applyInvoiceTotalDiscountVal()
+                  "
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [type]="'number'"
+                  [label]="'DiscountPercent'"
+                  [placeholder]="'DiscountPercent'"
+                  [control]="posSaleInvoiceForm.get('totalDiscRate')!"
+                  (emitChanged)="
+                    appliedDiscount = 'totalDiscRate';
+                    changeInInvoiceTotalDiscPercent()
+                  "
+                ></app-ebtikar-input>
+              </div>
+            </div>
+            <div class="m-0 mt-5">
+              <h1 class="fw-bold text-gray-800 fs-1 mb-5">
+                {{ "paymentType" | translate }}
+              </h1>
+              <div class="d-flex flex-equal gap-5 gap-xxl-9 px-0">
+                <label
+                  class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+                  [class.active]="
+                    posSaleInvoiceForm.get('paymentType')!.value === 1 &&
+                    payMethodNumber === 1
+                  "
+                >
+                  <input
+                    class="btn-check"
+                    type="radio"
+                    name="pay"
+                    value="1"
+                    (change)="paymentChange($event)"
+                  />
+                  <i class="fa fa-sack-dollar fw-bolder fs-1 mb-2"></i>
+                  <span class="fs-7 fw-bold d-block"
+                    >{{ "cash" | translate }}
+                  </span>
+                </label>
+                <label
+                  class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+                  [class.active]="
+                    posSaleInvoiceForm.get('paymentType')!.value === 1 &&
+                    payMethodNumber === 3
+                  "
+                >
+                  <input
+                    class="btn-check"
+                    type="radio"
+                    name="pay"
+                    [value]="3"
+                    (change)="paymentChange($event)"
+                  />
+                  <i class="fa fa-money-bill fw-bolder fs-1 mb-2"></i>
+                  <span class="fs-7 fw-bold d-block"
+                    >{{ "Visa" | translate }}
+                  </span>
+                </label>
+                <label
+                  class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+                  [class.active]="
+                    posSaleInvoiceForm.get('paymentType')!.value === 2 &&
+                    payMethodNumber === 2
+                  "
+                >
+                  <input
+                    class="btn-check"
+                    type="radio"
+                    name="pay"
+                    value="2"
+                    (change)="paymentChange($event)"
+                  />
+                  <i class="fa fa-credit-card fw-bolder fs-1 mb-2"></i>
+                  <span class="fs-7 fw-bold d-block"
+                    >{{ "debt" | translate }}
+                  </span>
+                </label>
+              </div>
+              <div class="w-100 my-5 d-flex gap-5">
+                <app-ebtikar-input
+                  class="w-100"
+                  [type]="'number'"
+                  [label]="'cash'"
+                  [placeholder]="'cash'"
+                  [control]="posSaleInvoiceForm.get('cash')!"
+                  (emitChanged)="changeInCash($event)"
+                ></app-ebtikar-input>
+                <app-ebtikar-input
+                  *ngIf="payMethodNumber === 2 || payMethodNumber === 3"
+                  class="w-100"
+                  [type]="'number'"
+                  [label]="'Visa'"
+                  [placeholder]="'Visa'"
+                  [control]="posSaleInvoiceForm.get('visa')!"
+                  (emitChanged)="changeInVisa($event)"
+                ></app-ebtikar-input>
+                <app-ebtikar-input
+                  *ngIf="
+                    posSaleInvoiceForm.get('paymentType')!.value === 2 &&
+                    payMethodNumber === 2
+                  "
+                  class="w-100"
+                  [type]="'number'"
+                  [label]="'debt'"
+                  [placeholder]="'debt'"
+                  [control]="posSaleInvoiceForm.get('debt')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="w-100" *ngIf="saleInvoice?.inv?.Status >= 0">
+                <app-submit-button
+                  class="w-100"
+                  [isDisabled]="posSaleInvoiceForm.invalid"
+                  [buttonText]="'save'"
+                  (btnClick)="submit()"
+                ></app-submit-button>
+              </div>
+              <div class="row mt-2">
+                <div class="col-6">
+                  <div
+                    class="w-100"
+                    *ngIf="saleInvoice?.inv?.Status >= 0 && workWithRestaurants"
+                  >
+                    <app-submit-button
+                      class="w-100"
+                      [isDisabled]="posSaleInvoiceForm.invalid"
+                      [buttonText]="'saveAndPost'"
+                      (btnClick)="saveAndPost()"
+                    ></app-submit-button>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div
+                    class="w-100"
+                    *ngIf="saleInvoice?.inv?.Status >= 0 && workWithRestaurants"
+                  >
+                    <app-submit-button
+                      class="w-100"
+                      [isDisabled]="posSaleInvoiceForm.invalid"
+                      [buttonText]="'saveAndPrint'"
+                      (btnClick)="saveAndPrint()"
+                    ></app-submit-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<div id="payment-container"></div>

@@ -1,0 +1,266 @@
+<div
+  class="offcanvs-header d-flex justify-content-between align-items-center flex-wrap"
+>
+  <h3 class="offcanvs-title fw-bolder text-dark">
+    {{ car ? helpers.getTranslatedName(car) : ("addNew" | translate) }}
+  </h3>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeDrawer.close()"
+  ></button>
+</div>
+<div class="offcanvs-body">
+  <div class="h-100 overflow-auto">
+    <form [formGroup]="carForm">
+      <div class="row m-0 g-5 mt-5">
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'code'"
+            [placeholder]="'code'"
+            [control]="carForm.get('code')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="carForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="carForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="carsModels"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [label]="'carModel'"
+            [placeholder]="'carModel'"
+            [control]="carForm.get('carModel')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="carsTypes"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [label]="'carType'"
+            [placeholder]="'carType'"
+            [control]="carForm.get('carType')!"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="carsColors"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [label]="'carColor'"
+            [placeholder]="'carColor'"
+            [control]="carForm.get('carColor')!"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'chasesNo'"
+            [placeholder]="'chasesNo'"
+            [control]="carForm.get('chasesNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'yearModel'"
+            [placeholder]="'yearModel'"
+            [control]="carForm.get('yearModel')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'paletNo'"
+            [placeholder]="'paletNo'"
+            [control]="carForm.get('paletNo')!"
+          ></app-ebtikar-input>
+        </div>
+
+
+
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'buyCost'"
+            [placeholder]="'buyCost'"
+            [control]="carForm.get('buyCost')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'buyInvoiceNo'"
+            [placeholder]="'buyInvoiceNo'"
+            [control]="carForm.get('buyInvoiceNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'taxIdNo'"
+            [placeholder]="'taxIdNo'"
+            [control]="carForm.get('taxIdNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="Status"
+          [bindValue]="'value'"
+          [bindLabel]="'name'"
+          [label]="'examinationStatus'"
+          [placeholder]="'examinationStatus'"
+          [control]="carForm.get('examinationStatus')!"
+        ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+          [type]="'datepicker'"
+            [label]="'examinationEndDate'"
+            [placeholder]="'examinationEndDate'"
+            [control]="carForm.get('examinationEndDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+
+          <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="Status"
+          [bindValue]="'value'"
+          [bindLabel]="'name'"
+          [label]="'licenseStatus'"
+          [placeholder]="'licenseStatus'"
+          [control]="carForm.get('licenseStatus')!"
+        ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'licenseEndDate'"
+            [placeholder]="'licenseEndDate'"
+            [control]="carForm.get('licenseEndDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="Status"
+          [bindValue]="'value'"
+          [bindLabel]="'name'"
+          [label]="'delegationStatus'"
+          [placeholder]="'delegationStatus'"
+          [control]="carForm.get('delegationStatus')!"
+        ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'delegationEndDate'"
+            [placeholder]="'delegationEndDate'"
+            [control]="carForm.get('delegationEndDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="Status"
+          [bindValue]="'value'"
+          [bindLabel]="'name'"
+          [label]="'insuranceStatus'"
+          [placeholder]="'insuranceStatus'"
+          [control]="carForm.get('insuranceStatus')!"
+        ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <!-- <app-ebtikar-input
+            [label]="'insuranceType'"
+            [placeholder]="'insuranceType'"
+            [control]="carForm.get('insuranceType')!"
+          ></app-ebtikar-input> -->
+
+          <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="Types"
+          [bindValue]="'value'"
+          [bindLabel]="'name'"
+          [label]="'insuranceType'"
+          [placeholder]="'insuranceType'"
+          [control]="carForm.get('insuranceType')!"
+        ></app-ebtikar-select>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'insuranceValue'"
+            [placeholder]="'insuranceValue'"
+            [control]="carForm.get('insuranceValue')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'insuranceStartDate'"
+            [placeholder]="'insuranceStartDate'"
+            [control]="carForm.get('insuranceStartDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [label]="'insuranceEndDate'"
+            [placeholder]="'insuranceEndDate'"
+            [control]="carForm.get('insuranceEndDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'insuranceInvoiceNo'"
+            [placeholder]="'insuranceInvoiceNo'"
+            [control]="carForm.get('insuranceInvoiceNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [label]="'insuranceTaxIdNo'"
+            [placeholder]="'insuranceTaxIdNo'"
+            [control]="carForm.get('insuranceTaxIdNo')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [label]="'notes'"
+            [placeholder]="'notes'"
+            [control]="carForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="offcanvs-footer p-5 pt-0 text-center">
+  <div class="d-flex justify-content-end gap-2 gap-lg-3">
+    <button class="btn btn-light" (click)="activeDrawer.close()">
+      {{ "close" | translate }}
+    </button>
+    <app-submit-button
+      [buttonText]="'save'"
+      [isDisabled]="carForm.invalid"
+      (btnClick)="submit()"
+    ></app-submit-button>
+  </div>
+</div>

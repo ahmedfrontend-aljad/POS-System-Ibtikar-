@@ -1,0 +1,22 @@
+<p-editor [(ngModel)]="text" [style]="{ height: '400px' }">
+  <ng-template #header>
+    <span class="ql-formats">
+      <button type="button" class="ql-bold" aria-label="Bold"></button>
+      <button type="button" class="ql-italic" aria-label="Italic"></button>
+      <button
+        type="button"
+        class="ql-underline"
+        aria-label="Underline"
+      ></button>
+    </span>
+  </ng-template>
+</p-editor>
+
+<div class="d-flex justify-content-center align-items-center gap-3">
+  <div class="mt-3 text-center">
+    <button class="btn btn-success" (click)="saveContract()">حفظ العقد</button>
+  </div>
+  <div class="mt-3 text-center">
+    <button class="btn btn-danger" (click)="closeContract()">اغلاق</button>
+  </div>
+</div>

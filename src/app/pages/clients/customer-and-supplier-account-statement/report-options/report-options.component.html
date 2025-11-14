@@ -1,0 +1,131 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "reportOptions" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <form [formGroup]="form">
+    <div class="row g-5">
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="isPaged"
+            formControlName="isPaged"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="isPaged"
+          >
+            {{ "isPaged" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="radio"
+            id="clientAndSupplier"
+            [value]="3"
+            formControlName="commonVal"
+            name="commonVal"
+            (change)="changeCommonVal()"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="clientAndSupplier"
+          >
+            {{ "clientAndSupplier" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="radio"
+            id="client"
+            [value]="1"
+            formControlName="commonVal"
+            name="commonVal"
+            (change)="changeCommonVal()"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="client"
+          >
+            {{ "oneClient" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="radio"
+            id="supplier"
+            [value]="2"
+            formControlName="commonVal"
+            name="commonVal"
+            (change)="changeCommonVal()"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="supplier"
+          >
+            {{ "oneSupplier" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="d-flex align-items-center gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="showPreviousBalance"
+            formControlName="showPreviousBalance"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="showPreviousBalance"
+          >
+            {{ "showPreviousBalance" | translate }}
+          </label>
+        </div>
+      </div>
+      <div class="col-md-6 d-flex align-items-center">
+        <div class="d-flex align-items-start gap-2 mt-5">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="checkbox"
+            formControlName="isDetailed"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="checkbox"
+          >
+            {{ "isDetailed" | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="submit()">
+    {{ "close" | translate }}
+  </button>
+  <app-submit-button
+    [buttonText]="'save'"
+    (btnClick)="submit()"
+  ></app-submit-button>
+</div>

@@ -1,0 +1,199 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/cheques-settings'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{
+          chequeSetting
+            ? helpers.getTranslatedName(chequeSetting)
+            : ("addNew" | translate)
+        }}
+      </h1>
+    </div>
+  </div>
+</div>
+<form [formGroup]="chequeSettingForm">
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="chequeSettingForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="branches"
+            [groupBy]="'selectAllGroup'"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'branches'"
+            [label]="'branches'"
+            [bindValue]="'Id'"
+            [control]="chequeSettingForm.get('branches')!"
+            (emitAdded)="addBranches($event)"
+            (emitRemoved)="removedBranches($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="employees"
+            [groupBy]="'selectAllGroup'"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'employees'"
+            [label]="'employees'"
+            [bindValue]="'Id'"
+            [control]="chequeSettingForm.get('employees')!"
+            (emitAdded)="addEmployees($event)"
+            (emitRemoved)="removedEmployees($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="screenTypes"
+            [label]="'chooseEntryScreen'"
+            [placeholder]="'chooseEntryScreen'"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [clearable]="false"
+            [control]="chequeSettingForm.get('chooseEntryScreen')!"
+            (emitChanged)="changeScreenType($event)"
+          ></app-ebtikar-select>
+        </div>
+        @if(chequeSettingForm.get('chooseEntryScreen')!.value === 5){
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'symbol'"
+            [placeholder]="'symbol'"
+            [control]="chequeSettingForm.get('chequeInSymbole')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'No'"
+            [placeholder]="'No'"
+            [control]="chequeSettingForm.get('chequeInNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        } @if(chequeSettingForm.get('chooseEntryScreen')!.value === 6) {
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'symbol'"
+            [placeholder]="'symbol'"
+            [control]="chequeSettingForm.get('chequeOutSymbole')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'No'"
+            [placeholder]="'No'"
+            [control]="chequeSettingForm.get('chequeOutNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        }
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="defaultAccounts"
+            [serverSearch]="true"
+            [apiUrl]="accountsApi"
+            [searchBy]="'AccName'"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [placeholder]="'defaultAccount'"
+            [label]="'defaultAccount'"
+            [bindValue]="'Id'"
+            [control]="chequeSettingForm.get('chequeDefaultAccountID')!"
+            (emitChanged)="selectDefaultAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="collectionAccounts"
+            [serverSearch]="true"
+            [apiUrl]="accountsApi"
+            [searchBy]="'AccName'"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [placeholder]="'collectionAccount'"
+            [label]="'collectionAccount'"
+            [bindValue]="'Id'"
+            [control]="chequeSettingForm.get('collectionAccountAccountID')!"
+            (emitChanged)="selectCollectionAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="intermediaryAccounts"
+            [serverSearch]="true"
+            [apiUrl]="accountsApi"
+            [searchBy]="'AccName'"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [placeholder]="'intermediaryAccount'"
+            [label]="'intermediaryAccount'"
+            [bindValue]="'Id'"
+            [control]="chequeSettingForm.get('intermediaryAccountID')!"
+            (emitChanged)="selectIntermediaryAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="returnAccounts"
+            [serverSearch]="true"
+            [apiUrl]="accountsApi"
+            [searchBy]="'AccName'"
+            [responsePath]="'Obj'"
+            [hasMultipleLabels]="true"
+            [placeholder]="'returnAccount'"
+            [label]="'returnAccount'"
+            [bindValue]="'Id'"
+            [control]="chequeSettingForm.get('chequesReturnAccountID')!"
+            (emitChanged)="selectReturnAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="generateGl"
+              formControlName="generateGl"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="generateGl"
+            >
+              {{ "generateGl" | translate }}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="chequeSettingForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

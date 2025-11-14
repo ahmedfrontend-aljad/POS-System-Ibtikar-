@@ -1,0 +1,517 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/purchase-return'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{
+        purchasesReturn
+          ? ("purchasesReturn" | translate) + " " + purchasesReturn?.DocNo
+          : ("addNew" | translate)
+      }}
+    </h1>
+  </div>
+  <button
+    *ngIf="purchasesReturn"
+    type="button"
+    class="btn btn-info ms-auto"
+    (click)="openRestrictionsDetails()"
+  >
+    {{ "displayRestrictions" | translate }}
+  </button>
+</div>
+
+<form [formGroup]="purchaseReturnForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <label class="form-label">{{ "invoiceNumber" | translate }}</label>
+          <div class="search-field-button disabled-form__enabled">
+            <input
+              type="text"
+              class="form-control"
+              [placeholder]="'invoiceNumber' | translate"
+              [formControl]="invoiceNumber"
+            />
+            <button
+              class="btn btn-icon btn-warning position-absolute top-0 left-0"
+              type="button"
+              [disabled]="!invoiceNumber.value"
+              (click)="searchInvoiceNumber()"
+            >
+              <i class="fa-solid fa-magnifying-glass fs-2"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [placeholder]="'serial'"
+            [label]="'serial'"
+            [readonly]="true"
+            [control]="purchaseReturnForm.get('docNo')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'datepicker'"
+            [placeholder]="'date'"
+            [label]="'date'"
+            [control]="purchaseReturnForm.get('docDate')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [customData]="purchaseInitObj?.Suppliers"
+            [serverSearch]="true"
+            [apiUrl]="suppliersApi"
+            [responsePath]="'Obj'"
+            [class.disabled-form]="
+              purchaseReturnForm.get('buyInvoiceId')!.value
+            "
+            [clearable]="!purchaseReturnForm.get('buyInvoiceId')!.value"
+            [label]="'supplier'"
+            [placeholder]="'supplier'"
+            [hasMultipleLabels]="true"
+            [bindValue]="'Id'"
+            [control]="purchaseReturnForm.get('clientId')!"
+            (emitChanged)="selectSupplier($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [class.disabled-form]="
+              purchaseReturnForm.get('buyInvoiceId')!.value
+            "
+            [clearable]="!purchaseReturnForm.get('buyInvoiceId')!.value"
+            [items]="purchaseInitObj?.stores"
+            [hasMultipleLabels]="true"
+            [placeholder]="'stores'"
+            [label]="'stores'"
+            [bindValue]="'Id'"
+            [control]="purchaseReturnForm.get('storeId')!"
+            (emitChanged)="selectStore($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6" *ngIf="!purchaseInitObj?.empTreasury">
+          <app-ebtikar-select
+            [items]="purchaseInitObj?.Treasuries"
+            [hasMultipleLabels]="true"
+            [placeholder]="'safe'"
+            [label]="'safe'"
+            [bindValue]="'Id'"
+            [control]="purchaseReturnForm.get('treasuryId')!"
+            (emitChanged)="selectTreasury($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="purchaseInitObj?.CostCenters"
+            [class.disabled-form]="
+              purchaseReturnForm.get('buyInvoiceId')!.value
+            "
+            [clearable]="!purchaseReturnForm.get('buyInvoiceId')!.value"
+            [hasMultipleLabels]="true"
+            [placeholder]="'costCenter'"
+            [label]="'costCenter'"
+            [bindValue]="'Id'"
+            [control]="purchaseReturnForm.get('costCenterId')!"
+            (emitChanged)="selectCostCenter($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [clearable]="false"
+            [items]="paymentTypes"
+            [placeholder]="'paymentType'"
+            [label]="'paymentType'"
+            [bindValue]="'value'"
+            [bindLabel]="'name'"
+            [control]="purchaseReturnForm.get('paymentType')!"
+            (emitChanged)="fillPaymentMethodWithTotal()"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="purchaseReturnForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+        <!-- <div
+          class="col-md-6"
+          *ngIf="purchaseReturnForm.get('exchangePrice')?.value !== 1"
+        >
+          <app-ebtikar-input
+            class="disabled-form"
+            [type]="'number'"
+            [placeholder]="'ExchangeRate'"
+            [label]="'ExchangeRate'"
+            [control]="purchaseReturnForm.get('exchangePrice')!"
+          ></app-ebtikar-input>
+        </div> -->
+        <!--
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="purchasesInvoiceInit?.Currencies"
+            [hasMultipleLabels]="true"
+            [placeholder]="'currency'"
+            [label]="'currency'"
+            [bindValue]="'Id'"
+            [clearable]="false"
+            [control]="purchasesInvoiceForm.get('curancyId')!"
+            (emitChanged)="changeCurrency($event)"
+          ></app-ebtikar-select>
+        </div>
+       -->
+      </div>
+      <div class="row mt-5">
+        <p-table
+          #dt
+          [columns]="_selectedColumns"
+          [value]="linesArray.controls"
+          styleClass="p-datatable-gridlines p-datatable-striped"
+          [stateKey]="tableStorage"
+          columnResizeMode="expand"
+          stateStorage="local"
+          [reorderableColumns]="true"
+          (onColReorder)="columnsReorder($event)"
+          (keydown)="
+            helpers.handleKeyDown(
+              $event,
+              selects.toArray(),
+              calendars.toArray()
+            )
+          "
+        >
+          <ng-template pTemplate="caption">
+            <div class="d-flex align-items-center mb-3">
+              <h2 class="d-flex fs-3 mb-0">
+                <i class="fa-solid fa-cart-shopping text-primary fs-1 me-3"></i>
+                {{ "products" | translate }}
+              </h2>
+              <span class="p-input-icon-left ms-auto">
+                <p-button (click)="tableService.openMultiselect(ms1)">{{
+                  "hideShowColumns" | translate
+                }}</p-button>
+                <p-multiSelect
+                  #ms1
+                  appendTo="body"
+                  [options]="allColumns"
+                  [(ngModel)]="changedColumns"
+                  [ngModelOptions]="{ standalone: true }"
+                  optionLabel="translatedName"
+                  filterBy="translatedName"
+                  (onPanelHide)="helpers.showOverlay.set(false)"
+                  (onChange)="changeInHideShow($event)"
+                >
+                </p-multiSelect>
+              </span>
+              <button
+                type="button"
+                *ngIf="!purchaseInvoice && !purchasesReturn"
+                class="btn btn-info ms-3"
+                (click)="fileInput.click()"
+              >
+                <span>
+                  <i class="fa-solid fa-cloud-arrow-up text-white fs-1"></i
+                ></span>
+              </button>
+              <input
+                type="file"
+                #fileInput
+                accept=".xlsx,.xls,.csv,.pdf,.doc,.docx"
+                hidden
+                (change)="importFile($event)"
+              />
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @for (column of columns; track ci; let ci = $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+              }
+              <th class="bg-primary fw-bolder text-white fs-5">
+                {{ "actions" | translate }}
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template
+            pTemplate="body"
+            let-rowData
+            let-columns="columns"
+            let-i="rowIndex"
+          >
+            <ng-container formArrayName="buyInvoiceReturnDetailsDto">
+              <tr
+                [formGroupName]="i"
+                [style.background-color]="
+                  i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+                "
+              >
+                @for (col of columns; track ci; let ci = $index) {
+                <ng-container [ngSwitch]="col.header">
+                  <td *ngSwitchCase="'No'">
+                    {{ i + 1 }}
+                  </td>
+                  <td *ngSwitchCase="'Barcode'" style="min-width: 190px">
+                    <app-ebtikar-select
+                      [serverSearch]="true"
+                      [apiUrl]="itemsByBarcodeApi"
+                      [searchBy]="'barcode'"
+                      [responsePath]="'Obj'"
+                      [placeholder]="'Barcode'"
+                      [bindValue]="'Barcode'"
+                      [bindLabel]="'Barcode'"
+                      [class.disabled-form]="
+                        purchaseReturnForm.get('buyInvoiceId')!.value
+                      "
+                      [clearable]="
+                        !purchaseReturnForm.get('buyInvoiceId')!.value
+                      "
+                      [control]="linesArray.controls[i].get('productBarcode')!"
+                      (emitChanged)="selectedItemByBarcode($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'item'" style="min-width: 350px">
+                    <app-ebtikar-select
+                      [customData]="items[i]"
+                      [serverSearch]="true"
+                      [apiUrl]="itemsByTermApi"
+                      [searchBy]="'trim'"
+                      [responsePath]="'Obj'"
+                      [hasMultipleLabels]="true"
+                      [placeholder]="'item'"
+                      [bindValue]="'Id'"
+                      [class.disabled-form]="
+                        purchaseReturnForm.get('buyInvoiceId')!.value
+                      "
+                      [clearable]="
+                        !purchaseReturnForm.get('buyInvoiceId')!.value
+                      "
+                      [control]="linesArray.controls[i].get('itemID')!"
+                      (emitChanged)="selectedItemByName($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'unit'" style="min-width: 160px">
+                    <app-ebtikar-select
+                      [placeholder]="'selectUnit'"
+                      [items]="units[i]"
+                      [bindValue]="'UnitId'"
+                      [bindLabel]="'UnitName'"
+                      [class.disabled-form]="
+                        purchaseReturnForm.get('buyInvoiceId')!.value
+                      "
+                      [clearable]="
+                        !purchaseReturnForm.get('buyInvoiceId')!.value
+                      "
+                      [control]="linesArray.controls[i].get('uniteId')!"
+                      (emitChanged)="selectedUnit($event, i, ci)"
+                    ></app-ebtikar-select>
+                  </td>
+                  <td *ngSwitchCase="'CorrectQty'" style="min-width: 160px">
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [type]="'number'"
+                      [readonly]="true"
+                      [placeholder]="'CorrectQty'"
+                      [control]="linesArray.controls[i].get('correctQty')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'ReturnedQty'" style="min-width: 160px">
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [type]="'number'"
+                      [readonly]="true"
+                      [placeholder]="'ReturnedQty'"
+                      [control]="linesArray.controls[i].get('returnedQty')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'quantity'" style="min-width: 150px">
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'quantity'"
+                      [control]="linesArray.controls[i].get('quantity')!"
+                      (emitChanged)="changeQuantity($event, i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'price'" style="min-width: 150px">
+                    <app-ebtikar-input
+                      [type]="'number'"
+                      [placeholder]="'price'"
+                      [control]="linesArray.controls[i].get('price')!"
+                      (emitChanged)="isPriceChanged = true; runCalculations(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'discount'" style="min-width: 150px">
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [readonly]="true"
+                      [type]="'number'"
+                      [placeholder]="'discount'"
+                      [control]="linesArray.controls[i].get('discount')!"
+                      (emitChanged)="runCalculations(i)"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'PatchCode'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      class="disabled-form"
+                      [readonly]="true"
+                      [placeholder]="'PatchCode'"
+                      [control]="linesArray.controls[i].get('patchCode')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'ExpirationDate'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      [type]="'datepicker'"
+                      [placeholder]="'ExpirationDate'"
+                      [control]="linesArray.controls[i].get('expirationDate')!"
+                    ></app-ebtikar-input>
+                  </td>
+                  <td *ngSwitchCase="'ProductGtin'" style="min-width: 190px">
+                    <app-ebtikar-input
+                      [placeholder]="'gtin'"
+                      class="disabled-form"
+                      [readonly]="true"
+                      [control]="linesArray.controls[i].get('productGtin')!"
+                    ></app-ebtikar-input>
+                  </td>
+
+                  <td *ngSwitchDefault style="min-width: 115px">
+                    {{
+                      col?.field
+                        | columnValue
+                          : rowData.value
+                          : purchasesReturn?.BuyInvoiceReturnDetails[i]
+                        | formatValue
+                    }}
+                  </td>
+                </ng-container>
+                }
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-danger ms-3"
+                    [disabled]="linesArray.value?.length === 1"
+                    (click)="remove(i)"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="row g-5 mt-5">
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'TotalDisc'"
+            [label]="'TotalDisc'"
+            [control]="purchaseReturnForm.get('totalDisc')!"
+            (emitChanged)="applyDiscount()"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'TotalVat'"
+            [label]="'TotalVat'"
+            [control]="purchaseReturnForm.get('totalInvoiceVatAmount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'net'"
+            [label]="'net'"
+            [control]="purchaseReturnForm.get('totalInvoiceAfterVat')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-4"
+          *ngIf="purchaseReturnForm.get('exchangePrice')?.value !== 1"
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            class="disabled-form"
+            [readonly]="true"
+            [placeholder]="'equivalent'"
+            [label]="'equivalent'"
+            [control]="purchaseReturnForm.get('equalvment')!"
+          ></app-ebtikar-input>
+        </div>
+        <div
+          class="col-md-4"
+          [class.disabled-form]="
+            purchaseReturnForm.get('paymentType')?.value === 1
+          "
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'cash'"
+            [label]="'cash'"
+            [control]="purchaseReturnForm.get('cash')!"
+            (emitChanged)="changeInCash($event)"
+          ></app-ebtikar-input>
+        </div>
+        <!-- <div class="col-md-4">
+          <app-ebtikar-input
+            [type]="'number'"
+            [placeholder]="'visa'"
+            [label]="'visa'"
+            [control]="purchaseReturnForm.get('visa')!"
+            (emitChanged)="changeInVisa($event)"
+          ></app-ebtikar-input>
+        </div> -->
+        <div
+          class="col-md-4"
+          *ngIf="purchaseReturnForm.get('paymentType')?.value === 2"
+          [class.disabled-form]="
+            purchaseReturnForm.get('paymentType')?.value === 2
+          "
+        >
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'debt'"
+            [placeholder]="'debt'"
+            [control]="purchaseReturnForm.get('debt')!"
+          >
+          </app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="purchaseReturnForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

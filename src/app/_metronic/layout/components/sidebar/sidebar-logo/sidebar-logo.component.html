@@ -1,0 +1,30 @@
+<a routerLink="/" class="w-100">
+  <img
+    alt="ebtikar logo"
+    src="./assets/media/logos/IS-Logo-White.png"
+    class="h-80px app-sidebar-logo-default"
+  />
+  <img
+    alt="ebtikar logo"
+    src="./assets/media/logos/default-small-white.png"
+    class="h-50px app-sidebar-logo-minimize"
+  />
+</a>
+
+
+<ng-container *ngIf="toggleEnabled">
+  <div
+    id="kt_app_sidebar_toggle"
+    class="app-sidebar-toggle btn btn-icon btn-shadow btn-sm btn-color-primary btn-active-color-white body-bg h-30px w-30px position-absolute translate-middle rotate rounded mb-5"
+    [ngClass]="toggleButtonClass"
+    data-kt-toggle="true"
+    [attr.data-kt-toggle-state]="toggleState"
+    data-kt-toggle-target="body"
+    [attr.data-kt-toggle-name]="toggleAttr"
+  >
+    <span
+      [inlineSVG]="'./assets/media/icons/duotune/arrows/arr079.svg'"
+      class="svg-icon svg-icon-2 rotate-180"
+    ></span>
+  </div>
+</ng-container>

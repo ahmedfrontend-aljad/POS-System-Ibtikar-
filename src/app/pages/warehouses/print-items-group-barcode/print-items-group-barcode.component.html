@@ -1,0 +1,135 @@
+<form [formGroup]="printForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6" [ngClass]="{'non-display':byGroup}">
+          <label class="form-label">{{ "invoiceNumber" | translate }}</label>
+          <div class="search-field-button disabled-form__enabled">
+            <input
+              type="text"
+              class="form-control"
+              [placeholder]="'invoiceNumber' | translate"
+              [formControl]="invoiceNumber"
+            />
+            <button
+              class="btn btn-icon btn-warning position-absolute top-0 left-0"
+              type="button"
+              [disabled]="!invoiceNumber.value"
+              (click)="searchInvoiceNumber()"
+            >
+              <i class="fa-solid fa-magnifying-glass fs-2"></i>
+            </button>
+
+          </div>
+
+        </div>
+        <div class="col-md-6" [ngClass]="{'non-display':!byGroup}">
+          <app-ebtikar-select
+          [items]="itemsGroups"
+          [hasMultipleLabels]="true"
+          [placeholder]="'itemsGroup'"
+          [label]="'itemsGroup'"
+          [bindValue]="'Id'"
+          [control]="printForm.get('groupid')!"
+        ></app-ebtikar-select>
+        <div class="d-flex mt-2 gap-3 ms-auto">
+          <app-submit-button
+            [buttonText]="'apply'"
+            (btnClick)="getItemsGroup()"
+          ></app-submit-button>
+        </div>
+          </div>
+          <div class="card-footer d-flex align-items-activity py-6 px-9" *ngIf="!isCheckboxVisible">
+
+          </div>
+        </div>
+        <div class="col-md-6 mt-2" *ngIf="isCheckboxVisible">
+          <div class="d-flex align-items-center gap-2" (click)="changeCheckBox()">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="checkbox"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="checkbox"
+            >
+              {{ "SearchByItemGroup" | translate }}
+            </label>
+          </div>
+        </div>
+
+
+      </div>
+
+      <div class="card mb-5 mb-xxl-8 mt-7">
+        <div class="card-body p-0">
+          <p-table
+            [value]="purchaseInvoice"
+            styleClass="p-datatable-gridlines p-datatable-striped "
+            [columns]="cols"
+            columnResizeMode="expand"
+          >
+
+            <ng-template pTemplate="header" let-columns>
+              <tr>
+                @for (column of columns; track $index) {
+                <th
+                  class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+                  pReorderableColumn
+                >
+                  {{ column.header | translate }}
+                </th>
+                }
+
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-rowData let-columns="columns">
+              <tr>
+                @for (col of columns; track $index) {
+                <td [ngClass]="{'non-display':byGroup===true}" class="table-data" *ngIf="col.field === 'Quantity'||col.field==='NameAr'">
+                  <span  >
+                  {{ rowData[col.field] }}
+
+                   </span>
+
+              </td>
+              <td [ngClass]="{'non-display':byGroup===false}" class="table-data" >
+                  <span  *ngIf="col.field==='NameAr' && col.field!=='Quantity' " >
+                  {{ rowData[col.field] }}
+                </span>
+                <span   *ngIf="col.field==='Quantity' && col.field!=='NameAr'" >
+                  <input
+                  #quantityInput
+                  type="text"
+                  class="form-control"
+                  [value]="'1'"
+                />
+                </span>
+              </td>
+
+                }
+
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage" let-columns>
+              <tr>
+                <td [attr.colspan]="columns?.length + 1">
+                  {{ "noDataFound" | translate }}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="!purchaseInvoice"
+          [buttonText]="'print'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+</form>

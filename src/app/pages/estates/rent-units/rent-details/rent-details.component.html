@@ -1,0 +1,132 @@
+<form [formGroup]="bookingForm">
+  <div class="modal-header">
+    <h4 class="modal-title">
+      {{ unit?.NameEn ? unit?.NameAr + " - " + unit?.NameEn : unit?.NameAr }}
+    </h4>
+    <button
+      type="button"
+      class="btn-close m-0"
+      aria-label="Close"
+      (click)="modal.close(false)"
+    ></button>
+  </div>
+  <div class="modal-body py-2">
+    <div class="row g-5">
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'datepicker'"
+          [placeholder]="'fromDate'"
+          [label]="'fromDate'"
+          [control]="bookingForm.get('RentFromDate')!"
+          (emitChanged)="checkDate()"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'datepicker'"
+          [placeholder]="'toDate'"
+          [label]="'toDate'"
+          [control]="bookingForm.get('RentToDate')!"
+          (emitChanged)="checkDate()"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          class="disabled-form"
+          [readonly]="true"
+          [type]="'number'"
+          [placeholder]="'daysCount'"
+          [label]="'daysCount'"
+          [control]="bookingForm.get('Quantity')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'number'"
+          [placeholder]="'price'"
+          [label]="'price'"
+          [control]="bookingForm.get('Price')!"
+          (emitChanged)="runCalculations()"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          class="disabled-form"
+          [readonly]="true"
+          [type]="'number'"
+          [readonly]="true"
+          [placeholder]="'TotalPrice'"
+          [label]="'TotalPrice'"
+          [control]="bookingForm.get('TotalPrice')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'number'"
+          [placeholder]="'discount'"
+          [label]="'discount'"
+          [control]="bookingForm.get('Discount')!"
+          (emitChanged)="runCalculations()"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          class="disabled-form"
+          [readonly]="true"
+          [type]="'number'"
+          [readonly]="true"
+          [placeholder]="'TotalPriceAfterDiscount'"
+          [label]="'TotalPriceAfterDiscount'"
+          [control]="bookingForm.get('TotalPriceAfterDiscount')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'number'"
+          [placeholder]="'vatRatio'"
+          [label]="'vatRatio'"
+          [control]="bookingForm.get('Vat')!"
+          (emitChanged)="runCalculations()"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          class="disabled-form"
+          [readonly]="true"
+          [type]="'number'"
+          [placeholder]="'VatAmount'"
+          [label]="'VatAmount'"
+          [control]="bookingForm.get('VatAmount')!"
+        ></app-ebtikar-input>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-input
+          [type]="'number'"
+          [placeholder]="'TotalPriceAfterVat'"
+          [label]="'TotalPriceAfterVat'"
+          [control]="bookingForm.get('TotalPriceAfterVat')!"
+          (emitChanged)="runCalculations2()"
+        ></app-ebtikar-input>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="modal.close(false)"
+    >
+      {{ "close" | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="
+        bookingForm.invalid || bookingForm.get('TotalPriceAfterVat')!.value <= 0
+      "
+      (click)="addToCard()"
+    >
+      {{ line ? ("edit" | translate) : ("addToCard" | translate) }}
+    </button>
+  </div>
+</form>

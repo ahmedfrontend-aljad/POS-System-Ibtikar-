@@ -1,0 +1,102 @@
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="p-4" *ngIf="showClearFilters">
+    <div class="d-flex align-items-center px-4">
+      <button
+        type="button"
+        class="btn btn-success me-3"
+        (click)="openMultiselect(ms1)"
+      >
+        {{ "hideShowColumns" | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary me-3"
+        (click)="openCopyPopup()"
+      >
+        {{ "tableSettings" | translate }}
+      </button>
+      <button type="button" class="btn btn-info me-auto" (click)="printPdf()">
+        <i class="fa fa-solid fa-file-invoice fs-2"></i>
+        <span class="ms-3">{{ "print" | translate }}</span>
+      </button>
+      <p-multiSelect
+        #ms1
+        appendTo="body"
+        [options]="columnOptions"
+        [(ngModel)]="selectedColumns"
+        [optionLabel]="'headerName'"
+        display="chip"
+        placeholder="Show/Hide Columns"
+        (onChange)="onColumnSelectionChange()"
+        (onPanelHide)="helpers.showOverlay.set(false)"
+      />
+      <div class="d-flex">
+        <div class="position-relative">
+          <span
+            [inlineSVG]="'assets/media/icons/duotune/general/gen021.svg'"
+            class="svg-icon svg-icon-2 position-absolute top-50 left-0 translate-middle-y ms-4"
+          >
+          </span>
+          <input
+            type="text"
+            class="form-control ps-14"
+            [placeholder]="'search' | translate"
+            (input)="onQuickFilterChanged($event)"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div *ngIf="showGrid">
+      <ag-grid-angular
+        class="ag-theme-alpine"
+        domLayout="autoHeight"
+        style="width: 100%"
+        (gridReady)="onGridReady($event)"
+        [columnDefs]="colDefs"
+        [defaultColDef]="defaultColDef"
+        [getRowHeight]="getRowHeight"
+        [enableRtl]="translate.currentLang === 'ar'"
+        [animateRows]="true"
+        [getRowStyle]="getRowStyle"
+        [context]="{ movementSources: movementSources }"
+        [rowSelection]="{ mode: 'multiRow', checkboxes: true }"
+        [getRowId]="getRowId"
+        [overlayNoRowsTemplate]="overlayNoRowsTemplate"
+        [localeText]="localeText"
+        [rowData]="visibleRows"
+        [pinnedBottomRowData]="pinnedBottomRowData"
+        (filterChanged)="onColumnFilter()"
+        (sortChanged)="onColumnSort($event)"
+        (columnResized)="onColumnChange()"
+        (columnMoved)="onColumnChange()"
+      >
+      </ag-grid-angular>
+    </div>
+  </div>
+  <div
+    class="my-9"
+    *ngIf="
+      appliedSettings?.isPaged &&
+      (appliedSettings?.normalOrGrouped === 'grouped'
+        ? flattenedData.length
+        : filteredNormalRows.length) > 10
+    "
+  >
+    <ngb-pagination
+      [collectionSize]="
+        appliedSettings?.normalOrGrouped === 'grouped'
+          ? flattenedData.length
+          : filteredNormalRows.length
+      "
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="10"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>

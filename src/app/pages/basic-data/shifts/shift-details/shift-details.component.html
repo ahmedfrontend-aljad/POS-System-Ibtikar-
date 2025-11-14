@@ -1,0 +1,193 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "shiftDetails" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-1">
+  <div class="row g-5">
+    <form [formGroup]="shiftDetailsForm">
+      <div class="row m-0 g-5">
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'sumTotalSalesCash'"
+            [placeholder]="'sumTotalSalesCash'"
+            [control]="shiftDetailsForm.get('totalCashAmount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'sumTotalSalesVisa'"
+            [placeholder]="'sumTotalSalesVisa'"
+            [control]="shiftDetailsForm.get('totalVisaAmount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'sumTotalSalesDebit'"
+            [placeholder]="'sumTotalSalesDebit'"
+            [control]="shiftDetailsForm.get('totalDebtAmount')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'totalCashAmountOut'"
+            [placeholder]="'totalCashAmountOut'"
+            [control]="shiftDetailsForm.get('totalCashAmountOut')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'totalDebtAmountOut'"
+            [placeholder]="'totalDebtAmountOut'"
+            [control]="shiftDetailsForm.get('totalDebtAmountOut')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'totalTreasuryInAmount'"
+            [placeholder]="'totalTreasuryInAmount'"
+            [control]="shiftDetailsForm.get('totalTreasuryInAmount')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+      <div class="row mt-3 g-5">
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'startCash'"
+            [placeholder]="'startCash'"
+            [control]="shiftDetailsForm.get('startCash')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'durationCash'"
+            [placeholder]="'durationCash'"
+            [control]="shiftDetailsForm.get('durationCash')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-2">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [type]="'number'"
+            [label]="'endCash'"
+            [placeholder]="'endCash'"
+            [control]="shiftDetailsForm.get('endCash')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </form>
+  </div>
+  <p-table
+    #dt
+    [value]="shift?.shiftDetails"
+    styleClass="p-datatable-gridlines p-datatable-striped "
+    [columns]="_selectedColumns"
+    [stateKey]="tableStorage"
+    columnResizeMode="expand"
+    stateStorage="local"
+    [reorderableColumns]="true"
+    (onColReorder)="columnsReorder($event)"
+  >
+    <ng-template pTemplate="caption">
+      <div class="d-flex align-items-center">
+        <span class="p-input-icon-left me-auto">
+          <p-button
+            class="btn btn-ifo"
+            (click)="tableService.openMultiselect(ms1)"
+            >{{ "hideShowColumns" | translate }}</p-button
+          >
+          <p-multiSelect
+            #ms1
+            appendTo="body"
+            [options]="allColumns"
+            [(ngModel)]="changedColumns"
+            optionLabel="translatedName"
+            filterBy="translatedName"
+            (onPanelHide)="helpers.showOverlay.set(false)"
+            (onChange)="changeInHideShow($event)"
+          >
+          </p-multiSelect>
+        </span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        @for (column of columns; track $index) {
+        <th class="bg-primary fw-bolder text-white fs-5" pReorderableColumn>
+          {{ column.header | translate }}
+        </th>
+        }
+        <!-- <th class="bg-primary fw-bolder text-white fs-5 min-w-120px">
+          {{ "actions" | translate }}
+        </th> -->
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-columns="columns">
+      <tr>
+        @for (col of columns; track $index) { @if (col.field==='DocName') {
+        <td>
+          {{ getDocTypeName(rowData["DocShiftType"]) | translate }}
+        </td>
+        }@else {
+        <td>{{ rowData[col.field] | formatValue }}</td>
+        } }
+        <!-- <td>
+          <a
+            class="btn btn-icon btn-warning"
+            target="_blank"
+            [routerLink]="[
+              getRoute(rowData?.DocShiftType),
+              rowData.DocNo,
+              rowData.BranchId
+            ]"
+          >
+            <i class="fa fa-solid fa-eye fs-4"></i>
+          </a>
+        </td> -->
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr>
+        <td [attr.colspan]="columns?.length + 1">
+          {{ "noDataFound" | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+</div>

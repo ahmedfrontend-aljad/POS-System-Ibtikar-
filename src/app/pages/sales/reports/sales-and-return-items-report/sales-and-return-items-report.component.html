@@ -1,0 +1,373 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "salesAndReturnDetailsitemsReport" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('salesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="clientsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [placeholder]="'clientName'"
+        [label]="'clientName'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('clientId')!"
+      ></app-ebtikar-select>
+    </div>
+
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [groupBy]="'selectAllGroup'"
+        [IsMultiple]="true"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branches')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="paymentTypes"
+        [hasStaticValues]="true"
+        [placeholder]="'paymentType'"
+        [label]="'paymentType'"
+        [bindValue]="'value'"
+        [bindLabel]="'name'"
+        [control]="filterForm.get('paymentType')!"
+      ></app-ebtikar-select>
+    </div>
+
+    <div class="d-flex align-items-start gap-5 mb-5">
+      <div>
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="checkbox1"
+          formControlName="isDetailed"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+          for="checkbox1"
+        >
+          {{ "isDetailedPrice" | translate }}
+        </label>
+      </div>
+      <div>
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="checkbox"
+          formControlName="groubBySalesPerson"
+        />
+        <label
+          class="form-check-label text-gray-800 cursor-pointer fw-bold ms-2"
+          for="checkbox"
+        >
+          {{ "detailedBySalesMan" | translate }}
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+<div class="row g-5 mt-3" *ngIf="showClearFilters">
+  <div class="col-md-3">
+    <app-ebtikar-input
+      [type]="'number'"
+      [label]="'inQty'"
+      [placeholder]="'inQty'"
+      [control]="filterForm.get('inQty')!"
+    ></app-ebtikar-input>
+  </div>
+  <div class="col-md-3">
+    <app-ebtikar-input
+      [type]="'number'"
+      [label]="'outQty'"
+      [placeholder]="'outQty'"
+      [control]="filterForm.get('outQty')!"
+    ></app-ebtikar-input>
+  </div>
+  <div class="col-md-3">
+    <app-ebtikar-input
+      [type]="'number'"
+      [label]="'TotalQty'"
+      [placeholder]="'TotalQty'"
+      [control]="filterForm.get('TotalQty')!"
+    ></app-ebtikar-input>
+  </div>
+  <div class="col-md-3">
+    <app-ebtikar-input
+      [type]="'number'"
+      [label]="'invoicesCount'"
+      [placeholder]="'invoicesCount'"
+      [control]="filterForm.get('invoicesCount')!"
+    ></app-ebtikar-input>
+  </div>
+
+  <!-- <div class="col-md-3">
+    <label for="inQty">{{ "inQty" | translate }}</label>
+    <input
+      id="inQty"
+      class="form-control disabled-form"
+      type="number"
+      [readonly]="true"
+      placeholder="inQty"
+      [(ngModel)]="inQty"
+    />
+  </div>
+  <div class="col-md-3">
+    <label for="outQty">{{ "outQty" | translate }}</label>
+    <input
+      id="outQty"
+      class="form-control disabled-form"
+      type="number"
+      [readonly]="true"
+      placeholder="outQty"
+      [(ngModel)]="outQty"
+    />
+  </div>
+  <div class="col-md-3">
+    <label for="balance">{{ "TotalQty" | translate }}</label>
+    <input
+      id="TotalQty"
+      class="form-control disabled-form"
+      type="number"
+      [readonly]="true"
+      placeholder="TotalQty"
+      [(ngModel)]="TotalQty"
+    />
+  </div>
+  <div class="col-md-3">
+    <label for="invoicesCount">{{ "invoicesCount" | translate }}</label>
+    <input
+      id="invoicesCount"
+      class="form-control disabled-form"
+      type="number"
+      [readonly]="true"
+      placeholder="invoicesCount"
+      [(ngModel)]="invoicesCount"
+    />
+  </div> -->
+</div>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      *ngIf="
+        (!filterForm.get('groubBySalesPerson')?.value! && showClearFilters) ||
+        !showClearFilters
+      "
+      #dt
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      [value]="salesAndReturnDetails"
+      (sortFunction)="customSort($event)"
+      [customSort]="true"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center mb-3">
+          <button
+            *ngIf="showPrint"
+            class="btn btn-info me-3"
+            (click)="printPdf()"
+          >
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            <span class="ms-3">{{ "print" | translate }}</span>
+          </button>
+          <button
+            *ngIf="showPrint"
+            class="btn btn-secondary"
+            (click)="export()"
+          >
+            <span class="svg-icon svg-icon-2"></span>
+            {{ "export" | translate }}
+          </button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            *ngFor="let col of cols"
+            pSortableColumn="{{ col.field }}"
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+          >
+            {{ col.header | translate }} <p-sortIcon field="{{ col.field }}" />
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData>
+        <tr>
+          <td *ngFor="let col of cols">
+            {{ rowData[col.field] }}
+          </td>
+        </tr>
+      </ng-template>
+      <!-- <ng-template pTemplate="header">
+        <tr>
+          <th
+            pSortableColumn="productname"
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+          >
+            {{ "productname" | translate }} <p-sortIcon field="productname" />
+          </th>
+          <th
+            pSortableColumn="QuantityIn"
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+          >
+            {{ "QuantityIn" | translate }} <p-sortIcon field="QuantityIn" />
+          </th>
+          <th
+            pSortableColumn="QuantityOut"
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+          >
+            {{ "QuantityOut" | translate }}<p-sortIcon field="QuantityOut" />
+          </th>
+          <th
+            pSortableColumn="Balance"
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+          >
+            {{ "Balance" | translate }}<p-sortIcon field="Balance" />
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData>
+        <tr>
+          <td>{{ rowData.productname }}</td>
+          <td>{{ rowData.QuantityIn }}</td>
+          <td>{{ rowData.QuantityOut }}</td>
+          <td>{{ rowData.Balance }}</td>
+        </tr>
+      </ng-template> -->
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <p-table
+      *ngIf="filterForm.get('groubBySalesPerson')?.value! && showClearFilters"
+      [value]="salesAndReturnDetails"
+      dataKey="SalesManId"
+      [expandedRowKeys]="expandedRows"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="bg-primary" style="width: 5rem"></th>
+          <th class="bg-primary text-white">{{ "salesPerson" | translate }}</th>
+          <th class="bg-primary text-white">{{ "inQty" | translate }}</th>
+          <th class="bg-primary text-white">{{ "outQty" | translate }}</th>
+          <th class="bg-primary text-white">{{ "Price" | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-product let-expanded="expanded">
+        <tr class="gray3">
+          <td>
+            <p-button
+              type="button"
+              pRipple
+              [pRowToggler]="product"
+              [text]="true"
+              [rounded]="true"
+              [plain]="true"
+              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+            />
+          </td>
+          <td>{{ product.SalesmanName }}</td>
+          <td>{{ getSalesPersonTotal(product, "QuantityIn") }}</td>
+          <td>{{ getSalesPersonTotal(product, "QuantityOut") }}</td>
+          <td>{{ getSalesPersonTotal(product, "Price") }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="rowexpansion" let-product>
+        <tr>
+          <td colspan="5">
+            <div class="p-3">
+              <p-table [value]="product.Details">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th class="text-start">{{ "ItemUniteId" | translate }}</th>
+                    <th>{{ "inQty" | translate }}</th>
+                    <th>{{ "outQty" | translate }}</th>
+                    <th>{{ "Price" | translate }}</th>
+                    <th>{{ "balance" | translate }}</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-order>
+                  <tr>
+                    <td class="text-start">{{ order.ProductName }}</td>
+                    <td>{{ order.QuantityIn }}</td>
+                    <td>{{ order.QuantityOut }}</td>
+                    <td>{{ order.Price }}</td>
+                    <td>{{ order.Balance }}</td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td colspan="6">
+                      There are no order for this product yet.
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

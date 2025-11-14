@@ -1,0 +1,265 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/new-clients'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ newClient ? ("edit" | translate) : ("addNew" | translate) }}
+    </h1>
+  </div>
+</div>
+<div class="tableActivites container-fluid">
+  <div class="row align-items-start">
+    <div [ngClass]="newClient ? 'col-lg-9' : 'col-lg-12'">
+      <form [formGroup]="newClientForm">
+        <div class="card mb-5 mb-xxl-8">
+          <div class="card-body">
+            <div class="row g-5">
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'arabicName'"
+                  [placeholder]="'arabicName'"
+                  [control]="newClientForm.get('nameAr')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'englishName'"
+                  [placeholder]="'englishName'"
+                  [control]="newClientForm.get('nameEn')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  placeholder="jobTitle"
+                  label="Title"
+                  [control]="newClientForm.get('title')!"
+                ></app-ebtikar-input>
+              </div>
+
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  class="disabled-form"
+                  [readonly]="true"
+                  [label]="'code'"
+                  [placeholder]="'code'"
+                  [control]="newClientForm.get('mainCode')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-select
+                  [items]="clientsStatus"
+                  [hasMultipleLabels]="true"
+                  [placeholder]="'clientStatues'"
+                  [label]="'clientStatues'"
+                  [bindValue]="'Id'"
+                  [control]="newClientForm.get('statuesId')!"
+                ></app-ebtikar-select>
+              </div>
+
+              <div class="col-md-6">
+                <app-ebtikar-select
+                  [items]="nationalities"
+                  [placeholder]="'nationality'"
+                  [label]="'nationality'"
+                  [bindValue]="'nationalityId'"
+                  [control]="newClientForm.get('nationalityId')!"
+                ></app-ebtikar-select>
+              </div>
+
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [type]="'phoneNumber'"
+                  [label]="'phoneNumber'"
+                  [placeholder]="'phoneNumber'"
+                  [control]="newClientForm.get('phoneNo')!"
+                ></app-ebtikar-input>
+              </div>
+
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'address'"
+                  [placeholder]="'address'"
+                  [control]="newClientForm.get('address')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'nationalAddress'"
+                  [placeholder]="'nationalAddress'"
+                  [control]="newClientForm.get('nationalAddress')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'specialNumber'"
+                  [placeholder]="'specialNumber'"
+                  [control]="newClientForm.get('specialNumber')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'street'"
+                  [placeholder]="'street'"
+                  [control]="newClientForm.get('street')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'district'"
+                  [placeholder]="'district'"
+                  [control]="newClientForm.get('district')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'governorate'"
+                  [placeholder]="'governorate'"
+                  [control]="newClientForm.get('governorate')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'email'"
+                  [placeholder]="'email'"
+                  [control]="newClientForm.get('email')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'website'"
+                  [placeholder]="'website'"
+                  [control]="newClientForm.get('website')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'facebook'"
+                  [placeholder]="'facebook'"
+                  [control]="newClientForm.get('facebook')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [label]="'whatsapp'"
+                  [placeholder]="'whatsapp'"
+                  [control]="newClientForm.get('whatsapp')!"
+                ></app-ebtikar-input>
+              </div>
+              <div class="col-md-6">
+                <app-ebtikar-input
+                  [type]="'textArea'"
+                  [placeholder]="'notes'"
+                  [control]="newClientForm.get('notes')!"
+                ></app-ebtikar-input>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer d-flex align-items-activity py-6 px-9">
+            <div class="d-flex gap-3 ms-auto">
+              <app-submit-button
+                [isDisabled]="newClientForm.invalid"
+                [buttonText]="'save'"
+                (btnClick)="submit()"
+              ></app-submit-button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="col-lg-3" *ngIf="newClient">
+      <div class="card px-3 py-5 text-end">
+        <div class="headline mb-2">
+          <h6 class="mb-3 fs-3">
+            <i class="fa-solid fa-bars-staggered me-1"></i>
+            {{ "newClientActions.title" | translate }}
+          </h6>
+        </div>
+
+        <div class="actions-list position-relative">
+          <ul>
+            <li
+              class="noneList d-flex justify-content-between"
+              (click)="scrollToSection('notes')"
+            >
+              <i class="fa-solid fa-square-plus fa-2xl"></i>
+              <span>{{ "Notes" | translate }}</span>
+            </li>
+            <li class="noneList d-flex justify-content-between">
+              <i class="fa-solid fa-square-plus fa-2xl"></i>
+              <span>{{ "newClientActions.Attachments" | translate }}</span>
+            </li>
+            <li class="noneList d-flex justify-content-between">
+              <i
+                class="fa-solid fa-square-plus fa-2xl"
+                (click)="toggleActivitiesDropdown($event)"
+              ></i>
+              <span>{{ "newClientActions.OpenActivites" | translate }}</span>
+            </li>
+            <li class="noneList text-end cursor-pointer">
+              <span>{{ "newClientActions.ClosedActivites" | translate }}</span>
+            </li>
+          </ul>
+
+          <ul *ngIf="showActivitiesDropdown" class="openActivitesOptions">
+            <li (click)="openDrawer()">{{ "tasks" | translate }}</li>
+            <li>{{ "calls" | translate }}</li>
+            <li (click)="openMeetingModal()">
+              {{ "meetings" | translate }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="activtiesBoxes" *ngIf="newClient">
+  <section class="w-100 notes">
+    <div class="headline">
+      <h6>{{ "Notes" | translate }}</h6>
+    </div>
+
+    @if(openNotesSection){
+    <div class="comments-container">
+      <div
+        *ngFor="let comment of clientCommentsArray.controls; let i = index"
+        class="comment-item"
+      >
+        <div class="comment-body">
+          {{ comment.value.comment }}
+        </div>
+      </div>
+    </div>
+
+    <form [formGroup]="newClientForm" class="d-flex flex-column gap-2">
+      <div class="gap-2 mt-3 mx-2">
+        <textarea
+          id="notes"
+          formControlName="newComment"
+          placeholder="أضف ملاحظاتك ..."
+          class="form-control"
+        ></textarea>
+      </div>
+      <div class="d-flex gap-2 px-3">
+        <button type="button" class="btn btn-success" (click)="addComment()">
+          {{ "save" | translate }}
+        </button>
+        <button type="button" class="btn btn-danger" (click)="cancelComment()">
+          {{ "cansel" | translate }}
+        </button>
+      </div>
+    </form>
+    }
+  </section>
+</div>

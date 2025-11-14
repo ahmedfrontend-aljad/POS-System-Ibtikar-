@@ -1,0 +1,590 @@
+<div class="app-toolbar mb-3 d-flex align-items-center w-100">
+  <div class="me-3">
+    <a
+      routerLink="active"
+      [routerLink]="'/rentBeds'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div
+    class="page-title d-flex flex-column justify-content-center flex-wrap me-auto"
+  >
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{
+        rentUnit
+          ? ("rentBedInvoice" | translate) + " " + rentUnit?.DocNo
+          : ("addNew" | translate)
+      }}
+    </h1>
+  </div>
+  <button
+    type="button"
+    class="btn btn-icon btn-sm btn-light-warning"
+    (click)="toggleDetailsSection()"
+  >
+    <i class="fa fa-sliders fs-3"></i>
+  </button>
+  <button
+    *ngIf="rentUnit"
+    type="button"
+    class="btn btn-info mx-3"
+    (click)="openRestrictionsDetails()"
+  >
+    {{ "displayRestrictions" | translate }}
+  </button>
+  <!-- <button
+    *ngIf="IsMustOpenShift"
+    type="button"
+    class="btn btn-success"
+    (click)="openShiftDetails()"
+  >
+    {{ "shiftInfo" | translate }}
+  </button> -->
+  <!-- <button
+    *ngIf="!invoiceInitObj?.IsGold"
+    type="button"
+    class="btn btn-dark ms-3"
+    (click)="openNotesClassificationsDrawer()"
+  >
+    {{ "classifications" | translate }}
+  </button> -->
+</div>
+
+<div class="row g-3 mt-5">
+  <div class="col-md-7" [class.col-md-12]="!showSideDetails()">
+    <div class="card border-0 shadow-none" style="background: none !important">
+      <div class="card-body pt-0 px-2">
+        <div>
+          <div class="mb-3 d-flex align-items-center justify-content-center">
+            <h3 class="fw-bold text-gray-800">
+              {{ "beds" | translate }}
+            </h3>
+            <div class="position-relative ms-auto">
+              <span
+                [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+              >
+              </span>
+              <input
+                type="text"
+                class="form-control ps-14"
+                [formControl]="groupsSearchControl"
+                [placeholder]="'search' | translate"
+              />
+            </div>
+            <div class="d-flex gap-1 ms-3">
+              <button
+                type="button"
+                [disabled]="isPrevDisabled"
+                class="btn btn-icon btn-sm rounded-circle btn-primary"
+                [class.btn-secondary]="isPrevDisabled"
+                (click)="prevSlide()"
+              >
+                <i class="fas fa-chevron-left rotate-ar"></i>
+              </button>
+              <button
+                type="button"
+                [disabled]="isNextDisabled"
+                class="btn btn-icon btn-sm btn-primary rounded-circle"
+                [class.btn-secondary]="isNextDisabled"
+                (click)="nextSlide()"
+              >
+                <i class="fas fa-chevron-right rotate-ar"></i>
+              </button>
+            </div>
+          </div>
+          <ngx-slick-carousel
+            class="carousel w-100"
+            #slickModal="slick-carousel"
+            [config]="slideConfig"
+            (afterChange)="onAfterChange($event)"
+            (breakpoint)="breakpoint($event)"
+          >
+            <div
+              ngxSlickItem
+              class="slide me-3"
+              *ngFor="
+                let floor of filteredRooms;
+                let i = index;
+                trackBy: trackBy
+              "
+            >
+              <a
+                class="card rounded-5 cursor-pointer border border-3 border-secondary border-active-primary d-flex justfiy-content-center align-items-center text-gray-800 text-hover-primary pb-7"
+                [class.active]="activeFloor === i + 1"
+                (click)="getRoomsInFloors(floor, i)"
+              >
+                <div class="mb-3">
+                  <img
+                    src="assets/media/floor.jpg"
+                    class="w-100 object-fit-cover rounded"
+                    alt=""
+                  />
+                </div>
+                <h2 class="fw-semibold fs-6 text-center">
+                  {{
+                    floor?.BuildingName
+                      ? floor.NameAr + " - " + floor?.BuildingName
+                      : floor?.NameAr
+                  }}
+                </h2>
+              </a>
+            </div>
+          </ngx-slick-carousel>
+          <div *ngIf="!filteredRooms?.length" class="p-5">
+            <p class="text-primary text-center fw-bold fs-2 mt-5">
+              {{ "noDataFound" | translate }}
+            </p>
+          </div>
+        </div>
+        <div class="w-100">
+          <div class="d-flex align-items-center my-6">
+            <h3 class="fw-bold text-gray-800">
+              {{ "beds" | translate }}
+            </h3>
+            <div class="position-relative ms-auto">
+              <span
+                [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                class="svg-icon svg-icon-2 position-absolute top-50 translate-middle-y ms-4"
+              >
+              </span>
+              <input
+                type="text"
+                class="form-control ps-14"
+                [formControl]="itemsSearchControl"
+                [placeholder]="'search' | translate"
+              />
+            </div>
+            <div class="ms-3">
+              <button
+                type="button"
+                class="btn btn-sm btn-icon btn-primary"
+                data-kt-menu-trigger="click"
+                data-kt-menu-placement="bottom-start"
+                data-kt-menu-flip="top-end"
+              >
+                <i class="fa-solid fa-filter text-white"></i>
+              </button>
+              <app-ebtikar-filter-dropdown
+                [disabled]="!filterRoomControl!.value"
+                [filterTitle]="'Status'"
+                [filterFooter]="false"
+              >
+                <div class="mb-10">
+                  <app-ebtikar-select
+                    [items]="statusList"
+                    [hasStaticValues]="true"
+                    [bindLabel]="'name'"
+                    [bindValue]="'value'"
+                    [placeholder]="'Status'"
+                    [clearable]="false"
+                    [control]="filterRoomControl!"
+                    (emitChanged)="changedStatus($event)"
+                  ></app-ebtikar-select>
+                </div>
+              </app-ebtikar-filter-dropdown>
+            </div>
+          </div>
+          <div
+            *ngIf="filteredBeds?.length"
+            class="d-grid gap-7"
+            style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))"
+          >
+            <div
+              class="card shadow"
+              *ngFor="
+                let item of helpers.getPaginatedList(pageNo, filteredBeds)
+              "
+              (click)="openUnitDetails(item)"
+            >
+              <!-- (click)="item.Statues === 1 ? openUnitDetails(item) : 0" -->
+              <div class="card-body text-center px-3 pt-3 pb-5">
+                <!-- [ngClass]="{
+                  'cursor-pointer': item.Statues === 1,
+                }" -->
+                <img
+                  src="assets/media/room.jpg"
+                  class="rounded-3 mb-4 w-100 h-150px object-fit-cover"
+                />
+                <div>
+                  <h2
+                    class="text-center fw-bold text-gray-800 text-hover-primary fs-3 fs-xl-1 my-3"
+                  >
+                    {{
+                      item.NameEn
+                        ? item.NameAr + " - " + item.NameEn
+                        : item.NameAr
+                    }}
+                  </h2>
+                  <span
+                    class="badge badge-square badge-lg p-3"
+                    [ngClass]="{
+                      'badge-success': item.Statues === 1,
+                      'badge-danger': item.Statues === 2,
+                    }"
+                  >
+                    {{
+                      item.Statues === 1
+                        ? ("available" | translate)
+                        : ("notAvailable" | translate)
+                    }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="my-9" *ngIf="filteredBeds?.length! > 10">
+            <ngb-pagination
+              [collectionSize]="filteredBeds.length"
+              [(page)]="pageNo"
+              [maxSize]="3"
+              [rotate]="true"
+              [boundaryLinks]="true"
+              [pageSize]="10"
+              (pageChange)="page($event)"
+            >
+            </ngb-pagination>
+          </div>
+          <div *ngIf="!filteredBeds?.length">
+            <p class="text-primary text-center fw-bold fs-2 mt-5">
+              {{ "noDataFound" | translate }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5" *ngIf="showSideDetails()">
+    <form [formGroup]="rentUnitForm">
+      <div class="card mb-5">
+        <div class="card-body">
+          <div class="row g-5">
+            <div class="col-md-6 d-flex">
+              <app-ebtikar-select
+                class="w-100"
+                [customData]="customClient"
+                [serverSearch]="true"
+                [apiUrl]="clientsApi"
+                [searchBy]="'trim'"
+                [responsePath]="'Obj'"
+                [hasMultipleLabels]="true"
+                [placeholder]="'clientName'"
+                [label]="'clientName'"
+                [bindValue]="'Id'"
+                [control]="rentUnitForm.get('clientId')!"
+                (emitChanged)="changeClient($event)"
+              ></app-ebtikar-select>
+              <a
+                class="btn btn-icon btn-warning align-self-end ms-2"
+                (click)="openClientShortCut()"
+              >
+                <i class="fa-solid fa-plus text-white"></i>
+              </a>
+            </div>
+            <!-- <div class="col-md-6">
+                <app-ebtikar-select
+                  [items]="salesPersons"
+                  [hasMultipleLabels]="true"
+                  [placeholder]="'salesPerson'"
+                  [label]="'salesPerson'"
+                  [bindValue]="'Id'"
+                  [control]="rentUnitForm.get('salesManId')!"
+                ></app-ebtikar-select>
+              </div> -->
+            <div class="col-md-6">
+              <app-ebtikar-input
+                [type]="'datepicker'"
+                [placeholder]="'fromDate'"
+                [label]="'fromDate'"
+                [control]="rentUnitForm.get('rentFromDate')!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-input
+                [type]="'datepicker'"
+                [placeholder]="'toDate'"
+                [label]="'toDate'"
+                [control]="rentUnitForm.get('rentToDate')!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-select
+                [items]="invoiceInitObj?.Buildings"
+                [hasMultipleLabels]="true"
+                [placeholder]="'buildings'"
+                [label]="'buildings'"
+                [bindValue]="'Id'"
+                [control]="rentUnitForm.get('buildingId')!"
+                (emitChanged)="selectedBuilding($event)"
+              ></app-ebtikar-select>
+            </div>
+            <div class="col-md-6">
+              <app-ebtikar-input
+                [type]="'number'"
+                [label]="'insuranceValue'"
+                [placeholder]="'insuranceValue'"
+                [control]="rentUnitForm.get('insuranceValue')!"
+              ></app-ebtikar-input>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title fw-bold text-gray-800 fs-1">
+            {{ "beds" | translate }}
+          </h3>
+          <div class="card-toolbar">
+            <button
+              type="button"
+              class="btn btn-sm btn-light-danger"
+              (click)="deleteAllLines()"
+            >
+              {{ "deleteAll" | translate }}
+            </button>
+          </div>
+        </div>
+        <div class="card-body pt-0 px-3">
+          <div class="table-responsive mb-8">
+            <table class="table align-middle gs-0 gy-4 my-0">
+              <thead>
+                <tr>
+                  <th class="min-w-150px">{{ "item" | translate }}</th>
+                  <th class="w-100px text-center">
+                    {{ "daysCount" | translate }}
+                  </th>
+                  <th class="w-60px">
+                    {{ "TotalPrice" | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngIf="linesArray?.value?.length; else noData"
+                  formArrayName="rentUnitDetailsDto"
+                >
+                  <tr
+                    *ngFor="let row of linesArray?.controls; let i = index"
+                    [formGroupName]="i"
+                  >
+                    <td class="pe-0">
+                      <div class="d-flex align-items-center">
+                        <img
+                          src="assets/media/room.jpg"
+                          class="w-50px h-50px rounded-3 me-3"
+                          alt=""
+                        />
+                        <span
+                          class="fw-bold text-gray-800 cursor-pointer text-hover-primary fs-6 me-1"
+                          >{{
+                            row.get("nameEn")!.value
+                              ? row.get("nameAr")!.value +
+                                " - " +
+                                row.get("nameEn")!.value
+                              : row.get("nameAr")!.value
+                          }}</span
+                        >
+                      </div>
+                    </td>
+                    <td class="pe-0">
+                      <div
+                        class="position-relative d-flex align-items-center justify-content-center"
+                      >
+                        <input
+                          type="text"
+                          class="form-control border-0 text-center px-0 fs-3 fw-bold text-gray-800 w-100"
+                          placeholder="Amount"
+                          name="manageBudget"
+                          readonly
+                          formControlName="quantity"
+                        />
+                      </div>
+                    </td>
+                    <td class="pe-0 text-center">
+                      <span class="fw-bold text-primary fs-2"
+                        >{{ row.get("totalPriceAfterVat")!.value }}
+                      </span>
+                    </td>
+                    <td class="text-end ms-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-icon btn-secondary"
+                        (click)="viewUnitDetails(i, row.get('roomId')!.value)"
+                      >
+                        <i class="fas fa-pen"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-icon btn-danger ms-3"
+                        (click)="remove(i)"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+                <ng-template #noData>
+                  <tr>
+                    <td colspan="4" align="center">
+                      {{ "noData" | translate }}
+                    </td>
+                  </tr>
+                </ng-template>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-stack bg-success rounded-3 p-6">
+            <div class="fs-6 fw-bold text-white">
+              <span class="d-block lh-1 mb-2">{{
+                "TotalInvoice" | translate
+              }}</span>
+              <span class="d-block mb-2">{{ "TotalDisc" | translate }}</span>
+              <span class="d-block mb-9">{{ "TotalVat" | translate }}</span>
+              <span class="d-block fs-2qx lh-1">{{
+                "TotalPrice" | translate
+              }}</span>
+            </div>
+            <div class="fs-6 fw-bold text-white text-end">
+              <span class="d-block lh-1 mb-2">
+                {{ rentUnitForm.get("totalInvoice")!.value }}
+              </span>
+              <span class="d-block mb-2">
+                {{ rentUnitForm.get("totalDisc")!.value }}
+              </span>
+              <span class="d-block mb-9">
+                {{ rentUnitForm.get("totalInvoiceVatAmount")!.value }}
+              </span>
+              <span class="d-block fs-2x lh-1"
+                >{{ rentUnitForm.get("totalInvoiceAfterVat")!.value }}
+              </span>
+            </div>
+          </div>
+          <!-- <div class="search-field-button mt-3 mb-9">
+              <input
+                type="text"
+                class="form-control"
+                [placeholder]="'discount' | translate"
+                [formControl]="totalDiscountControl"
+              />
+              <button
+                type="button"
+                [disabled]="!linesArray.controls.length"
+                class="btn btn-icon btn-warning position-absolute top-0 left-0"
+                (click)="applyDiscount()"
+              >
+                <span
+                  [inlineSVG]="'./assets/media/icons/duotune/arrows/arr022.svg'"
+                  class="svg-icon svg-icon-3 text-white fw-bolder"
+                ></span>
+              </button>
+            </div> -->
+          <div class="m-0 mt-5">
+            <h1 class="fw-bold text-gray-800 fs-1 mb-5">
+              {{ "paymentType" | translate }}
+            </h1>
+            <div class="d-flex flex-equal gap-5 gap-xxl-9 px-0">
+              <label
+                class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+                [class.active]="payMethodNumber === 1"
+              >
+                <input
+                  class="btn-check"
+                  type="radio"
+                  name="pay"
+                  value="1"
+                  (change)="paymentChange($event)"
+                />
+                <i class="fa fa-sack-dollar fw-bolder fs-1 mb-2"></i>
+                <span class="fs-7 fw-bold d-block"
+                  >{{ "cash" | translate }}
+                </span>
+              </label>
+              <label
+                class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+                [class.active]="payMethodNumber === 2"
+              >
+                <input
+                  class="btn-check"
+                  type="radio"
+                  name="pay"
+                  [value]="2"
+                  (change)="paymentChange($event)"
+                />
+                <i class="fa fa-money-bill fw-bolder fs-1 mb-2"></i>
+                <span class="fs-7 fw-bold d-block"
+                  >{{ "Visa" | translate }}
+                </span>
+              </label>
+              <label
+                class="btn bg-light btn-color-gray-600 btn-active-text-gray-800 border border-3 border-gray-100 border-active-primary btn-active-light-primary w-100 px-4"
+                [class.active]="payMethodNumber === 3"
+              >
+                <input
+                  class="btn-check"
+                  type="radio"
+                  name="pay"
+                  value="3"
+                  (change)="paymentChange($event)"
+                />
+                <i class="fa fa-credit-card fw-bolder fs-1 mb-2"></i>
+                <span class="fs-7 fw-bold d-block"
+                  >{{ "debt" | translate }}
+                </span>
+              </label>
+            </div>
+            <div class="w-100 my-5 d-flex gap-5">
+              <app-ebtikar-input
+                *ngIf="
+                  payMethodNumber !== 3 &&
+                  rentUnitForm.get('paymentType')!.value === 1
+                "
+                class="w-100"
+                [type]="'number'"
+                [label]="'cash'"
+                [placeholder]="'cash'"
+                [control]="rentUnitForm.get('cash')!"
+                (emitChanged)="changeInCash($event)"
+              ></app-ebtikar-input>
+              <app-ebtikar-input
+                *ngIf="
+                  payMethodNumber === 2 &&
+                  rentUnitForm.get('paymentType')!.value === 1
+                "
+                class="w-100"
+                [type]="'number'"
+                [label]="'Visa'"
+                [placeholder]="'Visa'"
+                [control]="rentUnitForm.get('visa')!"
+                (emitChanged)="changeInVisa($event)"
+              ></app-ebtikar-input>
+              <app-ebtikar-input
+                *ngIf="
+                  payMethodNumber === 3 &&
+                  rentUnitForm.get('paymentType')!.value === 2
+                "
+                class="w-100 disabled-form"
+                [type]="'number'"
+                [label]="'debt'"
+                [placeholder]="'debt'"
+                [control]="rentUnitForm.get('debt')!"
+              ></app-ebtikar-input>
+            </div>
+            <div class="w-100">
+              <app-submit-button
+                class="w-100"
+                [isDisabled]="rentUnitForm.invalid || !linesArray.value.length"
+                [buttonText]="'save'"
+                (btnClick)="submit()"
+              ></app-submit-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,106 @@
+<div class="container-fluid p-5">
+  <h3 class="fw-bolder text-dark mb-5">
+    {{ "salesmanCommissionReport" | translate }}
+  </h3>
+
+  <div class="card mb-5">
+    <div class="card-header">
+      <h4 class="card-title">{{ "searchCommission" | translate }}</h4>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="searchForm">
+        <div class="row g-5">
+          <div class="col-md-4">
+            <app-ebtikar-select
+              [items]="salesmen"
+              [hasMultipleLabels]="true"
+              [placeholder]="'salesman'"
+              [label]="'salesman'"
+              [bindValue]="'Id'"
+              [control]="searchForm.get('salesmanId')!"
+            ></app-ebtikar-select>
+          </div>
+          <div class="col-md-4">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'fromDate'"
+              [placeholder]="'fromDate'"
+              [control]="searchForm.get('fromDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-md-4">
+            <app-ebtikar-input
+              [type]="'datepicker'"
+              [label]="'toDate'"
+              [placeholder]="'toDate'"
+              [control]="searchForm.get('toDate')!"
+            ></app-ebtikar-input>
+          </div>
+          <div class="col-12 text-end">
+            <p-button
+              [label]="'print' | translate"
+              icon="pi pi-print"
+              styleClass="p-button-secondary me-2"
+              [disabled]="!commissionReport.Transactions?.length"
+              (onClick)="openPrintPreview()"
+            ></p-button>
+            <app-submit-button
+              [buttonText]="'search'"
+              [isDisabled]="searchForm.invalid"
+              (btnClick)="searchCommissions()"
+            ></app-submit-button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <p-table
+        [value]="commissionReport.Transactions"
+        styleClass="p-datatable-gridlines p-datatable-striped"
+        [columns]="commissionColumns"
+        columnResizeMode="expand"
+        [reorderableColumns]="true"
+      >
+        <ng-template pTemplate="header" let-columns>
+          <tr>
+            @for (column of columns; track $index) {
+              <th
+                class="bg-primary fw-bolder text-white fs-5 min-w-150px"
+                pReorderableColumn
+              >
+                {{ column.header | translate }}
+              </th>
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-columns="columns">
+          <tr>
+            <td>{{ rowData['DocNo'] }}</td>
+            <td>{{ rowData['DocDate'] }}</td>
+            <td>{{ rowData['DocName'] }}</td>
+            <td>{{ rowData['Debit'] }}</td>
+            <td>{{ rowData['Percentage'] }}%</td>
+            <td>{{ rowData['Commission'] }}</td>
+            <td>{{ rowData['ClientName'] }}</td>
+            <td>{{ rowData['TreasuryId'] }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="commissionColumns.length">
+              {{ "noDataFound" | translate }}
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="summary">
+          <div class="text-end p-3">
+            <strong>{{ "totalCommission" | translate }}: {{ commissionReport.TotalCommission }}</strong>
+          </div>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>

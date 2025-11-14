@@ -1,0 +1,416 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "itemsMovements" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [items]="itemsInit?.branches"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branch'"
+        [label]="'branch'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchId')!"
+        (emitChanged)="changeBranch($event)"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [class.disabled-form]="!filterForm.get('branchId')!.value"
+        [items]="stores"
+        [hasMultipleLabels]="true"
+        [placeholder]="'StoreName'"
+        [label]="'StoreName'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('storeId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [apiUrl]="clientsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [placeholder]="'clientName'"
+        [label]="'clientName'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('clientId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-4">
+      <!-- <app-ebtikar-select
+        [apiUrl]="suppliersApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [placeholder]="'supplier'"
+        [label]="'supplier'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('supplierId')!"
+      ></app-ebtikar-select> -->
+      <app-ebtikar-select
+        class="w-100"
+        [serverSearch]="true"
+        [apiUrl]="suppliersApi"
+        [searchBy]="'term'"
+        [responsePath]="'Obj'"
+        [label]="'supplier'"
+        [placeholder]="'supplier'"
+        [hasMultipleLabels]="true"
+        [bindValue]="'Id'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('supplierId')!"
+      ></app-ebtikar-select>
+    </div>
+
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [apiUrl]="itemsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [customData]="customItems"
+        [hasMultipleLabels]="true"
+        [searchBy]="'trim'"
+        [placeholder]="'item'"
+        [label]="'item'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('itemId')!"
+        (emitChanged)="selectItem($event)"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [items]="units"
+        [hasMultipleLabels]="true"
+        [placeholder]="'units'"
+        [label]="'units'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('itemUnitId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-4">
+      <app-ebtikar-select
+        [items]="movementSources"
+        [hasStaticValues]="true"
+        [IsMultiple]="true"
+        [groupBy]="'selectAllGroup'"
+        [bindLabel]="'name'"
+        [bindValue]="'value'"
+        [placeholder]="'movementSources'"
+        [label]="'movementSources'"
+        [control]="filterForm.get('source')!"
+      ></app-ebtikar-select>
+    </div>
+  </div>
+  <div class="row g-5 mt-5" *ngIf="showClearFilters">
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [readonly]="true"
+        [label]="'PreviousBalance'"
+        [placeholder]="'PreviousBalance'"
+        [control]="PreviousBalance"
+      ></app-ebtikar-input>
+    </div>
+
+    <div class="col-md-4">
+      <app-ebtikar-input
+        class="disabled-form"
+        [readonly]="true"
+        [label]="'balance'"
+        [placeholder]="'balance'"
+        [control]="currentBalance"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="filterForm.invalid"
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+
+@if(helpers.getItemFromLocalStorage('USER_PROFILE')?.BranchSettings?.ShowGridReport){
+<app-ag-grid-table
+  [gridColumnsState]="'items-movements-columns-state'"
+  [showClearFilters]="showClearFilters"
+  [getRowStyle]="getRowStyle"
+  [getRowId]="getRowId"
+  [movementSources]="movementSources"
+  [list]="itemMovements"
+  [getDocTypeAsName]="true"
+  [numericFields]="numericFields"
+  [initColDefs]="initColDefs"
+  [allTKeys]="this.itemsInit?.DetailsColumns"
+  [actionsComponent]="actionsButtonsComponent"
+  (printPdfEmitted)="printPdf()"
+  [totalTextPlaceField]="'ProducttName'"
+  [tableGroupByField]="'ProducttName'"
+  [fieldsForFormatters]="[
+    { field: 'StockType', valueFormatter: stockTypeFormatter }
+  ]"
+></app-ag-grid-table>
+<!-- <div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="p-4" *ngIf="showClearFilters">
+    <div class="d-flex align-items-center px-4">
+      <button
+        type="button"
+        class="btn btn-secondary me-3"
+        (click)="openCopyPopup()"
+      >
+        {{ "tableSettings" | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-info me-auto"
+        (click)="tableService.openMultiselect(ms1)"
+      >
+        {{ "hideShowColumns" | translate }}
+      </button>
+      <p-multiSelect
+        #ms1
+        appendTo="body"
+        [options]="columnOptions"
+        [(ngModel)]="selectedColumns"
+        [optionLabel]="'headerName'"
+        display="chip"
+        placeholder="Show/Hide Columns"
+        (onChange)="onColumnSelectionChange()"
+        (onPanelHide)="helpers.showOverlay.set(false)"
+      />
+      <div class="d-flex">
+        <div class="position-relative">
+          <span
+            [inlineSVG]="'assets/media/icons/duotune/general/gen021.svg'"
+            class="svg-icon svg-icon-2 position-absolute top-50 left-0 translate-middle-y ms-4"
+          >
+          </span>
+          <input
+            type="text"
+            class="form-control ps-14"
+            [placeholder]="'search' | translate"
+            (input)="onQuickFilterChanged($event)"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div *ngIf="showGrid">
+      <ag-grid-angular
+        class="ag-theme-alpine"
+        domLayout="autoHeight"
+        style="width: 100%"
+        [defaultColDef]="defaultColDef"
+        [getRowHeight]="getRowHeight"
+        [columnDefs]="colDefs"
+        [rowData]="visibleRows"
+        [pinnedBottomRowData]="pinnedBottomRowData"
+        [enableRtl]="this.translate.currentLang === 'ar'"
+        [animateRows]="true"
+        [rowSelection]="{ mode: 'multiRow', checkboxes: true }"
+        [getRowStyle]="getRowStyle"
+        [getRowId]="getRowId"
+        [context]="{ movementSources: movementSources }"
+        [overlayNoRowsTemplate]="overlayNoRowsTemplate"
+        [localeText]="localeText"
+        (gridReady)="onGridReady($event)"
+        (columnMoved)="onColumnChange()"
+        (columnResized)="onColumnChange()"
+        (sortChanged)="onColumnChange()"
+        (filterChanged)="onColumnFilter()"
+        (sortChanged)="onColumnSort($event)"
+      >
+      </ag-grid-angular>
+    </div>
+  </div>
+  <div
+    class="my-9"
+    *ngIf="
+      appliedSettings?.isPaged &&
+      (appliedSettings?.normalOrGrouped === 'grouped'
+        ? flattenedData.length
+        : filteredNormalRows.length) > 10
+    "
+  >
+    <ngb-pagination
+      [collectionSize]="
+        appliedSettings?.normalOrGrouped === 'grouped'
+          ? flattenedData.length
+          : filteredNormalRows.length
+      "
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="10"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div> -->
+}@else{
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="helpers.getPaginatedList(pageNo, itemMovements)"
+      styleClass="p-datatable-gridlines p-datatable-striped table-grid"
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center">
+          <span class="p-input-icon-left me-auto">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <button
+            *ngIf="itemMovements?.length"
+            class="btn btn-info me-3"
+            type="button"
+            (click)="printPdf()"
+          >
+            <i class="fa fa-solid fa-file-invoice fs-2"></i>
+            <span class="ms-3">{{ "print" | translate }}</span>
+          </button>
+          <button
+            type="button"
+            *ngIf="itemMovements?.length"
+            class="btn btn-secondary"
+            (click)="export()"
+          >
+            <span
+              class="svg-icon svg-icon-2"
+              [inlineSVG]="'./assets/media/icons/duotune/arrows/arr078.svg'"
+            ></span>
+            {{ "export" | translate }}
+          </button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+            pReorderableColumn
+          >
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-200px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr
+          [ngStyle]="{
+            'background-color':
+              rowData['StockType'] === 1 ? '#c4f0d8' : '#ffe6e6'
+          }"
+        >
+          @for (col of columns; track $index) { @if (col.field==='StockType') {
+          <td>
+            {{
+              rowData[col.field] === 1
+                ? ("toTheStore" | translate)
+                : ("fromTheStore" | translate)
+            }}
+          </td>
+          }@else if (col.field==='DocName') {
+          <td>
+            {{ getDocTypeName(rowData["DocType"]) | translate }}
+          </td>
+          } @else {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          } }
+          <td>
+            <a
+              class="btn btn-icon btn-warning"
+              [ngClass]="{
+              'disabled-link': !getRoute(rowData?.DocType),
+              'btn-light-warning': !getRoute(rowData?.DocType),
+            }"
+              [routerLink]="getRouterLink(rowData)"
+              target="_blank"
+            >
+              <i class="fa fa-solid fa-eye fs-4"></i>
+            </a>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="my-9" *ngIf="itemMovements?.length! > 10">
+    <ngb-pagination
+      [collectionSize]="itemMovements.length"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="10"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>
+}

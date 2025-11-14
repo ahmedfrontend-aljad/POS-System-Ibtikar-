@@ -1,0 +1,99 @@
+/* إعدادات عامة */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(to bottom, #ececec, #f8f8f8);
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* تصميم القسم */
+.section {
+  background: linear-gradient(145deg, #2d6f95, #ffffff);
+  box-shadow: 10px 10px 20px #b3b3b3, -10px -10px 20px #ffffff;
+  border-radius: 15px;
+  padding: 20px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.section:hover {
+  transform: scale(1.02);
+}
+
+.section-title {
+  font-size: 1.8rem;
+  color: white;
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* تصميم الشبكة */
+.tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+  justify-content: center;
+}
+
+/* تصميم الطاولات */
+.table {
+  background: linear-gradient(145deg, #ffffff, #d9d9d9);
+  // box-shadow: 5px 5px 15px #b3b3b3, -5px -5px 15px #ffffff;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  height: 120px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+.table:hover {
+  background: linear-gradient(145deg, #f0f0f0, #cfcfcf);
+  transform: translateY(-5px);
+  box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2), -5px -5px 15px rgba(255, 255, 255, 0.8);
+}
+
+.icon-container {
+  background: linear-gradient(145deg, #ffffff, #d9d9d9);
+  box-shadow: inset 5px 5px 10px #b3b3b3, inset -5px -5px 10px #ffffff;
+  border-radius: 50%;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.table span {
+  font-size: 1rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* ألوان الحالات */
+.table.available {
+  color: #2ecc71;
+}
+
+.table.occupied {
+  color: #e74c3c;
+}
+
+/* التصميم المتجاوب */
+@media (max-width: 768px) {
+  .tables {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .table {
+    height: 100px;
+  }
+}

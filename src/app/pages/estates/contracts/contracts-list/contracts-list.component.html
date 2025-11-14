@@ -1,0 +1,151 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "contracts" | translate }}
+    </h1>
+  </div>
+
+  <div class="ms-auto d-flex gap-3">
+    <input
+      type="file"
+      #fileInput
+      style="display: none"
+      accept=".xlsx,.xls"
+      (change)="onFileSelected($event)"
+    />
+    <button class="btn btn-success" (click)="fileInput.click()">
+      <i class="fas fa-file-excel me-2"></i> {{ "uploadExcel" | translate }}
+    </button>
+
+    <button type="button" class="btn btn-primary" routerLink="add">
+      {{ "addNew" | translate }}
+    </button>
+  </div>
+</div>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="allcontracts()"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      [columns]="_selectedColumns"
+      [stateKey]="'contracts-list-table'"
+      columnResizeMode="expand"
+      stateStorage="local"
+      [reorderableColumns]="true"
+      (onColReorder)="columnsReorder($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-ifo"
+              (click)="_CustomTableService.openMultiselect(ms1)"
+            >
+              {{ "hideShowColumns" | translate }}
+            </p-button>
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="_HelpersService.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th
+            class="bg-primary fw-bolder text-white fs-5 m min-w-150px"
+            pReorderableColumn
+          >
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td class="d-flex gap-3 justify-content-center align-items-center">
+            <button
+              class="btn btn-info"
+              (click)="getContractDetailsById(rowData.Id)"
+            >
+              <i class="fa fa-solid fa-file-invoice"></i>
+            </button>
+            <button
+              class="btn btn-icon btn-secondary"
+              [routerLink]="[rowData.Id]"
+            >
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="btn btn-icon btn-danger" (click)="delete(rowData)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  @if(pagination.TotalCount > 0){
+
+  <div class="card-footer">
+    <p-paginator
+      (onPageChange)="onPageChange($event)"
+      [rows]="pagination.PageSize!"
+      [totalRecords]="pagination.TotalCount"
+      [showCurrentPageReport]="false"
+      [showFirstLastIcon]="true"
+      [showJumpToPageDropdown]="false"
+      [showPageLinks]="true"
+      styleClass="custom-paginator"
+    >
+      <ng-template pTemplate="firstpagelink" let-icon>
+        <button class="p-paginator-button p-paginator-first">
+          <span class="p-paginator-icon">&laquo;&laquo;</span>
+        </button>
+      </ng-template>
+      <ng-template pTemplate="previouspagelink" let-icon>
+        <button class="p-paginator-button p-paginator-prev">
+          <span class="p-paginator-icon">&laquo;</span>
+        </button>
+      </ng-template>
+      <ng-template pTemplate="nextpagelink" let-icon>
+        <button class="p-paginator-button p-paginator-next">
+          <span class="p-paginator-icon">&raquo;</span>
+        </button>
+      </ng-template>
+      <ng-template pTemplate="lastpagelink" let-icon>
+        <button class="p-paginator-button p-paginator-last">
+          <span class="p-paginator-icon">&raquo;&raquo;</span>
+        </button>
+      </ng-template>
+      <ng-template pTemplate="page" let-page>
+        <button class="p-paginator-button p-paginator-page">{{ page }}</button>
+      </ng-template>
+    </p-paginator>
+  </div>
+  }
+</div>

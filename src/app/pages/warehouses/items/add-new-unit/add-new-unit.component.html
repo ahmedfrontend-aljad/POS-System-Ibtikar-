@@ -1,0 +1,46 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ title | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <div class="row g-5">
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'code'"
+        [placeholder]="'code'"
+        [control]="unitForm.get('code')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'arabicName'"
+        [placeholder]="'arabicName'"
+        [control]="unitForm.get('nameAr')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-6">
+      <app-ebtikar-input
+        [label]="'englishName'"
+        [placeholder]="'englishName'"
+        [control]="unitForm.get('nameEn')!"
+      ></app-ebtikar-input>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+  <app-submit-button
+    [isDisabled]="unitForm.invalid"
+    [buttonText]="'save'"
+    (btnClick)="submit()"
+  ></app-submit-button>
+</div>

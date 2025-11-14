@@ -1,0 +1,236 @@
+<div class="modal-header">
+  <div>
+    <h4 class="modal-title">{{ "tableSettings" | translate }}</h4>
+    <p class="text-gray-600 pt-1 mb-0 fs-6">
+      {{ "tableSettingsDescription" | translate }}
+    </p>
+  </div>
+
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body">
+  <form [formGroup]="settingsForm">
+    <div class="row g-5">
+      <div class="col-md-6" *ngIf="appliedSettings?.canUseRowGroup">
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="dataDisplayMethods"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'dataDisplayMethod'"
+          [placeholder]="'dataDisplayMethod'"
+          [control]="settingsForm.get('normalOrGrouped')!"
+        ></app-ebtikar-select>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="filterOptions"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'filter'"
+          [placeholder]="'filter'"
+          [control]="settingsForm.get('filter')!"
+        ></app-ebtikar-select>
+      </div>
+      <div class="col-md-6">
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="sortOptions"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'sort'"
+          [placeholder]="'sort'"
+          [control]="settingsForm.get('sort')!"
+        ></app-ebtikar-select>
+      </div>
+      <div
+        class="col-md-6"
+        *ngIf="settingsForm.get('normalOrGrouped')!.value === 'normal'"
+      >
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="calculationsResultsOptions"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'showTheResultsOfCalculations'"
+          [placeholder]="'showTheResultsOfCalculations'"
+          [control]="settingsForm.get('footerOption')!"
+        ></app-ebtikar-select>
+      </div>
+      <div
+        class="col-md-6"
+        *ngIf="
+          settingsForm.get('normalOrGrouped')!.value === 'normal' &&
+          settingsForm.get('footerOption')!.value
+        "
+      >
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="arithmeticOperations"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'arithmeticOperationType'"
+          [placeholder]="'arithmeticOperationType'"
+          [control]="settingsForm.get('aggOption')!"
+        ></app-ebtikar-select>
+      </div>
+      <div
+        class="col-md-6"
+        *ngIf="settingsForm.get('normalOrGrouped')!.value === 'normal'"
+      >
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="copyModeNormalList"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'exportSelectionMode'"
+          [placeholder]="'exportSelectionMode'"
+          [control]="settingsForm.get('copyModeFlat')!"
+        ></app-ebtikar-select>
+      </div>
+      <div
+        class="col-md-6"
+        *ngIf="settingsForm.get('normalOrGrouped')!.value === 'grouped'"
+      >
+        <app-ebtikar-select
+          [hasStaticValues]="true"
+          [items]="copyModeGroupList"
+          [bindLabel]="'name'"
+          [bindValue]="'value'"
+          [label]="'exportSelectionMode'"
+          [placeholder]="'exportSelectionMode'"
+          [control]="settingsForm.get('copyModeGroup')!"
+        ></app-ebtikar-select>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-10">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="isPaged"
+            formControlName="isPaged"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="isPaged"
+          >
+            {{ "isPaged" | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div
+    class="mt-5"
+    *ngIf="
+      settingsForm.get('copyModeFlat')!.value ||
+      settingsForm.get('copyModeGroup')!.value
+    "
+  >
+    <div class="mb-5 d-flex align-items-center mt-5">
+      <div class="d-flex align-items-center gap-2 text-nowrap">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          id="showHeaders"
+          [checked]="true"
+          [(ngModel)]="showHeaders"
+        />
+        <label
+          class="form-check-label text-warning cursor-pointer fw-bold"
+          for="showHeaders"
+        >
+          {{ "showDataHeaders" | translate }}
+        </label>
+      </div>
+      <div class="ms-3 w-100 d-flex align-items-center">
+        <input
+          class="form-check-input cursor-pointer"
+          type="checkbox"
+          title="Select or deselect all columns"
+          id="selectAll"
+          [(ngModel)]="selectAll"
+          (change)="toggleSelectAll()"
+        />
+        <input
+          type="text"
+          class="form-control ms-3"
+          [placeholder]="'search' | translate"
+          [(ngModel)]="searchText"
+        />
+      </div>
+    </div>
+    <div class="row g-5">
+      <div class="col-md-2" *ngFor="let col of filteredColumns">
+        <div class="d-flex align-items-center gap-2">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            [id]="col.field"
+            [title]="col.headerName"
+            [checked]="col.checked"
+            [(ngModel)]="col.checked"
+            (change)="onColumnCheckChange()"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-semibold"
+            [for]="col.field"
+          >
+            {{ col.headerName }}
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-footer px-3 py-3">
+  <app-submit-button
+    [buttonText]="'save'"
+    (btnClick)="modal.close(settingsForm.value)"
+  ></app-submit-button>
+  <button
+    type="button"
+    class="btn btn-secondary btn-icon ms-auto"
+    [disabled]="
+      isAnyColumnSelected ||
+      (!settingsForm.get('copyModeFlat')!.value &&
+        !settingsForm.get('copyModeGroup')!.value)
+    "
+    [title]="'Copy'"
+    (click)="copySettings()"
+  >
+    <i class="fa fa-copy fs-2"></i>
+  </button>
+  <button
+    type="button"
+    class="btn btn-warning btn-icon ms-3"
+    [title]="'Print'"
+    [disabled]="
+      isAnyColumnSelected ||
+      (!settingsForm.get('copyModeFlat')!.value &&
+        !settingsForm.get('copyModeGroup')!.value)
+    "
+    (click)="printTable()"
+  >
+    <i class="pi pi-print fs-2"></i>
+  </button>
+  <button
+    type="button"
+    class="btn btn-info btn-icon ms-3"
+    [title]="'Export Excel'"
+    [disabled]="
+      isAnyColumnSelected ||
+      (!settingsForm.get('copyModeFlat')!.value &&
+        !settingsForm.get('copyModeGroup')!.value)
+    "
+    (click)="exportExcel()"
+  >
+    <i class="pi pi-file-excel fs-2"></i>
+  </button>
+</div>

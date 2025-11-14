@@ -1,0 +1,139 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="d-flex align-items-center">
+    <div class="me-5">
+      <a
+        routerLink="active"
+        [routerLink]="'/vouchers-settings'"
+        class="btn btn-icon btn-light"
+      >
+        <span
+          [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+          class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+        ></span>
+      </a>
+    </div>
+    <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+      <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+        {{
+          voucherSetting
+            ? helpers.getTranslatedName(voucherSetting)
+            : ("addNew" | translate)
+        }}
+      </h1>
+    </div>
+  </div>
+</div>
+<form [formGroup]="voucherSettingForm">
+  <div class="card mb-5 mb-xxl-8 mt-7">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="voucherSettingForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="branches"
+            [groupBy]="'selectAllGroup'"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'branches'"
+            [label]="'branches'"
+            [bindValue]="'Id'"
+            [control]="voucherSettingForm.get('branches')!"
+            (emitAdded)="addBranches($event)"
+            (emitRemoved)="removedBranches($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [items]="employees"
+            [groupBy]="'selectAllGroup'"
+            [IsMultiple]="true"
+            [hasMultipleLabels]="true"
+            [placeholder]="'employees'"
+            [label]="'employees'"
+            [bindValue]="'Id'"
+            [control]="voucherSettingForm.get('employees')!"
+            (emitAdded)="addEmployees($event)"
+            (emitRemoved)="removedEmployees($event)"
+          ></app-ebtikar-select>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="screenTypes"
+            [label]="'chooseEntryScreen'"
+            [placeholder]="'chooseEntryScreen'"
+            [bindLabel]="'name'"
+            [bindValue]="'value'"
+            [clearable]="false"
+            [control]="voucherSettingForm.get('chooseEntryScreen')!"
+            (emitChanged)="changeScreenType($event)"
+          ></app-ebtikar-select>
+        </div>
+        @if(voucherSettingForm.get('chooseEntryScreen')!.value === 3){
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'symbol'"
+            [placeholder]="'symbol'"
+            [control]="voucherSettingForm.get('receiptSymbole')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'No'"
+            [placeholder]="'No'"
+            [control]="voucherSettingForm.get('receiptNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        } @if(voucherSettingForm.get('chooseEntryScreen')!.value === 4) {
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'symbol'"
+            [placeholder]="'symbol'"
+            [control]="voucherSettingForm.get('paymentSymbole')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'number'"
+            [label]="'No'"
+            [placeholder]="'No'"
+            [control]="voucherSettingForm.get('paymentNumber')!"
+          ></app-ebtikar-input>
+        </div>
+        }
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-2 mt-5">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              id="generateGl"
+              formControlName="generateGl"
+            />
+            <label
+              class="form-check-label text-gray-800 cursor-pointer fw-bold"
+              for="generateGl"
+            >
+              {{ "generateGl" | translate }}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="voucherSettingForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>

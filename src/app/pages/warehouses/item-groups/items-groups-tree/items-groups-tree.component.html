@@ -1,0 +1,23 @@
+<div class="modal-header">
+  <h4 class="modal-title">
+    {{ "itemsGroupsTree" | translate }}
+  </h4>
+  <button
+    type="button"
+    class="btn-close m-0"
+    aria-label="Close"
+    (click)="modal.close(false)"
+  ></button>
+</div>
+<div class="modal-body py-2">
+  <p-tree
+    [value]="itemsGroupsTree"
+    selectionMode="single"
+    (onNodeSelect)="nodeSelected($event)"
+  ></p-tree>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="modal.close(false)">
+    {{ "close" | translate }}
+  </button>
+</div>

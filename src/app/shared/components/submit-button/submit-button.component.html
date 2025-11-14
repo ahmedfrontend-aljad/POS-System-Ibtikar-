@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="btn btn-primary w-100"
+  [disabled]="isDisabled || loadingService.isLoading$.getValue()"
+  (click)="onClick($event)"
+>
+  @if(loadingService.isLoading$.getValue()){
+  <span class="indicator-progress" [style.display]="'block'">
+    {{ "wait" | translate }}
+    <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+  </span>
+  }@else{
+  <span class="indicator-label">{{ buttonText | translate }}</span>
+  }
+</button>

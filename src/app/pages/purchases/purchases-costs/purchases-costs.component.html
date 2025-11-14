@@ -1,0 +1,189 @@
+<form [formGroup]="purchasesInvoiceForm">
+  <div class="modal-header">
+    <h4 class="modal-title">
+      {{ "purchasesCosts" | translate }}
+    </h4>
+    <button
+      type="button"
+      class="btn-close m-0"
+      aria-label="Close"
+      (click)="modal.close(true)"
+    ></button>
+  </div>
+  <div class="modal-body py-2">
+    <div class="row g-5 mb-5">
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 mt-11">
+          <input
+            class="form-check-input cursor-pointer"
+            type="checkbox"
+            id="isPriceScale"
+            formControlName="isPriceScale"
+            (change)="changePriceScales($event)"
+          />
+          <label
+            class="form-check-label text-gray-800 cursor-pointer fw-bold"
+            for="isPriceScale"
+          >
+            {{ "affectPrice" | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+    <p-table
+      id="purchaseCostsTable"
+      [value]="purchasesCostsArray.controls"
+      [columns]="columns"
+      styleClass="p-datatable-gridlines p-datatable-striped"
+      columnResizeMode="expand"
+      (keydown)="
+        helpers.handleKeyDown($event, selects.toArray(), calendars.toArray())
+      "
+    >
+      <ng-template pTemplate="caption">
+        <button
+          type="button"
+          class="btn btn-warning ms-3 mb-3"
+          (click)="addNewLine()"
+        >
+          {{ "addRow" | translate }}
+        </button>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template
+        pTemplate="body"
+        let-rowData
+        let-columns="columns"
+        let-i="rowIndex"
+      >
+        <ng-container formArrayName="buyInvoiceCostsDto">
+          <tr
+            [formGroupName]="i"
+            [style.background-color]="
+              i % 2 !== 0 ? '#add8e633' : 'rgb(250 250 250)'
+            "
+          >
+            @for (col of columns; track ci; let ci = $index) {
+            <ng-container [ngSwitch]="col.header">
+              <td *ngSwitchCase="'No'">
+                {{ i + 1 }}
+              </td>
+              <td *ngSwitchCase="'account'" style="min-width: 300px">
+                <app-ebtikar-select
+                  [customData]="accTreeAccountsData[i]"
+                  [apiUrl]="accountsApi"
+                  [serverSearch]="true"
+                  [responsePath]="'Obj'"
+                  [hasMultipleLabels]="true"
+                  [placeholder]="'account'"
+                  [searchBy]="'AccName'"
+                  [bindValue]="'Id'"
+                  [control]="purchasesCostsArray.controls[i].get('accTreeId')!"
+                  (emitChanged)="selectAccTree($event, i, ci)"
+                ></app-ebtikar-select>
+              </td>
+              <td *ngSwitchCase="'reverseAccount'" style="min-width: 300px">
+                <app-ebtikar-select
+                  [customData]="reversAccTreeAccountsData[i]"
+                  [apiUrl]="accountsApi"
+                  [serverSearch]="true"
+                  [responsePath]="'Obj'"
+                  [hasMultipleLabels]="true"
+                  [placeholder]="'reverseAccount'"
+                  [searchBy]="'AccName'"
+                  [bindValue]="'Id'"
+                  [control]="
+                    purchasesCostsArray.controls[i].get('reverseAccTreeId')!
+                  "
+                  (emitChanged)="selectReverseAccTree($event, i, ci)"
+                ></app-ebtikar-select>
+              </td>
+
+              <td *ngSwitchCase="'currency'" style="min-width: 150px">
+                <app-ebtikar-select
+                  [items]="currencies"
+                  [hasMultipleLabels]="true"
+                  [placeholder]="'currency'"
+                  [bindValue]="'Id'"
+                  [control]="purchasesCostsArray.controls[i].get('curancyId')!"
+                  (emitChanged)="changeCurrency($event, i)"
+                ></app-ebtikar-select>
+              </td>
+              <td *ngSwitchCase="'price'" style="min-width: 150px">
+                <app-ebtikar-input
+                  [type]="'number'"
+                  [placeholder]="'price'"
+                  [control]="purchasesCostsArray.controls[i].get('price')!"
+                  (emitChanged)="changeInPrice($event, i)"
+                ></app-ebtikar-input>
+              </td>
+              <!-- <td
+                *ngSwitchCase="'isPriceScale'"
+                style="min-width: 150px"
+              >
+                <input
+                  class="form-check-input cursor-pointer"
+                  style="width: 2rem; height: 2rem; border-width: 3px"
+                  type="checkbox"
+                  formControlName="isPriceScale"
+                />
+              </td> -->
+              <td
+                *ngSwitchCase="'equivalent'"
+                style="min-width: 150px"
+                class="disabled-form"
+              >
+                <app-ebtikar-input
+                  [type]="'number'"
+                  [readonly]="true"
+                  [placeholder]="'equivalent'"
+                  [control]="
+                    purchasesCostsArray.controls[i].get('effecentPrice')!
+                  "
+                ></app-ebtikar-input>
+              </td>
+              <td *ngSwitchDefault style="min-width: 115px">
+                {{ rowData[col?.field] }}
+              </td>
+            </ng-container>
+            }
+            <td>
+              <button
+                type="button"
+                class="btn btn-icon btn-danger ms-3"
+                [disabled]="purchasesCostsArray.value?.length === 1"
+                (click)="remove(i)"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.close(true)">
+      {{ "close" | translate }}
+    </button>
+    <!-- <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="purchasesCostsArray.value?.length === 1"
+      (click)="addToCard()"
+    >
+      {{ purchasesInvoice ? ("edit" | translate) : ("addToCard" | translate) }}
+    </button> -->
+  </div>
+</form>

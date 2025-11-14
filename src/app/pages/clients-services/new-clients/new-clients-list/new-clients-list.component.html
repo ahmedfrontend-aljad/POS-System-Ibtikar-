@@ -1,0 +1,240 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "newClients" | translate }}
+    </h1>
+  </div>
+  <div class="ms-auto">
+    <a class="btn btn-primary" [routerLink]="'/new-clients/add'">{{
+      "addNew" | translate
+    }}</a>
+  </div>
+</div>
+
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <p-table
+      [value]="newClients"
+      styleClass="p-datatable-gridlines p-datatable-striped "
+      [columns]="_selectedColumns"
+      [stateKey]="tableStorage"
+      columnResizeMode="expand"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex">
+          <span class="p-input-icon-left">
+            <p-button
+              class="btn btn-ifo"
+              (click)="tableService.openMultiselect(ms1)"
+              >{{ "hideShowColumns" | translate }}</p-button
+            >
+            <p-multiSelect
+              #ms1
+              appendTo="body"
+              [options]="allColumns"
+              [(ngModel)]="changedColumns"
+              optionLabel="translatedName"
+              filterBy="translatedName"
+              (onPanelHide)="helpers.showOverlay.set(false)"
+              (onChange)="changeInHideShow($event)"
+            >
+            </p-multiSelect>
+          </span>
+          <div class="d-flex ms-auto">
+            <div class="position-relative">
+              <span
+                [inlineSVG]="'./assets/media/icons/duotune/general/gen021.svg'"
+                class="svg-icon svg-icon-2 position-absolute translate-middle-y ms-4"
+              >
+              </span>
+              <div
+                class="filteration d-flex gap-3 justify-content-between align-items-center"
+              >
+                <div
+                  class="filter-container"
+                  style="width: 250px; position: relative"
+                >
+                  <button
+                    class="btn btn-primary filter-button w-100"
+                    (click)="toggleFilterDropdown()"
+                  >
+                    {{ "filterby" | translate }}
+                    <i class="fa-solid fa-filter ms-2"></i>
+                  </button>
+
+                  @if (dropdownOpen) {
+                  <div
+                    class="position-absolute dropdown-card p-3 border rounded mt-1 bg-white shadow-sm"
+                    style="z-index: 1000; width: 100%"
+                  >
+                    @for (field of filterOptions; track $index) {
+                    <div class="mb-3">
+                      <label class="d-flex align-items-center mb-1">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="field.selected"
+                          (change)="applyFilters()"
+                          class="me-2"
+                        />
+                        {{ field.label }}
+                      </label>
+
+                      @if (field.selected) { @switch (field.key) {@case
+                      ('StatuesId') {
+                      <select
+                        class="form-select"
+                        [(ngModel)]="filterInputs[field.key]"
+                        (change)="applyFilters()"
+                      >
+                        <option [ngValue]="null">
+                          {{ "SelectStatus" | translate }}
+                        </option>
+
+                        @for (status of statusList; track status.id) {
+                        <option [ngValue]="status.id">{{ status.name }}</option>
+                        }
+                      </select>
+                      }@case ('NationalityId') {
+                      <select
+                        class="form-select"
+                        [(ngModel)]="filterInputs[field.key]"
+                        (change)="applyFilters()"
+                      >
+                        <option value="null" selected>
+                          {{ "SelectNationality" | translate }}
+                        </option>
+                        @for (nat of nationalities; track nat.nationalityId) {
+                        <option [ngValue]="nat.nationalityId">
+                          {{ nat.label }}
+                        </option>
+                        }
+                      </select>
+                      } @default {
+                      <input
+                        type="text"
+                        class="form-control"
+                        [placeholder]="
+                          'search' | translate : { field: field.label }
+                        "
+                        [(ngModel)]="filterInputs[field.key]"
+                        (input)="applyFilters()"
+                      />
+                      } } }
+                    </div>
+                    }
+                  </div>
+                  }
+                </div>
+
+                <input
+                  type="text"
+                  class="form-control ps-14 searchInput"
+                  [formControl]="searchControl"
+                  [placeholder]="'search' | translate"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          @for (column of columns; track $index) {
+          <th class="bg-primary fw-bolder text-white fs-5 m min-w-150px">
+            {{ column.header | translate }}
+          </th>
+          }
+          <th class="bg-primary fw-bolder text-white fs-5 min-w-150px">
+            {{ "actions" | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="columns">
+        <tr>
+          @for (col of columns; track $index) {
+          <td>{{ rowData[col.field] | formatValue }}</td>
+          }
+          <td class="d-flex gap-2">
+            <a
+              class="btn btn-icon btn-secondary"
+              [routerLink]="['/new-clients', rowData.Id]"
+            >
+              <i class="fa-solid fa-gear"></i>
+            </a>
+            <button class="btn btn-icon btn-danger" (click)="delete(rowData)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns?.length + 1">
+            {{ "noDataFound" | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="my-9" *ngIf="pagination?.TotalCount! > pageSize">
+    <ngb-pagination
+      [collectionSize]="pagination.TotalCount"
+      [(page)]="pageNo"
+      [maxSize]="3"
+      [rotate]="true"
+      [boundaryLinks]="true"
+      [pageSize]="pageSize"
+      (pageChange)="page($event)"
+    >
+    </ngb-pagination>
+  </div>
+</div>
+
+<div class="mt-4 border-top py-5 col-4 bg-white px-4 rounded">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">{{ "savedFilters.title" | translate }}</h6>
+
+    <button
+      *ngIf="savedFilters.length"
+      class="btn btn-sm btn-danger"
+      (click)="deleteAllSavedFilters()"
+    >
+      <i class="fa-solid fa-trash-can me-2"></i>
+      {{ "savedFilters.deleteAll" | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="savedFilters.length === 0" class="text-muted small">
+    {{ "savedFilters.noSaved" | translate }}
+  </div>
+
+  <div
+    *ngFor="let filter of savedFilters; let i = index"
+    class="d-flex align-items-center justify-content-between border-bottom py-2"
+  >
+    <div class="d-flex align-items-center gap-2">
+      <input
+        type="checkbox"
+        class="form-check-input cursor-pointer"
+        (change)="applySavedFilter($event, filter)"
+      />
+      <label class="form-check-label">
+        ({{ getFilterCount(filter) }}) {{ filter.name }}
+      </label>
+    </div>
+
+    <button
+      class="btn btn-sm btn-danger"
+      (click)="deleteSavedFilter(i)"
+      title="Delete this filter"
+    >
+      <i class="fa-solid fa-trash"></i>
+    </button>
+  </div>
+
+  <button class="btn btn-primary mt-4 w-100" (click)="saveCurrentFilter()">
+    <i class="fa-solid fa-save me-2"></i>
+    {{ "savedFilters.saveCurrent" | translate }}
+  </button>
+</div>

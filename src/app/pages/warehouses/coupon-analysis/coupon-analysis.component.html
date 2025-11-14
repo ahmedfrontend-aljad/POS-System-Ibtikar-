@@ -1,0 +1,170 @@
+<div class="app-toolbar mb-5 d-flex flex-stack flex-wrap align-items-center">
+  <div class="page-title">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-3 my-0">
+      {{ "couponAnalysis" | translate }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="filterForm">
+  <div class="row g-5 mt-5">
+    <!-- <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="salesPersons"
+        [hasMultipleLabels]="true"
+        [placeholder]="'salesPerson'"
+        [label]="'salesPerson'"
+        [isReadOnly]="filterForm.get('clientId')!.value || filterForm.get('groupId')!.value"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('salesManId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="clientGroups"
+        [hasMultipleLabels]="true"
+        [label]="'clientGroup'"
+        [placeholder]="'clientGroup'"
+        [isReadOnly]="filterForm.get('clientId')!.value || filterForm.get('salesManId')!.value"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('groupId')!"
+      ></app-ebtikar-select>
+    </div> -->
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [apiUrl]="clientsApi"
+        [serverSearch]="true"
+        [responsePath]="'Obj'"
+        [hasMultipleLabels]="true"
+        [isReadOnly]="filterForm.get('salesManId')!.value || filterForm.get('groupId')!.value"
+        [placeholder]="'clientName'"
+        [label]="'clientName'"
+        [bindValue]="'Id'"
+        [searchBy]="'trim'"
+        [control]="filterForm.get('clientId')!"
+      ></app-ebtikar-select>
+    </div>
+    <!-- <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="items"
+        [hasMultipleLabels]="true"
+        [label]="'item'"
+        [placeholder]="'item'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('itemId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-select
+        [items]="branches"
+        [hasMultipleLabels]="true"
+        [placeholder]="'branches'"
+        [label]="'branches'"
+        [bindValue]="'Id'"
+        [control]="filterForm.get('branchId')!"
+      ></app-ebtikar-select>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'fromDate'"
+        [placeholder]="'fromDate'"
+        [control]="filterForm.get('fromDate')!"
+      ></app-ebtikar-input>
+    </div>
+    <div class="col-md-3">
+      <app-ebtikar-input
+        [type]="'datepicker'"
+        [label]="'toDate'"
+        [placeholder]="'toDate'"
+        [control]="filterForm.get('toDate')!"
+      ></app-ebtikar-input>
+    </div> -->
+  </div>
+  <div class="mt-5">
+    <button
+      type="button"
+      [disabled]="
+        !filterForm.get('clientId')!.value &&
+        !filterForm.get('salesManId')!.value &&
+        !filterForm.get('groupId')!.value
+      "
+      class="btn btn-primary me-5"
+      (click)="applyFilter()"
+    >
+      {{ "apply" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="
+        !filterForm.get('clientId')!.value &&
+        !filterForm.get('salesManId')!.value &&
+        !filterForm.get('groupId')!.value
+      "
+      class="btn btn-primary me-5"
+      (click)="openPrintPreview()"
+    >
+      {{ "print" | translate }}
+    </button>
+    <button
+      type="button"
+      [disabled]="
+        !filterForm.get('clientId')!.value &&
+        !filterForm.get('salesManId')!.value &&
+        !filterForm.get('groupId')!.value
+      "
+      class="btn btn-success me-5"
+      (click)="exportToExcel()"
+    >
+      <i class="fas fa-file-excel me-2"></i>
+    </button>
+    <button
+      *ngIf="showClearFilters"
+      class="btn btn-light-danger"
+      (click)="clearFilters()"
+    >
+      {{ "clear" | translate }}
+    </button>
+  </div>
+</form>
+<div class="card mb-5 mb-xxl-8 mt-7">
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>رقم أمر الصرف</th>
+          <th>تاريخ الفاتورة</th>
+          <th>رقم الفاتورة</th>
+          <th>الصنف</th>
+          <th>الكمية الأصلية</th>
+          <th>المصروفة</th>
+          <th>المتبقية</th>
+          <th>تاريخ الصرف</th>
+          <th>مندوب المبيعات</th>
+          <th>نسبة الصرف</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let row of couponAnalysisData">
+          <tr>
+            <td>{{ row.SpendOrderId || '-' }}</td>
+            <td>{{ row.InvoiceDate | date: 'short' }}</td>
+            <td>{{ row.InvoiceNumber }}</td>
+            <td>{{ row.ItemName }}</td>
+            <td>{{ row.OriginalQuantity }}</td>
+            <td>{{ row.SpentQuantity }}</td>
+            <td>{{ row.RemainingQuantity }}</td>
+            <td>{{ row.SpendDate | date: 'short' }}</td>
+            <td>{{ row.SalesManName }}</td>
+            <td>{{ row.SpentPercentage | number: '1.0-2' }}%</td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+    <!-- <div class="mt-3 fw-bold">
+      الإجمالي: أصلية {{ totals?.OriginalQuantity }},
+      مصروفة {{ totals?.SpentQuantity }},
+      متبقية {{ totals?.RemainingQuantity }},
+      متوسط نسبة الصرف {{ totals?.SpentPercentage | number: '1.0-2' }}%
+    </div> -->
+  </div>
+</div>

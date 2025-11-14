@@ -1,0 +1,104 @@
+<div class="app-toolbar pb-3 pb-md-6 d-flex">
+  <div class="me-5">
+    <a
+      routerLink="active"
+      [routerLink]="'/accounts-guide'"
+      class="btn btn-icon btn-light"
+    >
+      <span
+        [inlineSVG]="'./assets/media/icons/duotune/arrows/arr063.svg'"
+        class="svg-icon svg-icon-3 text-gray-800 fw-bolder rotate-ar"
+      ></span>
+    </a>
+  </div>
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap">
+    <h1 class="page-heading d-flex text-dark fw-bold fs-2 my-0">
+      {{ accountGuide ? ("edit" | translate) : ("addNew" | translate) }}
+    </h1>
+  </div>
+</div>
+<form [formGroup]="accountsGuideForm">
+  <div class="card mb-5 mb-xxl-8">
+    <div class="card-body">
+      <div class="row g-5">
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'arabicName'"
+            [placeholder]="'arabicName'"
+            [control]="accountsGuideForm.get('nameAr')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [label]="'englishName'"
+            [placeholder]="'englishName'"
+            [control]="accountsGuideForm.get('nameEn')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [placeholder]="'DocNoManual'"
+            [label]="'DocNoManual'"
+            [control]="accountsGuideForm.get('accCodeManual')!"
+          ></app-ebtikar-input>
+        </div>
+        <div class="col-md-6">
+          <app-ebtikar-select
+            [apiUrl]="parentAccountApi"
+            [serverSearch]="true"
+            [responsePath]="'Obj'"
+            [searchBy]="'term'"
+            [customData]="customParentAccounts"
+            [hasMultipleLabels]="true"
+            [label]="'parentAccount'"
+            [placeholder]="'parentAccount'"
+            [bindValue]="'Id'"
+            [control]="accountsGuideForm.get('parentId')!"
+            (emitChanged)="selectParentAccount($event)"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-6">
+          <app-ebtikar-input
+            class="disabled-form"
+            [readonly]="true"
+            [label]="'AccTreeCode'"
+            [placeholder]="'AccTreeCode'"
+            [control]="accountsGuideForm.get('accCode')!"
+          ></app-ebtikar-input>
+        </div>
+
+        <div class="col-md-6" *ngIf="!isParentAccountSelected">
+          <app-ebtikar-select
+            [hasStaticValues]="true"
+            [items]="EndAccountData"
+            [hasMultipleLabels]="true"
+            [label]="'endAccount'"
+            [placeholder]="'endAccount'"
+            [bindValue]="'id'"
+            [bindLabel]="'name'"
+            [control]="accountsGuideForm.get('endAcc')!"
+          ></app-ebtikar-select>
+        </div>
+
+        <div class="col-md-6">
+          <app-ebtikar-input
+            [type]="'textArea'"
+            [placeholder]="'notes'"
+            [label]="'notes'"
+            [control]="accountsGuideForm.get('notes')!"
+          ></app-ebtikar-input>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-activity py-6 px-9">
+      <div class="d-flex gap-3 ms-auto">
+        <app-submit-button
+          [isDisabled]="accountsGuideForm.invalid"
+          [buttonText]="'save'"
+          (btnClick)="submit()"
+        ></app-submit-button>
+      </div>
+    </div>
+  </div>
+</form>
